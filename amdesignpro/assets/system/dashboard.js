@@ -31,7 +31,13 @@
  const sheet=$('#sheet'),panel=$('#panel')
  const cash=n=>masked?'••••••':num(n)
  const monthName=()=>months[month]+' ۱۴۰۵'
- const txt=(el,value)=>$(el).textContent=value
+ const changing=new Set(['#ratio','#ratio-label','#remaining','#cap','#balance','#income','#expense','#summary','#heading'])
+ const txt=(el,value)=>{
+   const node=$(el)
+   if(node.textContent===String(value))return
+   node.textContent=value
+   if(changing.has(el))AMDesignPro.revealValue(node,masked)
+ }
  const option=(select,text,value)=>select.add(new Option(text,value))
  months.forEach((name,i)=>option($('#month'),name+' ۱۴۰۵',i))
  $('#month').value=month;AMMenu.enhance($('#month'))
@@ -160,6 +166,36 @@
    let prev=0
    const axis=$('.axis'),tip=$('#tip')
    axis.replaceChildren();tip.hidden=true
+   const plot=$('#plot'),chart=$('#curve')
+   let pinned=-1,active=-1
+   const inspect=i=>{
+     if(active===i)return
+     active=i
+     const selected=i>=0
+     tip.hidden=!selected
+     plot.classList.toggle('inspecting',selected)
+     if(selected){
+       tip.textContent=axis.children[i].getAttribute('aria-label')
+       tip.style.left=Math.min(70,Math.max(30,100*i/6))+'%'
+       plot.style.setProperty('--probe',(14+i*95)/6+'%')
+       AMDesignPro.revealValue(tip)
+     }
+     Array.from(axis.children).forEach((btn,n)=>{
+       btn.classList.toggle('hot',n===i)
+       btn.setAttribute('aria-pressed',String(n===pinned))
+     })
+     chart.querySelectorAll('rect,circle').forEach((dot,n)=>dot.classList.toggle('hot',n%7===i))
+   }
+   axis.onpointerleave=()=>inspect(pinned)
+   axis.onpointermove=e=>{
+     if(pinned!==-1||e.pointerType!=='touch')return
+     const r=plot.getBoundingClientRect()
+     inspect(Math.max(0,Math.min(6,Math.round((e.clientX-r.left)*6/r.width))))
+   }
+   axis.onpointercancel=()=>inspect(pinned)
+   axis.onfocusout=e=>{
+     if(!axis.contains(e.relatedTarget)){pinned=-1;inspect(-1)}
+   }
    points.forEach((day,i)=>{
      const rows=data.entries.filter(t=>t.d>prev&&t.d<=day)
      const label=prev+1===day?num(day):num(prev+1)+' تا '+num(day)
@@ -173,12 +209,18 @@
      const desc=label+' '+months[month]+'، درآمد '+cash(values[0])+'، هزینه '+cash(values[1])+' تومان'
      b.setAttribute('aria-label',desc)
      b.textContent=num(day)
-     b.onclick=b.onfocus=b.onpointerenter=()=>{
-       tip.hidden=false;tip.textContent=desc
-       tip.style.left=Math.min(72,Math.max(28,100*i/6))+'%'
+     b.setAttribute('aria-pressed','false')
+     b.onpointerenter=()=>{if(pinned===-1)inspect(i)}
+     b.onfocus=()=>inspect(i)
+     b.onclick=()=>{pinned=pinned===i?-1:i;active=-2;inspect(pinned)}
+     b.onkeydown=e=>{
+       if(e.key==='Escape'){pinned=-1;inspect(-1);return}
+       const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:points.length-1}
+       if(!Object.hasOwn(next,e.key))return
+       e.preventDefault()
+       pinned=-1
+       axis.children[Math.max(0,Math.min(6,next[e.key]))].focus()
      }
-     b.onblur=b.onpointerleave=()=>tip.hidden=true
-     b.onkeydown=e=>{if(e.key==='Escape')tip.hidden=true}
      axis.append(b)
    })
    const max=Math.max(1,...series.flat())
@@ -197,7 +239,7 @@
        for(const [x,y] of pts)svg+='<circle cx="'+x+'" cy="'+y+'" r="4" stroke="'+color+'" stroke-width="2" fill="var(--am-paper)"/>'
      }
    })
-   const chart=$('#curve')
+   plot.classList.remove('inspecting')
    const current=[...chart.querySelectorAll('path[vector-effect]')].map(p=>getComputedStyle(p).d)
    chart.innerHTML=svg
    if(!masked&&!bars&&current.length===2&&CSS.supports('d','path("M0 0L1 1")')&&!AMDesignPro.reduced(chart)){
@@ -208,7 +250,13 @@
      })
    }
    txt('#chartAlt','جمع درآمد و هزینه در بازه‌های زمانی ماه. هر برچسب انتهای یک بازه است.')
-   if(!current.length||bars)AMMotion.play(chart,[{opacity:.35,transform:'scaleY(.92)'},{opacity:1,transform:'none'}])
+   if(bars){
+     chart.querySelectorAll('rect').forEach((bar,i)=>{
+       AMMotion.play(bar,[{transform:'scaleY(0)'},{transform:'scaleY(0)',offset:(i%7)*.05},{transform:'scaleY(1)'}],'reveal')
+     })
+   }else if(!current.length){
+     chart.querySelectorAll('path[vector-effect]').forEach(line=>AMMotion.draw(line))
+   }
  }
  function ledger(){
    const full=page==='history'
@@ -254,7 +302,7 @@
      button.onclick=()=>{
        button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'))
        display()
-       AMMotion.enter(button.querySelector('span'))
+       AMDesignPro.revealValue(button.querySelector('span'))
      }
      display()
      bar.setAttribute('aria-label','سهم '+name)
@@ -313,6 +361,7 @@
  })
  $('#mask').onclick=()=>{
    masked=!masked;$('#mask').setAttribute('aria-pressed',String(masked));render()
+   for(const el of all('.amount,.group button span,#insight b'))AMDesignPro.revealValue(el,masked)
  }
  $('#chartMode').onclick=()=>{
    bars=!bars

@@ -250,3 +250,19 @@ body[data-still=true] button:active{transform:none}
  body:not([data-still=true]) #settings:hover svg{transform:rotate(-12deg) scale(1.1)}
  body:not([data-still=true]) #export:hover svg{transform:translateY(3px)}
 }
+
+.numbers strong,#summary,#remaining,#cap,.amount{display:inline-block}
+
+#plot:before{content:"";position:absolute;top:0;bottom:12px;left:var(--probe,0%);border-inline-start:2px dashed var(--purple);opacity:0;pointer-events:none}
+#plot.inspecting:before{opacity:.45}
+#curve :is(rect,circle){transform-box:fill-box;transform-origin:center bottom}
+#curve circle{transform-origin:center}
+#curve circle.hot{transform:scale(1.52);stroke-width:3}
+#plot.inspecting rect:not(.hot){opacity:.4}
+.axis{touch-action:pan-y}
+.axis button.hot{background:var(--ad-halo);color:var(--am-action)}
+#plot #tip{translate:-50% 0;transform:none;z-index:3}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) #curve :is(rect,circle){transition:opacity var(--am-confirm),transform var(--am-shift) var(--am-spring)}
+ body:not([data-still=true]) #plot:before,body:not([data-still=true]) #plot #tip{transition:left var(--am-confirm) var(--am-settle)}
+}
