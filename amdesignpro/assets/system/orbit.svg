@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" fill="none">
+<defs>
+ <linearGradient id="band" x1=".05" y1="0" x2=".9" y2="1">
+  <stop stop-color="#fff6fd"/><stop offset=".18" stop-color="#d3e4ff"/><stop offset=".36" stop-color="#9883ff"/><stop offset=".58" stop-color="#573ac9"/><stop offset=".85" stop-color="#9d80ff"/><stop offset="1" stop-color="#e5cdff"/>
+ </linearGradient>
+ <linearGradient id="edge" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#4a2fa8"/><stop offset=".54" stop-color="#a587ff"/><stop offset=".8" stop-color="#ffffff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="pearl" cx=".32" cy=".18" r=".84"><stop stop-color="#fffcda"/><stop offset=".26" stop-color="#ffdb8c"/><stop offset=".63" stop-color="#ff946e"/><stop offset=".92" stop-color="#ea5b77"/><stop offset="1" stop-color="#ffaca2"/></radialGradient>
+ <radialGradient id="glass" cx=".36" cy=".32" r=".7"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".32" stop-color="#dbd4ff" stop-opacity=".2"/><stop offset=".68" stop-color="#8765fe" stop-opacity=".37"/><stop offset=".9" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#745bd3"/></radialGradient>
+ <filter id="blur" x="-100%" y="-200%" width="300%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
+ <g id="ring">
+  <ellipse rx="163" ry="73" stroke="url(#edge)" stroke-width="64"/>
+  <ellipse rx="163" ry="73" stroke="url(#band)" stroke-width="60"/>
+  <ellipse rx="175" ry="85" stroke="white" stroke-opacity=".55" stroke-width="2"/>
+  <ellipse rx="183" ry="92" stroke="white" stroke-opacity=".34" stroke-width="6"/>
+  <ellipse rx="146" ry="57" stroke="#5333ae" stroke-opacity=".28" stroke-width="9"/>
+ </g>
+</defs>
+<ellipse cx="293" cy="283" rx="148" ry="13" fill="#6245b1" fill-opacity=".33" filter="url(#blur)"/>
+<g transform="translate(283 156) rotate(-30)">
+ <use href="#ring"/>
+ <circle cx="-4" cy="-26" r="81" fill="url(#pearl)"/>
+ <path d="M-163 0a163 73 0 0 0 326 0" stroke="url(#band)" stroke-width="60"/>
+ <path d="M-175 0a175 85 0 0 0 350 0" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>
+</g>
+<circle cx="403" cy="228" r="54" fill="url(#glass)" stroke="white" stroke-opacity=".72" stroke-width="2"/>
+<circle cx="106" cy="71" r="34" fill="url(#glass)" stroke="#fff" stroke-width="1.5"/>
+<circle cx="486" cy="131" r="17" fill="url(#pearl)"/>
+<path d="M165 35q1 21 20 22-19 1-20 22-2-21-20-22 18-1 20-22M493 204q1 14 14 15-13 1-14 15-1-14-14-15 13-1 14-15" fill="#fff"/>
+</svg>
