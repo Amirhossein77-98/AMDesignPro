@@ -78,12 +78,30 @@
  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h9m4 0h7M2 17h3m4 0h13"/><circle cx="13" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div>
  <div id="__id__" class="ad-row ad-options" hidden></div></div>`,({host,$,on,emit,animate})=>{
    const menu=$('.ad-options'),trigger=$('button'),input=$('input')
-   let filter=''
-   const publish=()=>emit('query',{query:input.value,filter})
+   let filter='',prior=''
+   const publish=()=>{
+     const value=input.value
+     const key=JSON.stringify([value,filter])
+     if(key===prior)return
+     prior=key
+     emit('query',{query:value,filter})
+   }
    function toggle(open){
      menu.hidden=!open
      trigger.setAttribute('aria-expanded',String(open))
-     if(open)animate(menu,[{transform:'translateY(-14px) scale(.87)',opacity:0},{transform:'none',opacity:1}])
+     if(open){
+       const from=trigger.getBoundingClientRect()
+       const positions=Array.from(menu.children,el=>[el,el.getBoundingClientRect()])
+       for(const [el,to] of positions){
+         const x=from.left-to.left+(from.width-to.width)/2
+         const y=from.top-to.top+(from.height-to.height)/2
+         animate(el,[
+           {transform:'translate('+x+'px,'+y+'px) scale(.35)',opacity:0},
+           {transform:'translate('+x*.2+'px,'+y*.06+'px) scale(.94,1.05)',opacity:.92,offset:.62},
+           {transform:'none',opacity:1}
+         ],Math.min(370,265+Math.abs(x)*.36))
+       }
+     }
    }
    on(trigger,'click',()=>toggle(menu.hidden))
    on(host,'keydown',e=>{

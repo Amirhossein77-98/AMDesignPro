@@ -90,13 +90,47 @@
      }
    }
  }
+ const nav=$('categories')
+ const animations=new Map()
+ const boundary=()=>document.documentElement.clientHeight
+ function filterGallery(i,b){
+   if(b.getAttribute('aria-pressed')==='true')return
+   const animate=!AMDesignPro.reduced(nav)&&!!Element.prototype.animate
+   const top=boundary()
+   const cards=[...$('grid').children]
+   const prior=new Map()
+   // Sample presentation coordinates before interrupting an in-flight reorder.
+   if(animate){
+     for(const card of cards){
+       if(card.hidden)continue
+       const bounds=card.getBoundingClientRect()
+       if(bounds.top<top&&bounds.bottom>0)prior.set(card,bounds)
+     }
+   }
+   for(const active of animations.values())active.cancel()
+   animations.clear()
+   for(const node of nav.children)node.setAttribute('aria-pressed',String(b===node))
+   for(const card of cards)card.hidden=!!i&&Number(card.dataset.group)!==i
+   if(!animate)return
+   const entering=cards.filter(c=>!c.hidden).map(c=>[c,c.getBoundingClientRect()])
+   for(const [card,box] of entering){
+     if(box.top>=top||box.bottom<=0)continue
+     const start=prior.get(card)
+     const dx=start?start.left-box.left:0
+     const dy=start?start.top-box.top:12
+     if(!dx&&!dy)continue
+     const effect=card.animate([
+       {opacity:start?1:0,transform:'translate('+dx+'px,'+dy+'px) scale('+(start?1:.98)+')'},
+       {opacity:1,transform:'none'}
+     ],{duration:start?310:210,easing:'cubic-bezier(.2,.85,.22,1)'})
+     animations.set(card,effect)
+     effect.onfinish=()=>animations.delete(card)
+   }
+ }
  groups.forEach((label,i)=>{
    const b=element('button',label)
    b.setAttribute('aria-pressed',String(i===0))
-   b.onclick=()=>{
-     for(const node of $('categories').children)node.setAttribute('aria-pressed',String(b===node))
-     for(const card of $('grid').children)card.hidden=!!i&&Number(card.dataset.group)!==i
-   }
+   b.onclick=()=>filterGallery(i,b)
    $('categories').append(b)
  })
 })()

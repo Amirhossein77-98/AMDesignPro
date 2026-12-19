@@ -62,12 +62,15 @@
    const open=$('button'), dialog=$('dialog'), art=$('.ad-art')
    const [prev,next,close]=dialog.querySelectorAll('button')
    let i=0
+   let captured=null, offset=0
    const titles=['غروب','سپیده','شفق']
    function move(step){
      i=(i+step+3)%3
      $('span').textContent=titles[i]
      for(const el of [art.firstElementChild,open.firstElementChild])el.style.filter='hue-rotate('+i*100+'deg)'
-     animate(art,[{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}])
+     const from=offset||step*28
+     offset=0
+     animate(art,[{opacity:.55,transform:'translateX('+from+'px) scale(.96)'},{opacity:1,transform:'none'}],280)
    }
    on(open,'click',()=>{
      dialog.showModal()
@@ -75,6 +78,35 @@
      const from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+')'
      animate(art,[{transform:from},{transform:'none'}],320)
    })
+   function release(commit){
+     if(!captured)return
+     const {id,width}=captured
+     captured=null
+     if(art.hasPointerCapture(id))art.releasePointerCapture(id)
+     art.style.transform=''
+     if(commit&&Math.abs(offset)>Math.min(65,width*.2)){
+       move((offset>0?1:-1)*(host.matches(':dir(rtl)')?1:-1))
+     }else{
+       animate(art,[{transform:'translateX('+offset+'px)'},{transform:'none'}],205)
+       offset=0
+     }
+   }
+   on(art,'pointerdown',e=>{
+     if(captured||!e.isPrimary||e.button!==0)return
+     captured={id:e.pointerId,x:e.clientX,width:art.clientWidth}
+     art.setPointerCapture(e.pointerId)
+     art.getAnimations().forEach(a=>a.cancel())
+   })
+   on(art,'pointermove',e=>{
+     if(captured?.id!==e.pointerId)return
+     const dx=e.clientX-captured.x
+     offset=Math.sign(dx)*Math.min(Math.abs(dx),captured.width*.38)
+     if(!AMDesignPro.reduced(host))art.style.transform='translateX('+offset+'px)'
+   })
+   on(art,'pointerup',()=>release(true))
+   on(art,'lostpointercapture',()=>release(false))
+   on(art,'pointercancel',()=>release(false))
+   on(dialog,'close',()=>release(false))
    on(prev,'click',()=>move(-1));on(next,'click',()=>move(1))
    on(close,'click',()=>dialog.close())
    on(dialog,'close',()=>{if(host.isConnected)open.focus()})

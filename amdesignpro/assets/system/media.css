@@ -36,3 +36,4 @@ am-lens.amd .ad-vertical input{writing-mode:vertical-lr;height:100%;width:36px}
 .amd .ad-presence{transform-origin:bottom left}
 .amd dialog{max-height:90dvh;overflow:auto}
 am-lens.amd:dir(ltr) .ad-vertical{left:auto;right:0}
+.amd .ad-art{touch-action:pan-y;cursor:grab;user-select:none}.amd .ad-art:active{cursor:grabbing}
