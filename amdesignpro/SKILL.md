@@ -32,7 +32,7 @@ For component implementation read the relevant contract in [Library API](referen
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Signature interaction rules · 1.9
+### Signature interaction rules · 1.10
 
 Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality. Start at the touched object, preserve its identity, follow the hand during a drag, accept a reversal and settle at the new state. Give the return path equal care. Keep buttons stable and readable throughout. Avoid decorative droplets, glass beads, repeated lens highlights and generic crossfades.
 
@@ -56,6 +56,8 @@ For an explicit request for refraction, a moving lens or an optics experiment, o
 Use real input to drive the material. Couple the local surface to press depth, release velocity and direction. Keep labels, focus rings and interaction semantics independent from the shader. A solid fallback must preserve the task. Honor reduced transparency and motion. Disable unnecessary work when hidden, idle, disconnected or missing a context. Verify the actual optical displacement using a grid or a known image and inspect the fallback separately. Report what was measured and distinguish synthetic light from real background sampling.
 
 ### Signature motion
+
+For a component or a motion brief, use the [worked motion catalogue](references/signature-motion.md). Identify the verb, moving part, commitment and reversal before choosing a curve. Let the object itself explain what just changed. Preserve the product's silhouette and keep ordinary repeated actions quiet. Verify both success and failure. For passwords the successful unlock requires a confirmed result for the current attempt.
 
 For a movable control, design the pickup, drag, release, catch and cancellation as separate states. Study [Tide](assets/system/tide.js) and the [shared spring](assets/system/core.js). Bind visible changes to one live coordinate. Keep the finger attached, stretch the moving surface briefly with velocity, and hand off to a spring. Preserve the previous choice until release. Allow redirection in flight. Always include an equivalent button or keyboard action and respect reduced motion.
 

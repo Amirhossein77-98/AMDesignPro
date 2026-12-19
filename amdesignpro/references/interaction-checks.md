@@ -9,7 +9,10 @@ Use [the tension lab](../assets/system/tension.html) offline with test data. Loa
 3. With the application adapter, start with unknown length, report 100%, then reject the operation. Expect indeterminate progress, pending confirmation, then a retry action. A successful receipt is the only path to the checkmark. An instant response may skip the travel entirely.
 4. Scroll the rail offscreen during a long task. Check that the adapter continues and the visible position catches up when returning. With reduced motion, percentage and status must remain accurate without spring travel.
 
-## Rejection
+## Password acceptance and rejection
+
+In the lab, submit the fixture AMDesign-123. Verify the lock opens and a check is drawn. An arbitrary long string should show sufficient length while editing, then fail when submitted. Type again during the opening sequence. The success mark must disappear immediately. In a real application bind both outcomes to the same attempt as shown in [the library contract](library.md).
+
 
 1. Enter three fictional characters. The line should sag. Blur and return. Editing still works. Trigger explicit validation. Expect a split line, a short fall of anonymous dots, an immediate empty masked field and readable feedback.
 2. Start typing again during the fall. The new input must survive the old animation. Repeat with the eye open and a long synthetic password. Inspect rendered text, attributes, events and logs for accidental disclosure. Exclude real credentials from captures.
