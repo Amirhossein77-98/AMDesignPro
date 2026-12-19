@@ -612,12 +612,16 @@
    const radios=[...host.querySelectorAll('input[type=radio]')]
    let sets=[[],[]],active=0,hidden=false
    const period=()=>Number(radios[1].checked)
+   function readPoint(selected){
+     columns.style.setProperty('--probe-x',(host.matches(':dir(rtl)')?-1:1)*active*100+'%')
+     columns.style.setProperty('--probe-y',hidden?'0px':(114*(1-Number(selected.style.getPropertyValue('--size'))))+'px')
+     out.textContent=selected.getAttribute('aria-label')
+     AMDesignPro.revealValue(out,hidden)
+   }
    function paint(){
      const data=sets[period()]
      const peak=Math.max(1,...data)
      const avg=Math.round(data.reduce((n,v)=>n+v,0)/7)
-     columns.style.setProperty('--probe-x',(host.matches(':dir(rtl)')?-1:1)*active*100+'%')
-     columns.style.setProperty('--probe-y',hidden?'0px':(114*(1-data[active]/peak))+'px')
      columns.style.setProperty('--mean',hidden?0:avg/peak*100)
      columns.classList.toggle('average',mean.checked&&!hidden)
      columns.classList.toggle('masked',hidden)
@@ -627,13 +631,16 @@
        b.setAttribute('aria-label',describe(i))
        b.setAttribute('aria-pressed',String(active===i))
      }
-     out.textContent=describe(active)
+     readPoint(buttons[active])
      out.title=hidden||!mean.checked?'':'میانگین '+number(avg)
-     AMDesignPro.revealValue(out,hidden)
    }
    function select(i){
      if(i===active)return
-     active=i;paint()
+     buttons[active].setAttribute('aria-pressed','false')
+     active=i
+     const selected=buttons[active]
+     selected.setAttribute('aria-pressed','true')
+     readPoint(selected)
      if(!hidden)cue(buttons[i].querySelector('span'),[{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],'shift')
      emit('change',{index:i,period:period()})
    }

@@ -63,6 +63,7 @@
  .am:not([data-still=true]) :is(.aw-shell nav,.aw-context,.aw-tabs,.aw-columns):after{
    transition:transform var(--am-expand) var(--am-settle)
  }
+ .am:not([data-still=true]) .aw-columns:after{transition-duration:var(--am-reveal)}
  .am:not([data-still=true]) .aw-target b{transition:rotate var(--am-expand) var(--am-spring),letter-spacing var(--am-shift)}
  .am:not([data-still=true]) .aw-layer .aw-content{transform-origin:top;transition:transform var(--am-expand) var(--am-settle)}
  .am:not([data-still=true]) .aw-layer[inert] .aw-content{transform:perspective(380px) rotateX(-22deg)}

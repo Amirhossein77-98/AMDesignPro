@@ -100,10 +100,10 @@ am-date-picker[tile] .aw-launch svg{display:none}
 .aw-read button[aria-pressed=true]:after{transform:rotate(45deg)}
 .aw-columns{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y}
 .am .aw-columns button{padding:0 3px;min-width:0;display:grid;grid-template-rows:114px auto;border-radius:14px;grid-template-columns:100%;font:var(--am-type-caption)}
-.aw-columns i{display:block;align-self:end;border-radius:18px;background:var(--am-lilac);width:100%;height:calc(100% * var(--size));transition:height var(--am-reveal) var(--am-settle),background-color var(--am-confirm)}
+.aw-columns i{display:block;align-self:end;border-radius:18px;background:var(--am-lilac);width:100%;height:100%;clip-path:inset(calc(100% - 100% * var(--size)) 0 0 round 18px);transition:clip-path var(--am-reveal) var(--am-settle),background-color var(--am-confirm)}
 .aw-columns [aria-pressed=true] i{background:var(--am-action)}
 .aw-columns.masked i,.aw-columns.masked:before{transition:none}
-.aw-columns:before{content:'';position:absolute;inset-inline:0;top:calc(114px - 1.14 * var(--mean,0) * 1px);border-top:2px dashed var(--am-good);pointer-events:none;z-index:1;opacity:0;transition:opacity var(--am-confirm),top var(--am-reveal) var(--am-settle)}
+.aw-columns:before{content:'';position:absolute;inset-inline:0;top:114px;transform:translateY(calc(-1.14px * var(--mean,0)));border-top:2px dashed var(--am-good);pointer-events:none;z-index:1;opacity:0;transition:opacity var(--am-confirm),transform var(--am-reveal) var(--am-settle)}
 .aw-columns.average:before{opacity:.8}
 
 .aw-panels{position:relative}
