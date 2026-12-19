@@ -56,9 +56,9 @@
    txt('.toast span',label)
    $('#undo').hidden=!undo
    $('.toast').hidden=false
-   AMMotion.enter($('.toast'))
+   $('.toast').inert=false
  }
- $('#dismiss').onclick=()=>{$('.toast').hidden=true;undo=null}
+ $('#dismiss').onclick=()=>{$('.toast').inert=true;$('.toast').hidden=true;undo=null}
  $('#undo').onclick=()=>{
    if(!undo)return
    undo()
@@ -76,6 +76,9 @@
  function show(name){
    const inside=sheet.open
    const oldHeight=inside?sheet.offsetHeight:0
+   const presentation=getComputedStyle(sheet)
+   const from={opacity:presentation.opacity,transform:presentation.transform}
+   if(inside)sheet.getAnimations().forEach(effect=>effect.cancel())
    panel.replaceChildren()
    txt('#title',name)
    if(!inside){
@@ -87,7 +90,7 @@
      if(!sheet.open||closing||AMDesignPro.reduced(sheet))return
      if(inside){
        const height=sheet.offsetHeight
-       AMMotion.play(sheet,[{height:oldHeight+'px'},{height:height+'px'}],'shift')
+       AMMotion.play(sheet,[{...from,height:oldHeight+'px'},{opacity:1,transform:'none',height:height+'px'}],'shift')
        AMMotion.play(panel,[{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'none'}])
      }else{
        AMMotion.play(sheet,[folded(),{opacity:1,transform:'scale(1.008)',offset:.78},
@@ -101,7 +104,8 @@
    sheet.inert=true
    sheet.classList.add('closing')
    const style=getComputedStyle(sheet)
-   const exit=AMMotion.play(sheet,[{opacity:style.opacity,transform:style.transform},folded()],'confirm')
+   const current={opacity:style.opacity,transform:style.transform,height:style.height}
+   const exit=AMMotion.play(sheet,[current,{...folded(),height:current.height}],'confirm')
    const finish=()=>{
      sheet.close()
      sheet.classList.remove('closing')
@@ -258,25 +262,37 @@
      chart.querySelectorAll('path[vector-effect]').forEach(line=>AMMotion.draw(line))
    }
  }
- function ledger(){
+ function ledger(route=false){
    const full=page==='history'
    const rows=full?data.entries.filter(t=>
      (!filter||(filter==='درآمد')===(t.c==='in'))&&
-     [t.title,categories[t.c],accounts[t.a],t.id].some(s=>s.toLowerCase().includes(query))):data.entries.slice(0,4)
+     [t.title,categories[t.c],accounts[t.a],t.id].some(s=>s.toLowerCase().includes(query))):data.entries.slice(0,8)
    txt('#result',num(rows.length)+' نتیجه')
    const parent=$('#entries')
-   parent.replaceChildren()
+   const update=()=>{
+   const prior=new Map([...parent.children].map(el=>[el.dataset.id,el]))
+   if(!prior.size)parent.replaceChildren()
+   let i=0
    if(!rows.length)parent.textContent=full&&(query||filter)?'نتیجه‌ای پیدا نشد. عبارت یا فیلتر را تغییر دهید.':'در این بازه تراکنشی ندارید.'
    for(const t of rows){
-     const btn=document.createElement('button')
+     const id=String(t.id)
+     const btn=prior.get(id)||document.createElement('button')
+     prior.delete(id)
+     btn.dataset.id=id
      btn.className='entry'
      btn.innerHTML='<span class="symbol '+t.c+'">'+icon(t.c)+'</span><span><b></b><small></small></span><span class="amount">'+(t.c==='in'?'+':'−')+cash(t.n)+'</span>'+icon('left')
      btn.querySelector('b').textContent=t.title
      btn.querySelector('small').textContent=num(t.d)+' '+months[t.m]+' · '+accounts[t.a]
      if(t.c==='in')btn.querySelector('.amount').classList.add('in')
      btn.onclick=()=>details(t)
-     parent.append(btn)
+     const next=parent.children[i++]
+     if(next!==btn)parent.insertBefore(btn,next||null)
    }
+   prior.forEach(btn=>btn.remove())
+   }
+   if(route||!parent.childNodes.length)update()
+   else AMDesignPro.flow(parent,update,{resize:true})
+
  }
  function insights(){
    const groups=$('#groups')
@@ -313,7 +329,7 @@
    previous.forEach(row=>row.remove())
    $('#insight').innerHTML=[['درآمد ماه',cash(data.income)+' تومان'],['هزینهٔ ماه',cash(data.expense)+' تومان'],['خالص ماه',cash(data.income-data.expense)+' تومان'],['تعداد تراکنش',num(data.entries.length)],['بیشترین هزینه',categories[data.groups[0]?.c]||'ندارد']].map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')
  }
- function render(){
+ function render(route=false){
    data=report(month,account)
    $('.layout').dataset.view=page
    txt('#heading',titles[page])
@@ -333,19 +349,17 @@
    txt('#income',cash(data.income))
    txt('#expense',cash(data.expense))
    walletArt(account)
-   updateBudget();curve();ledger();insights()
+   if(!route){updateBudget();curve();insights()}
+   ledger(route)
    AMLiquid.realign()
  }
  function go(next){
-   const prior=new Map(all('.layout .card:not([hidden])').map(el=>[el,el.getBoundingClientRect()]))
-   page=next;render()
-   window.scrollTo(0,0)
-   for(const card of all('.layout .card:not([hidden])')){
-     if(!prior.has(card)){AMMotion.enter(card);continue}
-     const from=prior.get(card),to=card.getBoundingClientRect()
-     const dx=from.left-to.left,dy=from.top-to.top
-     if(dx||dy)AMMotion.play(card,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],'expand')
-   }
+   if(next===page)return
+   AMDesignPro.flow($('.layout'),()=>{
+     page=next
+     render(true)
+   },{retire:true})
+   if(window.scrollY>0)window.scrollTo({top:0,behavior:AMDesignPro.reduced(document.body)?'instant':'smooth'})
  }
  all('nav button').forEach(el=>el.onclick=()=>go(el.dataset.page))
  $('#all').onclick=()=>go('history')

@@ -241,10 +241,15 @@
       const b=to.box
       if(!inView(b)&&!(from&&inView(from.box)))continue
       const x=from?from.box.left-b.left:0,y=from?from.box.top-b.top:10
+      const shrink=retire&&from&&from.box.height>b.height+1
       const inset=from?Math.max(0,b.height-from.box.height):0
-      if(!x&&!y&&!inset&&from?.opacity===to.opacity)continue
+      if(!x&&!y&&!inset&&!shrink&&from?.opacity===to.opacity)continue
       const start={translate:x+'px '+y+'px',opacity:from?from.opacity:0}
       const finish={translate:'0 0',opacity:to.opacity}
+      if(shrink){
+        Object.assign(start,{height:from.box.height+'px',overflow:'clip'})
+        Object.assign(finish,{height:b.height+'px',overflow:'clip'})
+      }
       if(inset){
         start.clipPath='inset(0 0 '+inset+'px 0 round 16px)'
         finish.clipPath='inset(0 0 0 0 round 0px)'
