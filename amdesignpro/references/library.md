@@ -1,4 +1,4 @@
-# AMDesignPro 1.2 — web component contracts
+# AMDesignPro 1.3 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,7 +25,11 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Refractive surfaces in 1.2
+## Shared controls in 1.3
+
+Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
+
+## Refractive surfaces
 
 See [optics](optics.md) for four WebGL examples and the reusable AMGlass.Lens interface. The [standalone studio](../assets/system/glass.html) is also embedded above the gallery. The core spring solver shares one page clock. The application can add glass.js and studio.js after core.js when it needs the study. For a custom optical control, glass.js may be used independently.
 

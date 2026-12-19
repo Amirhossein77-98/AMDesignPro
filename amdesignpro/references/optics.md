@@ -1,6 +1,8 @@
-# Liquid glass for the web · AMDesignPro 1.2
+# Liquid glass for the web · AMDesignPro 1.3
 
 Open the [glass studio](../assets/system/glass.html) or the [full gallery](../assets/system/index.html). The studio runs offline. The WebGL 2 renderer is optional. All art is generated locally. A chosen PNG, JPEG or WebP is decoded on the device. The example does not store or upload the file.
+
+For reusable product components start with [shared liquid controls](product-glass.md).
 
 ## Make a material decision
 

@@ -1,10 +1,18 @@
-# AMDesignPro 1.2
+# AMDesignPro 1.3
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
 **فارسی** — پوشهٔ [amdesignpro](amdesignpro) را کامل به دستیار کدنویسی بدهید. برای دیدن نمونه، [باغچهٔ تمرکز](amdesignpro/assets/demo.html) را در مرورگر باز کنید. در نمونه، بازه را عوض کنید، یک گزارش را سنجاق کنید و به بازهٔ قبلی برگردید. وضعیت هر بازه تا زمان باز بودن صفحه در حافظه می‌ماند.
 
 > با $amdesignpro صفحهٔ سفارش را بازطراحی کن. منطق و رنگ برند را نگه دار. انتخاب فیلتر، نبود نتیجه و قطع اینترنت را در عرض ۳۲۰ پیکسل و حالت کاهش حرکت بررسی کن.
+
+## Madar · مدار
+
+**[اجرای داشبورد مالی مدار](amdesignpro/assets/system/dashboard.html)** — بین دو حساب جابه‌جا شوید، هزینه ثبت کنید، حد هشدار را تغییر دهید و در تنظیمات شیشه را خاموش کنید تا تفاوت را ببینید. داده‌ها نمونه هستند. فقط اطلاعات ساختگی وارد کنید. تغییرات در صورت دسترسی به حافظهٔ محلی مرورگر روی همین دستگاه می‌مانند.
+
+[Shared liquid controls](amdesignpro/references/product-glass.md) · [Dashboard source](amdesignpro/assets/system/dashboard.js)
+
+Run `python3 tools/dashboard.py ../Madar.html` to create a standalone offline file with all dependencies embedded. The skill includes the original linked source. Both use the same local demo data model.
 
 ## Liquid Glass
 
@@ -16,7 +24,7 @@ The studio uses four optical studies on a single canvas. Each samples an explici
 
 ## Start here
 
-**نسخهٔ ۱٫۲** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر شیشه‌ای را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
+**نسخهٔ ۱٫۳** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر شیشه‌ای را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
 
 [کارگاه حرکت](amdesignpro/assets/system/motion.html) · [نمونهٔ سفارش‌ها](amdesignpro/assets/system/orders.html) · [توکن‌های طراحی](amdesignpro/assets/system/tokens.json) · [راهنمای فنی](amdesignpro/references/library.md)
 
@@ -55,7 +63,7 @@ To smoke-test, open the demo, use Tab and arrow keys to change periods, toggle t
 
 1. Edit amdesignpro/assets/system/tokens.json, then run `python3 tools/tokens.py` (Python 3.10+). Commit the generated CSS with its source.
 2. Run `python3 tools/tokens.py --check` and `python3 tests/check.py`.
-3. Run `node tests/gallery.cjs`, `node tests/fluid.cjs` and `node tests/optics.cjs` with Playwright and Chromium available. Optional PLAYWRIGHT_PATH and CHROMIUM_PATH point to an existing Node package and browser binary. No development dependencies are needed by gallery users.
+3. Run `node tests/gallery.cjs`, `node tests/fluid.cjs`, `node tests/optics.cjs` and `node tests/dashboard.cjs` with Playwright and Chromium available. Optional PLAYWRIGHT_PATH and CHROMIUM_PATH point to an existing Node package and browser binary. No development dependencies are needed by gallery users.
 4. Check the controls with a physical touch device and screen reader before adopting them in production. For a new component include a keyboard path, actual state contract, failure and reduced-motion behavior, a standalone example and a regression test.
 
 ## Distribution

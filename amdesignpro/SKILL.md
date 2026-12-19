@@ -16,7 +16,11 @@ For component implementation read the relevant contract in [Library API](referen
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Liquid glass in 1.2
+### Liquid controls in a product · 1.3
+
+When implementing a dashboard or a liquid button, switch, slider, account selector or navigation bar, read [product glass](references/product-glass.md). Inspect [Madar](assets/system/dashboard.html) for a working composition. Use the liquid attribute on am-action, am-switch, am-slider, am-segments and am-nav with the shared [control renderer](assets/system/liquid.js). Use an explicit data-plane canvas for the art behind a card. Keep labels sharp and data surfaces readable. Test the same workflow with glass disabled. Never instantiate a full studio per control. Separate illustrative data, local preferences and real service operations.
+
+### Liquid glass optics
 
 For a request involving optics, Liquid Glass, a moving lens or glassy controls, open [optics](references/optics.md) and inspect [the studio](assets/system/glass.html). Decide what image lies behind the glass. If the product owns an aligned image plane, reuse [AMGlass.Lens](assets/system/glass.js) and the lifecycle in [studio.js](assets/system/studio.js). Use one small render surface for the active control. For arbitrary HTML, default to readable frosted chrome. Never represent CSS blur, a scaled SVG or a simulated highlight as physical refraction.
 
