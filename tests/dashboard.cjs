@@ -63,7 +63,12 @@ const url=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/das
   await click('#undo')
   await q('am-slider input').press('Home')
   assert.equal(await text('#alert'),'عبور از آستانه')
+  assert.equal(await q('am-switch .ad-track i').count(),2)
   await click('am-switch button')
+  await p.waitForFunction(()=>{
+    const [tail,thumb]=document.querySelectorAll('am-switch .ad-track i')
+    return getComputedStyle(tail).transform!==getComputedStyle(thumb).transform
+  })
   assert.equal(await text('#alert'),'خاموش')
   await click('[data-page=report]')
   const download=p.waitForEvent('download')
@@ -82,6 +87,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/das
   await click('[data-page=home]')
   await click('#settings')
   await click('#glass')
+  assert.equal(await q('#scope fieldset div').evaluate(el=>getComputedStyle(el).backdropFilter),'none')
   await p.waitForFunction(()=>!document.querySelector('[data-optics]'))
   await click('#glass')
   await click('#still')
@@ -123,6 +129,11 @@ const url=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/das
   const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
   touch.on('pageerror',e=>errors.push(e.message))
   await touch.goto(url)
+  await touch.locator('.month .ad-select').tap()
+  await touch.locator('.ad-list [role=option]').first().tap()
+  assert.equal(await touch.locator('#month').inputValue(),'0')
+  await touch.locator('.month .ad-select').tap()
+  await touch.locator('.ad-list:not([inert]) [role=option]').last().tap()
   const cdp=await touch.context().newCDPSession(touch)
   async function drag(selector,a,b){
    const control=touch.locator(selector)
