@@ -1,8 +1,9 @@
 .amd .ad-track {display:block;position:relative;width:66px;height:36px;border-radius:40px;background:var(--am-muted);flex:none}
 .amd [aria-checked=true] .ad-track {background:var(--am-action)}
-.amd .ad-track i {width:28px;height:28px;border-radius:12px;background:white;position:absolute;top:4px;inset-inline-start:4px;box-shadow:inset 0 1px 3px white,0 2px 6px #15152c38}
+.amd .ad-track i {width:28px;height:28px;border-radius:50%;background:var(--am-paper);position:absolute;top:4px;inset-inline-start:4px;box-shadow:inset 0 1px 3px white,0 2px 6px #15152c38}
 .amd .ad-track{touch-action:pan-y;cursor:grab;user-select:none;background:color-mix(in srgb,var(--am-action) var(--fill),var(--am-muted))!important}
 .amd .ad-track:active{cursor:grabbing}
+.amd .ad-track i+i{background:radial-gradient(circle at 32% 24%,white,#f2edff 62%,#d6ccff);box-shadow:inset 0 -1px 2px #ffffffbb,0 3px 8px #20134740}
 .am am-switch.amd button:active{transform:none}
 am-slider.amd {position:relative;text-align:start}
 am-slider.amd output {position:absolute;top:0;inset-inline-end:0}

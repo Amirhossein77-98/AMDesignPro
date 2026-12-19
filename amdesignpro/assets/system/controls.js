@@ -1,12 +1,12 @@
 (() => {
  const {define,number,reduced,scrub,clamp}=AMDesignPro
  define('switch',`<button role="switch" aria-checked="false">
-  <span class="ad-track"><i></i></span><span class="ad-label"></span>
+  <span class="ad-track"><i></i><i></i></span><span class="ad-label"></span>
  </button>`,ctx=>{
    const {host,$,on,emit}=ctx
    $('.ad-label').textContent=host.getAttribute('label')||'یادآوری'
    const button=$('button'), track=$('.ad-track')
-   const thumb=track.querySelector('i')
+   const [tail,thumb]=track.querySelectorAll('i')
    const index=()=>Number(host.hasAttribute('checked'))
    function set(i){
      host.toggleAttribute('checked',!!i)
@@ -20,7 +20,9 @@
      const stretch=clamp(Math.abs(v)/6)
      track.style.setProperty('--fill',clamp(x)*100+'%')
      const lead=dir*x*30
-     thumb.style.transform='translateX('+lead+'px) scale('+(1+stretch*.12+press*.05)+','+(1-stretch*.045+press*.05)+')'
+     const lag=dir*clamp(v*1.9,-12,12)
+     tail.style.transform='translateX('+(lead-lag)+'px) scale('+(1+press*.1)+','+(1-stretch*.2)+')'
+     thumb.style.transform='translateX('+lead+'px) scale('+(1+stretch*.38+press*.16)+','+(1-stretch*.13+press*.16)+')'
    },true)
    on(button,'click',()=>{set(1-index());select(index())})
  })
