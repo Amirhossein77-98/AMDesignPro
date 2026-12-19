@@ -108,7 +108,7 @@
      listen(document,'pointerdown',e=>{if(!button.contains(e.target)&&!list.contains(e.target))close()})
      listen(document,'focusin',e=>{if(!button.contains(e.target)&&!list.contains(e.target))close()})
      listen(window,'resize',close)
-     listen(window,'blur',close)
+     window.addEventListener('blur',close,{signal:life.signal})
      listen(document,'scroll',e=>{if(e.target!==list)close()})
      if(dialog)listen(dialog,'close',close)
      listen(document,'keydown',e=>{
