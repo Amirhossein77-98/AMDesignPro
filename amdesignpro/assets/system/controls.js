@@ -1,16 +1,28 @@
 (() => {
- const {define,number,reduced}=AMDesignPro
+ const {define,number,reduced,scrub,clamp}=AMDesignPro
  define('switch',`<button role="switch" aria-checked="false">
   <span class="ad-track"><i></i><i></i></span><span class="ad-label"></span>
- </button>`,({host,$,on,emit})=>{
+ </button>`,ctx=>{
+   const {host,$,on,emit}=ctx
    $('.ad-label').textContent=host.getAttribute('label')||'یادآوری'
-   const paint=()=>$('button').setAttribute('aria-checked',String(host.hasAttribute('checked')))
-   paint()
-   on($('button'),'click',()=>{
-     host.toggleAttribute('checked')
-     paint()
-     emit('change',{checked:host.hasAttribute('checked')})
-   })
+   const button=$('button'), track=$('.ad-track')
+   const index=()=>Number(host.hasAttribute('checked'))
+   function set(i){
+     host.toggleAttribute('checked',!!i)
+     button.setAttribute('aria-checked',String(!!i))
+     emit('change',{checked:!!i})
+   }
+   button.setAttribute('aria-checked',String(!!index()))
+   const select=scrub(ctx,track,2,index,set,(x,v,press)=>{
+     const dir=track.matches(':dir(rtl)')?-1:1
+     const stretch=clamp(Math.abs(v)/6)
+     track.style.setProperty('--fill',clamp(x)*100+'%')
+     const lead=dir*x*30
+     const lag=dir*clamp(v*1.9,-12,12)
+     track.firstElementChild.style.transform='translateX('+(lead-lag)+'px) scale('+(1+press*.1)+','+(1-stretch*.2)+')'
+     track.lastElementChild.style.transform='translateX('+lead+'px) scale('+(1+stretch*.38+press*.16)+','+(1-stretch*.13+press*.16)+')'
+   },true)
+   on(button,'click',()=>{set(1-index());select(index())})
  })
  define('slider',`<label class="ad-stack"><span></span>
  <input type="range" min="0" max="100" step="1"></label><output></output>`,({host,$,on,emit})=>{
@@ -26,21 +38,36 @@
    paint()
    on(input,'input',()=>{paint();emit('input',{value:input.valueAsNumber})})
  })
- define('segments',`<fieldset><legend></legend><div></div></fieldset>`,({host,$,on,emit})=>{
+ define('segments',`<fieldset><legend></legend><div></div></fieldset>`,ctx=>{
+   const {host,$,on,emit}=ctx
    const group=$('div')
    const options=(host.getAttribute('options')||'روز|هفته|ماه').split('|')
    $('legend').textContent=host.getAttribute('label')||'بازهٔ زمانی'
    const key='period-'+crypto.getRandomValues(new Uint32Array(1))[0]
-   if(host.closest('form'))on(host.closest('form'),'reset',()=>group.style.setProperty('--position','0%'))
+   const radios=[]
+   let chosen=0
+   const select=scrub(ctx,group,options.length,()=>chosen,i=>{
+     radios[i].checked=true
+     radios[i].focus({preventScroll:true})
+     radios[i].dispatchEvent(new Event('change',{bubbles:true}))
+   },(x,v,press)=>{
+     const dir=group.matches(':dir(rtl)')?-1:1
+     group.style.setProperty('--position',dir*(x-clamp(v*.012,-.16,.16))*100+'%')
+     group.style.setProperty('--wide',1+clamp(Math.abs(v)*.037,0,.52)+press*.035)
+     group.style.setProperty('--tall',1-clamp(Math.abs(v)*.012,0,.15)+press*.10)
+   })
+   if(host.closest('form'))on(host.closest('form'),'reset',()=>{chosen=0;select(0)})
    group.style.setProperty('--count',options.length)
    options.forEach((text,index)=>{
      const label=document.createElement('label')
      const radio=document.createElement('input')
      radio.type='radio';radio.name=key;radio.value=text;radio.defaultChecked=index===0
+     radios.push(radio)
      label.append(radio,text)
      group.append(label)
      on(radio,'change',()=>{
-       group.style.setProperty('--position',index*(getComputedStyle(group).direction==='rtl'?-100:100)+'%')
+       chosen=index
+       select(index)
        emit('change',{index,text})
      })
    })

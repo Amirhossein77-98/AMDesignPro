@@ -4,6 +4,117 @@
   const digits = new Intl.NumberFormat('fa-IR')
   const reduced = host => matchMedia('(prefers-reduced-motion: reduce)').matches ||
     !!host.closest('[data-still="true"]')
+  // All positions are in logical slots, all velocities in slots per second.
+  // A smaller substep keeps the solver stable across display refresh rates.
+  function spring(host, signal, draw, initial=0, frequency=19, damping=.81) {
+    let x=initial, v=0, target=x, frame=0, last=0
+    function stop(){
+      cancelAnimationFrame(frame)
+      frame=0
+    }
+    function hold(value,speed=0){
+      stop()
+      x=target=value
+      v=speed
+      draw(x,v)
+    }
+    function tick(now){
+      if(signal.aborted)return
+      if(reduced(host))return hold(target)
+      let dt=Math.min(.05,Math.max(.001,(now-last)/1000))
+      last=now
+      while(dt>0){
+        const t=Math.min(dt,1/240)
+        v+=((target-x)*frequency*frequency-2*damping*frequency*v)*t
+        x+=v*t
+        dt-=t
+      }
+      if(Math.abs(target-x)<.0004&&Math.abs(v)<.008)return hold(target)
+      draw(x,v)
+      frame=requestAnimationFrame(tick)
+    }
+    function to(value,speed=v){
+      target=value
+      v=speed
+      if(reduced(host))return hold(value)
+      if(!frame){
+        last=performance.now()
+        frame=requestAnimationFrame(tick)
+      }
+    }
+    signal.addEventListener('abort',stop,{once:true})
+    return {to,hold,get value(){return x},get speed(){return v}}
+  }
+  const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x))
+
+  // Capture only after horizontal intent. Ordinary taps still activate native controls.
+  function scrub(ctx, track, count, index, commit, paint, switchMode=false){
+    const {host,signal,on}=ctx
+    let drag, suppress=false, press=0, position=index(), speed=0
+    const render=()=>paint(position,reduced(host)?0:speed,reduced(host)?0:press)
+    const travel=spring(host,signal,(x,v)=>{position=x;speed=v;render()},position)
+    const pressure=spring(host,signal,x=>{press=x;render()},0,27,.72)
+    const sign=()=>getComputedStyle(track).direction==='rtl'?-1:1
+    const select=i=>travel.to(i)
+    const cancel=()=>{
+      if(!drag)return
+      const {id,moving}=drag
+      suppress=moving
+      drag=null
+      if(track.hasPointerCapture(id))track.releasePointerCapture(id)
+      pressure.to(0)
+      travel.to(index(),0)
+    }
+    on(track,'pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary||drag)return
+      suppress=false
+      const rect=track.getBoundingClientRect()
+      const slot=switchMode?rect.width-28-8:rect.width/count
+      const local=(sign()>0?e.clientX-rect.left:rect.right-e.clientX)/slot-.5
+      const caught=switchMode||Math.abs(local-position)<.65
+      drag={id:e.pointerId,start:e.clientX,last:e.clientX,time:e.timeStamp,
+        slot:Math.max(slot,1),dir:sign(),base:caught?position:local,v:0,moving:false}
+      if(caught)travel.hold(position)
+      pressure.to(1)
+    })
+    on(track,'pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return
+      const dx=e.clientX-drag.start
+      if(!drag.moving){
+        if(Math.abs(dx)<4)return
+        drag.moving=true
+        track.setPointerCapture(e.pointerId)
+      }
+      const dt=Math.max(5,e.timeStamp-drag.time)
+      const v=(e.clientX-drag.last)*1000*drag.dir/(dt*drag.slot)
+      drag.v=clamp(.35*drag.v+.65*v,-8,8)
+      drag.time=e.timeStamp
+      drag.last=e.clientX
+      travel.hold(clamp(drag.base+dx*drag.dir/drag.slot,0,count-1),drag.v)
+    })
+    on(window,'pointerup',e=>{
+      if(!drag||drag.id!==e.pointerId)return
+      const current=drag
+      drag=null
+      pressure.to(0)
+      if(!current.moving){travel.to(index());return}
+      suppress=true
+      const v=e.timeStamp-current.time<75?current.v:0
+      const dest=clamp(Math.round(position+clamp(.075*v,-.44,.44)),0,count-1)
+      if(dest!==index())commit(dest)
+      travel.to(dest,clamp(v,-5,5))
+    })
+    track.addEventListener('click',e=>{
+      if(suppress&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}
+      suppress=false
+    },{capture:true,signal})
+    on(track,'pointercancel',cancel)
+    on(track,'lostpointercapture',cancel)
+    on(window,'blur',cancel)
+    on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
+    render()
+    return select
+  }
   let uid = 0
   function define(name, template, init) {
     class Widget extends HTMLElement {
@@ -33,5 +144,5 @@
     }
     customElements.define('am-'+name,Widget)
   }
-  window.AMDesignPro = Object.freeze({define,reduced,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({define,reduced,spring,scrub,clamp,number:n=>digits.format(n)})
 })()
