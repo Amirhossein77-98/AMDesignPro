@@ -255,6 +255,11 @@
    <svg class="ad-tension" aria-hidden="true" viewBox="0 0 280 36" preserveAspectRatio="none" width="100%" height="36">
      <path d="M4 6Q72 6 140 6"/><path d="M140 6Q208 6 276 6"/>
    </svg>
+   <svg class="as-lock" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40">
+     <path class="as-shackle" d="M12 21V13a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+     <rect x="6" y="16" width="28" height="21" rx="8" fill="currentColor"/>
+     <path class="as-verified" d="M13 26l5 5 9-10" fill="none" stroke="var(--am-paper)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+   </svg>
    <div class="ad-beads" aria-hidden="true"></div>
  </div>
  <small id="__id__" role="status"></small>`,({host,$,on,signal})=>{
@@ -341,7 +346,7 @@
      line.style.color=empty?'var(--am-line)':ok?'var(--am-good)':'var(--am-error)'
      host.dataset.valid=empty?'empty':ok?'yes':'short'
      input.removeAttribute('aria-invalid')
-     const text=ok?'✓ طول کافی است':empty?'حداقل '+number(min)+' نویسه':number(min-input.value.length)+' نویسهٔ دیگر'
+     const text=ok?'طول کافی است':empty?'حداقل '+number(min)+' نویسه':number(min-input.value.length)+' نویسهٔ دیگر'
      if(hint.textContent!==text)hint.textContent=text
    }
    function reject(){
@@ -358,10 +363,42 @@
      if(filled)snap()
      input.focus({preventScroll:true})
    }
-   // Bind rejection to an attempt. A late response must never erase a new edit.
+   function accept(){
+     if(signal.aborted||!input.value)return
+     revision++
+     clearBurst()
+     reveal(false)
+     tension.hold(0)
+     input.removeAttribute('aria-invalid')
+     line.style.color='var(--am-good)'
+     host.dataset.valid='accepted'
+     hint.textContent='گذرواژه تأیید شد'
+     if(reduced(host)||document.hidden)return
+     const play=(node,frames)=>{
+       if(node.animate)burst.push(node.animate(frames,{duration:720,easing:'linear'}))
+     }
+     play(line,[{scale:'1 1'},{scale:'.14 1.6',offset:.32},{scale:'.34 1',offset:.56},{scale:'.25 1'}])
+     play($('.as-lock'),[
+       {opacity:0,transform:'translateY(-13px) scale(.2)'},
+       {opacity:0,transform:'translateY(-13px) scale(.2)',offset:.2},
+       {opacity:1,transform:'translateY(2px) scale(1.1,.9)',offset:.43},
+       {opacity:1,transform:'translateY(-3px) scale(.98,1.06)',offset:.63},
+       {opacity:1,transform:'none'}
+     ])
+     play($('.as-shackle'),[
+       {transform:'none'},{transform:'none',offset:.43},
+       {transform:'translateY(-6px) rotate(-32deg)',offset:.65},
+       {transform:'translateY(-3px) rotate(-23deg)'}
+     ])
+     play($('.as-verified'),[{strokeDashoffset:1},{strokeDashoffset:1,offset:.64},{strokeDashoffset:0}])
+   }
+   // Both outcomes belong to one attempt. A newer edit invalidates either.
+   host.accept=accept
    host.beginAttempt=()=>{
      const at=++revision
-     return ()=>{if(at===revision&&!signal.aborted)reject()}
+     const failure=()=>{if(at===revision)reject()}
+     failure.accept=()=>{if(at===revision)accept()}
+     return failure
    }
    host.reject=reject
    on(input,'invalid',e=>{e.preventDefault();reject()})
@@ -374,11 +411,23 @@
      const test=document.createElement('button')
      test.type='button'
      test.className='ad-soft ad-test'
-     test.textContent='آزمایش رد شدن رمز'
-     host.append(test)
-     on(test,'click',reject)
+     const sample='AMDesign-123'
+     const submit=()=>input.value===sample?accept():reject()
+     test.textContent='بررسی رمز'
+     const example=test.cloneNode(false)
+     example.textContent='نمونهٔ درست'
+     const actions=document.createElement('div')
+     actions.className='ad-row as-tests'
+     actions.append(example,test)
+     host.append(actions)
+     on(test,'click',submit)
+     on(example,'click',()=>{
+       input.value=sample
+       check()
+       accept()
+     })
      on(input,'keydown',e=>{
-       if(e.key==='Enter'&&!e.isComposing){e.preventDefault();reject()}
+       if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}
      })
    }
    on(signal,'abort',clearBurst)

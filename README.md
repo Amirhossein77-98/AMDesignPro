@@ -8,7 +8,7 @@ A portable UI/UX skill for coding assistants. Persian typography, readable work 
 
 ## کشش و رهاسازی
 
-در [نمونهٔ تعاملی](amdesignpro/assets/system/tension.html) بارگذاری را شروع کنید و حرکت فایل در لوله را ببینید. در فیلد رمز، یک متن ساختگی وارد کنید و Enter بزنید. نمونه همهٔ تلاش‌ها را محلی رد می‌کند. در محصول واقعی، ویژگی demo را بردارید و [قرارداد اتصال به سرویس](amdesignpro/references/library.md) را دنبال کنید.
+در [نمونهٔ تعاملی](amdesignpro/assets/system/tension.html) بارگذاری را شروع کنید و حرکت فایل در لوله را ببینید. در فیلد رمز، یک متن ساختگی وارد کنید و Enter بزنید. رمز آزمایشی AMDesign-123 قفل را باز می‌کند. در محصول واقعی، ویژگی demo را بردارید و [قرارداد اتصال به سرویس](amdesignpro/references/library.md) را دنبال کنید.
 
 ## هویت و پیوستگی حرکت
 

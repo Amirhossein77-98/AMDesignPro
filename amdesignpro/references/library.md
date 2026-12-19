@@ -186,10 +186,11 @@ For am-password use required when the form must contain a value. Native invalid 
 const field = form.querySelector('am-password')
 const rejectThisAttempt = field.beginAttempt()
 const result = await submitForm(form)
-if (result.reason === 'invalid-password') rejectThisAttempt()
+if (result.ok === true) rejectThisAttempt.accept()
+else if (result.reason === 'invalid-password') rejectThisAttempt()
 ~~~
 
-Supply submitForm in the application. Discard the callback on transport failure or success. An edit, reset, new attempt or disconnection invalidates the old callback. Dispatch input after programmatic edits. Keep demo off in production. It simulates rejection on Enter or the example button, including for long strings. Never use live credentials in the example.
+Supply submitForm in the application. Discard the callback on transport failure or success. An edit, reset, new attempt or disconnection invalidates the old callback. Dispatch input after programmatic edits. Keep demo off in production. Only the public fixture AMDesign-123 triggers success in the demo. The example button fills and accepts that fixture locally. In production call field.accept() only for a confirmed synchronous result. The length cue never unlocks the field. Never use live credentials in the example.
 
 The local cancel action aborts the signal and discards later callbacks. Cancellation cannot guarantee that a remote write was undone. Reconcile before retrying non-idempotent work. The accept attribute is a picker hint. Validate type, size and authorization in the service. For sensitive information, never use real passwords or confidential files in a design gallery.
 
