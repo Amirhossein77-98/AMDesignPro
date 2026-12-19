@@ -69,3 +69,4 @@ am-studio[data-opaque] .ag-object{background:var(--am-paper)}
 .ag-dock button,.ag-toggle span{touch-action:pan-y}
 .am .ag-stage:has(.ag-handle:active){cursor:grabbing}
 @media(max-width:480px){.ag-themes,.ag-modes{row-gap:10px}}
+.ag-object.ag-static{left:50%;top:50%;translate:-50% -50%;border-radius:50%}

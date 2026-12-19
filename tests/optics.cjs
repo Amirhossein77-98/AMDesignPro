@@ -91,7 +91,7 @@ const base=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/gl
   })
   if(extension){
     await q('am-studio[data-renderer=lost]').waitFor()
-    await q('.ag-object').waitFor({state:'visible'})
+    await q('.ag-object:not(.ag-static)').waitFor({state:'visible'})
     await p.waitForTimeout(120)
     await p.evaluate(()=>window.loss.restoreContext())
     await q('am-studio[data-renderer=webgl2]').waitFor()
@@ -99,7 +99,7 @@ const base=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/gl
     console.log('Context loss and recovery passed')
   }
   await p.evaluate(()=>document.body.dataset.glass='off')
-  await q('.ag-object').waitFor({state:'visible'})
+  await q('.ag-object:not(.ag-static)').waitFor({state:'visible'})
   await p.evaluate(()=>document.body.dataset.glass='on')
   await q('.ag-gl').waitFor({state:'visible'})
   await p.goto(new URL('index.html',base).href)
@@ -119,7 +119,7 @@ const base=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/gl
   })
   await p.goto(base)
   await q('am-studio[data-renderer=fallback]').waitFor()
-  await q('.ag-object').waitFor({state:'visible'})
+  await q('.ag-object:not(.ag-static)').waitFor({state:'visible'})
   await q('.ag-modes button').nth(2).click()
   await q('.ag-toggle').click()
   assert.equal(await q('.ag-toggle').getAttribute('aria-checked'),'true')

@@ -66,6 +66,7 @@
     <canvas class="ag-source" aria-hidden="true"></canvas>
     <canvas class="ag-gl" aria-hidden="true"></canvas>
     <div class="ag-object" aria-hidden="true"></div>
+    <div class="ag-object ag-static" aria-hidden="true" hidden></div>
     <button class="ag-handle" aria-label="جابه‌جایی و تغییر فرم عدسی"></button>
     <div class="ag-dock" role="group" aria-label="ابزارها"></div>
     <button class="ag-toggle" role="switch" aria-checked="false" aria-label="روشنایی"><span></span></button>
@@ -97,7 +98,7 @@
    const stage=$('.ag-stage'),source=$('.ag-source'),canvas=$('.ag-gl')
    const handle=$('.ag-handle'),dock=$('.ag-dock'),toggle=$('.ag-toggle'),placeholder=$('.ag-object')
    const ior=$('.ag-ior'),depth=$('.ag-depth'),frost=$('.ag-frost'),prism=$('.ag-prism')
-   const status=$('.ag-status'),renderer=$('.ag-render')
+   const status=$('.ag-status'),renderer=$('.ag-render'),fixedBead=$('.ag-static')
    const reducedGlass=matchMedia('(prefers-reduced-transparency: reduce)')
    const root=host.closest('.am')||host
    let lens,mode=0,kind='coral',photo,photoVersion=0,width=0,height=0,r=0
@@ -194,8 +195,15 @@
      const glOn=!!lens?.ready&&!off&&!compare
      canvas.hidden=!glOn
      placeholder.hidden=glOn||compare
+     fixedBead.hidden=placeholder.hidden||mode!==3
+     if(!fixedBead.hidden){
+       fixedBead.style.width=fixedBead.style.height=r*1.9+'px'
+     }
      const caption=compare?'تصویر اصلی':glOn?'WebGL 2':off?'سطح مات':host.dataset.renderer==='lost'?'بازیابی شیشه':'نمای ساده'
      if(renderer.textContent!==caption)renderer.textContent=caption
+     for(const input of [ior,depth,prism,frost]){
+       if(input.disabled===glOn)input.disabled=!glOn
+     }
      const fixed=mode===1||mode===2
      const p=reduced(host)?0:pressure
      const dx=reduced(host)?0:clamp(velocity*.04+stretch,-.26,.26)
@@ -303,6 +311,7 @@
      if(!drag||e.pointerId!==drag.id)return
      const dx=e.clientX-drag.x,dy=e.clientY-drag.y
      if(!drag.move){
+       if((mode===1||mode===2)&&Math.abs(dy)>Math.abs(dx))return
        if(Math.hypot(dx,dy)<4)return
        drag.move=true;stage.setPointerCapture(e.pointerId)
      }
@@ -343,7 +352,7 @@
      if(swallow&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
      swallow=false
    },{capture:true,signal})
-   on(stage,'lostpointercapture',e=>{if(e.target===stage)cancel()})
+   on(stage,'lostpointercapture',e=>{if(e.target===stage&&e.pointerId===drag?.id)cancel()})
    on(window,'blur',cancel)
    on(stage,'pointercancel',cancel)
    on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
@@ -405,7 +414,7 @@
    mo.observe(root,{attributes:true,attributeFilter:['data-glass','data-still']})
    on(reducedGlass,'change',invalidate)
    on(contrast,'change',invalidate)
-   on(document,'visibilitychange',invalidate)
+   on(document,'visibilitychange',()=>{if(document.hidden)cancel();else invalidate()})
    on(signal,'abort',()=>{
      clearTimeout(recover);cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();photo?.close()
      delete host.stats
