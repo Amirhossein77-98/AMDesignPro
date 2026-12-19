@@ -83,7 +83,7 @@
  })
  define('dock',`<div class="ad-presence" hidden id="__id__"><strong>وضعیت من</strong></div>
  <div class="ad-row am-chrome"><span role="status"></span>
- <button class="ad-avatar" aria-controls="__id__" aria-label="انتخاب وضعیت" aria-expanded="false">آ<i></i></button></div>`,({host,$,on,emit})=>{
+ <button class="ad-avatar" aria-controls="__id__" aria-label="انتخاب وضعیت" aria-expanded="false">آ<i></i></button></div>`,({host,$,on,emit,animate})=>{
    const menu=$('.ad-presence'),button=$('.ad-avatar')
    const names=['در دسترس','مشغول','آفلاین'],colors=['var(--am-good)','var(--am-error)','var(--am-muted)']
    function show(open){
