@@ -73,3 +73,20 @@ article:has(details[open]){align-self:start}
 .checklist label:has(:checked){background:var(--am-lilac)}
 #check-percent{font:var(--am-type-control);color:var(--am-action)}
 @media(max-width:700px){.checklist div{flex-basis:100%}.checklist label{flex:auto}}
+
+.catalog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:28px 0 22px;scroll-margin-top:18px}
+.catalog am-search{flex:1 1 250px}
+.catalog #categories{padding:5px;gap:2px;border-radius:28px;background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);box-shadow:inset 0 1px var(--am-rim)}
+.catalog #categories button{transition:color var(--am-confirm),background-color var(--am-confirm),transform var(--am-shift) var(--am-spring)}
+#matches{font:var(--am-type-caption);min-width:5em;text-align:center}
+.empty-catalog{text-align:center;padding:36px 12px;background:var(--am-paper);border-radius:28px}
+.empty-catalog p{margin:0 auto 18px}
+#show-all{background:var(--am-lilac);color:var(--am-action)}
+@media(max-width:990px){.catalog #categories{order:3;flex:1 1 100%}}
+@media(hover:hover) and (pointer:fine){
+ #categories button[aria-pressed=false]:hover{background:var(--am-lilac)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) #categories button:active{transform:scale(.96)}
+ .am:not([data-still=true]) details[open] pre{animation:ad-appear var(--am-shift) var(--am-settle)}
+}

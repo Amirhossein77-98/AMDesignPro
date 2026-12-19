@@ -2,19 +2,19 @@
  const $=id=>document.getElementById(id)
  const groups=['همه','حرکت و تصویر','کنترل‌ها','فرم و فایل','ناوبری']
  const entries=[
-  ['icons',1,'آیکون‌های زنده','ماوس را روی آیکون‌ها ببرید یا آن‌ها را لمس کنید. به کارت‌های کیف پول و زنگ اعلان دقت کنید.','','am-action → index, label'],
-  ['lens',1,'عدسی شیشه‌ای','دایره را روی تصویر بکشید یا با کلید‌های جهت جابه‌جا کنید.','','Pointer capture · SVG × 1.65'],
-  ['zip',3,'زیپ تعاملی','فشرده‌سازی و باز کردن را امتحان کنید. عملیات نمایشی است.',' demo','run({ operation, signal, update })'],
-  ['segments',2,'انتخاب بازه','نشانگر را بکشید یا با کلید جهت بازه را تغییر دهید.',' options="روز|هفته|ماه"','am-change → index, text'],
-  ['upload',3,'بارگذاری فایل','فایل را رها کنید یا با فایل نمونه شروع کنید. داده‌ای ارسال نمی‌شود.',' demo','run({ file, signal, update })'],
-  ['dock',4,'وضعیت حضور','روی آواتار بزنید و وضعیت خود را تغییر دهید. با Escape ببندید.','','am-change → index, text'],
-  ['stack',1,'دستهٔ تصویر','روی کارت بزنید تا همان منظره در سه ترکیب رنگ باز شود.','','dialog · Escape'],
-  ['field',3,'ورودی هوشمند','عنوان را وارد کنید، از کادر بیرون بروید یا با یک لمس پاکش کنید.',' label="نام پروژه" placeholder="مثلاً باغ روشن" minlength="3" maxlength="32" required hint="۳ تا ۳۲ نویسه" error="حداقل ۳ نویسه وارد کنید"','input · validity · reset'],
-  ['password',3,'بازخورد گذرواژه','فقط متن آزمایشی بنویسید. خط زیر کادر، کافی بودن طول را نشان می‌دهد.',' minlength="12"','input[type=password] · minlength'],
   ['search',4,'جست‌وجو و فیلتر','نام یا بخشی از نام را بنویسید. از دکمهٔ کنار کادر نوع پرونده را انتخاب کنید.',' filters="تصویر|سند"','am-query → query, filter'],
+  ['field',3,'ورودی هوشمند','عنوان را وارد کنید، از کادر بیرون بروید یا با یک لمس پاکش کنید.',' label="نام پروژه" placeholder="مثلاً باغ روشن" minlength="3" maxlength="32" required hint="۳ تا ۳۲ نویسه" error="حداقل ۳ نویسه وارد کنید"','input · validity · reset'],
+  ['icons',1,'آیکون‌های زنده','ماوس را روی آیکون‌ها ببرید یا آن‌ها را لمس کنید. به کارت‌های کیف پول و زنگ اعلان دقت کنید.','','am-action → index, label'],
+  ['dock',4,'وضعیت حضور','روی آواتار بزنید و وضعیت خود را تغییر دهید. با Escape ببندید.','','am-change → index, text'],
+  ['password',3,'بازخورد گذرواژه','فقط متن آزمایشی بنویسید. خط زیر کادر، کافی بودن طول را نشان می‌دهد.',' minlength="12"','input[type=password] · minlength'],
+  ['segments',2,'انتخاب بازه','نشانگر را بکشید یا با کلید جهت بازه را تغییر دهید.',' options="روز|هفته|ماه"','am-change → index, text'],
   ['switch',2,'کلید مایع','دستگیره را کمی بکشید، رها کنید و پیش از توقف دوباره آن را بگیرید.',' label="اعلان روزانه"','am-change → checked'],
   ['slider',2,'لغزندهٔ نور','دستگیره را بکشید یا از کلیدهای جهت استفاده کنید.',' label="شدت نور" value="64"','am-input → value'],
-  ['theme',2,'تغییر تم از نقطهٔ لمس','کلید را بزنید. در مرورگرهای سازگار، رنگ از همان نقطه پخش می‌شود.',' reveal','am-change → theme']
+  ['theme',2,'تغییر تم از نقطهٔ لمس','کلید را بزنید. در مرورگرهای سازگار، رنگ از همان نقطه پخش می‌شود.',' reveal','am-change → theme'],
+  ['zip',3,'زیپ تعاملی','فشرده‌سازی و باز کردن را امتحان کنید. عملیات نمایشی است.',' demo','run({ operation, signal, update })'],
+  ['upload',3,'بارگذاری فایل','فایل را رها کنید یا با فایل نمونه شروع کنید. داده‌ای ارسال نمی‌شود.',' demo','run({ file, signal, update })'],
+  ['stack',1,'دستهٔ تصویر','روی کارت بزنید تا همان منظره در سه ترکیب رنگ باز شود.','','dialog · Escape'],
+  ['lens',1,'عدسی شیشه‌ای','دایره را روی تصویر بکشید یا با کلید‌های جهت جابه‌جا کنید.','','Pointer capture · SVG × 1.65']
  ]
  const root=document.body
  if(matchMedia('(prefers-color-scheme: dark)').matches)root.dataset.theme='dark'
@@ -33,6 +33,8 @@
  for(const [name,group,title,tip,attrs,api] of entries){
    const card=element('article')
    card.dataset.group=group
+   const aliases={field:'input text فیلد متن',search:'search bar سرچ فیلتر',icons:'icon آیکن',password:'رمز عبور',segments:'tabs تب',dock:'menu منو',slider:'range اسلایدر',upload:'file فایل',switch:'toggle سوییچ سوئیچ'}
+   card.dataset.keywords=[title,'am-'+name,aliases[name]].join(' ')
    const preview=element('div')
    preview.className='preview'
    const snippet='<am-'+name+attrs+'></am-'+name+'>'
@@ -103,8 +105,10 @@
  const nav=$('categories')
  const animations=new Map()
  const boundary=()=>document.documentElement.clientHeight
+ const normalize=s=>s.toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک').replace(/[\s‌-]/g,'')
+ let term='',category=0
  function filterGallery(i,b){
-   if(b.getAttribute('aria-pressed')==='true')return
+   category=i
    const animate=!AMDesignPro.reduced(nav)&&!!Element.prototype.animate
    const top=boundary()
    const cards=[...$('grid').children]
@@ -120,7 +124,10 @@
    for(const active of animations.values())active.cancel()
    animations.clear()
    for(const node of nav.children)node.setAttribute('aria-pressed',String(b===node))
-   for(const card of cards)card.hidden=!!i&&Number(card.dataset.group)!==i
+   for(const card of cards)card.hidden=(!!i&&Number(card.dataset.group)!==i)||!normalize(card.dataset.keywords).includes(term)
+   const count=cards.filter(card=>!card.hidden).length
+   $('matches').textContent=AMDesignPro.number(count)+' نمونه'
+   document.querySelector('.empty-catalog').hidden=count!==0
    if(!animate)return
    const entering=cards.filter(c=>!c.hidden).map(c=>[c,c.getBoundingClientRect()])
    for(const [card,box] of entering){
@@ -140,7 +147,27 @@
  groups.forEach((label,i)=>{
    const b=element('button',label)
    b.setAttribute('aria-pressed',String(i===0))
-   b.onclick=()=>filterGallery(i,b)
+   b.onclick=()=>{if(i!==category)filterGallery(i,b)}
    $('categories').append(b)
  })
+ $('matches').textContent=AMDesignPro.number(entries.length)+' نمونه'
+ const finder=$('find'),box=finder.querySelector('input')
+ box.setAttribute('aria-keyshortcuts','Control+k Meta+k')
+ finder.addEventListener('am-query',e=>{
+   term=normalize(e.detail.query)
+   filterGallery(category,nav.children[category])
+ })
+ $('show-all').onclick=()=>{
+   category=0
+   if(box.value)finder.reset()
+   else filterGallery(0,nav.firstElementChild)
+   box.focus()
+ }
+ document.addEventListener('keydown',e=>{
+   if(!(e.metaKey||e.ctrlKey)||e.code!=='KeyK'||e.isComposing||document.querySelector('dialog[open]'))return
+   e.preventDefault()
+   box.focus()
+   box.select()
+ })
+ if(location.hash==='#catalog')$('catalog').scrollIntoView()
 })()

@@ -38,7 +38,12 @@
  <label><input type="checkbox"> تست موبایل</label>
  <label><input type="checkbox"> تأیید نهایی</label>
 </section>
-<nav id="categories" aria-label="دسته‌های کتابخانه"></nav>
+<div class="catalog" id="catalog">
+ <am-search plain id="find" label="جست‌وجوی کامپوننت‌ها" placeholder="جست‌وجوی کامپوننت‌ها"></am-search>
+ <nav id="categories" aria-label="دسته‌های کتابخانه"></nav>
+ <output id="matches" aria-live="polite"></output>
+</div>
+<div class="empty-catalog" hidden><p>با این جست‌وجو و دسته، نمونه‌ای پیدا نشد.</p><button type="button" id="show-all">نمایش همه</button></div>
 <div id="grid"></div>
 <footer>AMDesignPro · 1.5 <a href="glass.html">استودیوی اختیاری شیشه</a> <a href="../../references/library.md">راهنمای توسعه</a></footer>
 </main>

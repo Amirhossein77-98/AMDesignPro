@@ -167,6 +167,7 @@
    const {host,$,on,emit}=ctx
    const menu=$('.ad-options'),trigger=$('.ad-fill'),input=$('input'),chip=$('.ad-chip')
    const {sync,erase}=clearable(ctx)
+   trigger.hidden=host.hasAttribute('plain')
    for(const attr of ['placeholder','name'])if(host.hasAttribute(attr))input.setAttribute(attr,host.getAttribute(attr))
    input.setAttribute('aria-label',host.getAttribute('label')||input.placeholder)
    let filter='',prior=''
@@ -220,6 +221,7 @@
    on(input,'compositionend',publish)
    if(input.form)on(input.form,'reset',()=>queueMicrotask(()=>{sync();select('')}))
    host.reset=()=>{input.value='';sync();select('')}
+   if(trigger.hidden)return
    for(const name of (host.getAttribute('filters')||'فایل|تصویر|سند').split('|').filter(Boolean)){
      const b=document.createElement('button')
      b.type='button'
