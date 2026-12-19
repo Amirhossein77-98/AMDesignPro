@@ -21,6 +21,7 @@
    $('prefs').hidden=!$('prefs').hidden
    $('settings').setAttribute('aria-expanded',String(!$('prefs').hidden))
  }
+ AMMenu.enhance($('palette'))
  $('palette').onchange=e=>root.dataset.brand=e.target.value
  $('still').onchange=e=>root.dataset.still=String(e.target.checked)
  $('solid').onchange=e=>root.dataset.glass=e.target.checked?'off':'on'

@@ -31,3 +31,12 @@ am-segments.amd input{position:absolute;opacity:0;inset:0;width:100%;height:100%
  .amd .ad-track i{background:ButtonText}
  .amd [aria-checked=true] .ad-track{outline-width:3px}
 }
+
+@media(forced-colors:none){
+ .am am-slider:not([data-optics]) input{background:none}
+ .am am-slider:not([data-optics]) .ad-slider-bed:before{
+   content:'';position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:11px;border-radius:20px;pointer-events:none;z-index:-1;
+   background:linear-gradient(to var(--rail-end,right),var(--am-action) var(--level),var(--am-lilac) var(--level))
+ }
+ .am am-slider:dir(rtl){--rail-end:left}
+}

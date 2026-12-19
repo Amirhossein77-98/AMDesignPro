@@ -97,7 +97,8 @@ body[data-theme=dark] .symbol.food,body[data-theme=dark] .symbol.other{color:#ff
 #alert.high{color:var(--am-error)}
 #entries{margin-top:3px}
 .entry{width:100%;padding:10px 2px;justify-content:start;text-align:start;border-radius:18px;gap:12px}
-.entry+.entry{border-top:1px solid var(--hair)}
+.entry{position:relative}
+.entry+.entry:before{content:'';position:absolute;inset-inline:6px;top:0;height:1px;background:var(--hair)}
 .entry b{display:block;overflow-wrap:anywhere}
 .entry .amount{margin-inline-start:auto;direction:ltr;text-align:left;flex-shrink:0;font-size:1rem;font-variant-numeric:tabular-nums}
 .amount.in{color:var(--teal)}

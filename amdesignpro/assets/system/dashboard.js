@@ -32,7 +32,7 @@
  const txt=(el,value)=>$(el).textContent=value
  const option=(select,text,value)=>select.add(new Option(text,value))
  months.forEach((name,i)=>option($('#month'),name+' ۱۴۰۵',i))
- $('#month').value=month
+ $('#month').value=month;AMMenu.enhance($('#month'))
  const theme=()=>{
    document.body.dataset.theme=state.theme
    document.body.dataset.glass=state.glass?'on':'off'
@@ -266,6 +266,7 @@
    f.amount.value=existing?num(existing.n):''
    f.day.value=existing?.d||24
    f.month.value=existing?.m??month
+   form.querySelectorAll('select').forEach(AMMenu.enhance)
    f.title.focus()
    form.onsubmit=e=>{
      e.preventDefault()
@@ -278,7 +279,7 @@
      const before=state.entries.slice()
      if(existing)state.entries[state.entries.indexOf(existing)]=t
      else state.entries.push(t)
-     month=t.m;$('#month').value=month
+     month=t.m;$('#month').value=month;AMMenu.enhance($('#month'))
      if(account&&account!==t.a)$('#scope input').click()
      query=filter=''
      if(page==='history'){

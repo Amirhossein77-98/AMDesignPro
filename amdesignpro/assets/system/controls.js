@@ -42,7 +42,7 @@
      const value=input.valueAsNumber
      window.AMLiquid?.pose(host,{x:value/100,press:pressure})
      $('output').textContent=number(value)+'٪'
-     input.style.setProperty('--level',value+'%')
+     host.style.setProperty('--level',value+'%')
      input.setAttribute('aria-valuetext',$('output').textContent)
    }
    paint()
