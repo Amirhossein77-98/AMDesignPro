@@ -20,7 +20,15 @@ am-dock.amd{position:relative;padding-block-start:100px}
 .amd .ad-avatar i{width:16px;height:16px;position:absolute;right:-2px;bottom:-1px;border-radius:50%;border:2px solid var(--am-paper)}
 .amd .ad-presence{position:absolute;inset-inline-end:0;bottom:100%;transform:translateY(94px);background:var(--am-paper);box-shadow:var(--am-shadow);z-index:2;padding:8px;display:grid;border-radius:22px;border:1px solid var(--am-line);font:var(--am-type-control);max-width:100%}
 .am .amd .ad-presence [aria-pressed=true]{background:var(--am-mint)}
-.amd .ad-presence [aria-pressed=true]:before{content:"✓"}
+.am .amd .ad-presence button{justify-content:start;border-radius:18px}
+.am .amd .ad-presence button:before{content:"";background:var(--presence);width:10px;height:10px;border-radius:50%;flex:none}
+.am .amd .ad-presence [aria-pressed=true]:after{content:"✓";margin-inline-start:auto}
+.am .amd .ad-presence strong{padding:6px 12px}
+.am am-dock.amd .ad-row{background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);backdrop-filter:var(--ad-blur);box-shadow:inset 0 1px var(--am-rim)}
+.am .ad-avatar i{transition:background-color var(--am-confirm)}
+@media(hover:hover) and (pointer:fine){
+ .am .amd .ad-presence button:hover{background:var(--am-lilac)}
+}
 .am am-icons.amd button{padding:7px;border-radius:18px;background:linear-gradient(150deg,#594769,#221c34);box-shadow:inset 0 2px 3px #ffffff60,0 7px 15px -6px #47355a72}
 .am am-icons.amd button:nth-child(2){background:linear-gradient(150deg,#ffb55a,#e54b25)}
 .am am-icons.amd button:nth-child(3){background:linear-gradient(150deg,#b194ff,#663bc6)}

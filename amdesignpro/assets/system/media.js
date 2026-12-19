@@ -153,11 +153,22 @@
    }
    names.forEach((text,i)=>{
      const item=document.createElement('button')
-     item.textContent=text;menu.append(item)
+     item.textContent=text
+     item.style.setProperty('--presence',colors[i])
+     menu.append(item)
      on(item,'click',()=>{select(i);show(false);button.focus();emit('change',{index:i,text})})
    })
    select(0)
    on(button,'click',()=>show(!expanded))
+   on(host,'keydown',e=>{
+     const choices=[...menu.querySelectorAll('button')]
+     if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+     e.preventDefault()
+     if(!expanded){show(true);return}
+     const i=choices.indexOf(document.activeElement)
+     const step=e.key==='ArrowUp'?-1:1
+     choices[e.key==='Home'?0:e.key==='End'?choices.length-1:(i+step+choices.length)%choices.length].focus()
+   })
    on(host,'keydown',e=>{if(e.key==='Escape'&&expanded){e.stopPropagation();show(false);button.focus()}})
    on(document,'pointerdown',e=>{if(!host.contains(e.target))show(false)})
    on(host,'focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))show(false)})

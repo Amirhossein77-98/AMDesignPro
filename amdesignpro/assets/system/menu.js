@@ -63,6 +63,7 @@
      Object.assign(list.style,{width:width+'px',left:left+'px',maxHeight:Math.min(320,height)+'px',
        [up?'bottom':'top']:(up?innerHeight-rect.top+7:rect.bottom+7)+'px',
        transformOrigin:(rect.left+rect.width/2-left)+'px '+(up?'bottom':'top')})
+     button.toggleAttribute('data-up',up)
      button.setAttribute('aria-expanded','true')
      button.setAttribute('aria-controls',id)
      const life=new AbortController()
@@ -77,6 +78,7 @@
        button.removeAttribute('aria-controls')
        button.removeAttribute('aria-activedescendant')
        list.inert=true
+       button.removeAttribute('data-up')
        list.removeAttribute('id')
        rows.forEach(row=>row.removeAttribute('id'))
        list.style.pointerEvents='none'
@@ -87,13 +89,20 @@
        const exit=list.animate([start,{opacity:0,transform:small}],{duration:145,easing:'ease-in'})
        exit.finished.then(()=>list.remove(),()=>list.remove())
      }
-     let active
-     function highlight(i){
+     let active,typed='',lastKey=0
+     const normalize=text=>text.toLocaleLowerCase().replaceAll('ي','ی').replaceAll('ك','ک')
+     rows.forEach((row,i)=>row.onpointermove=e=>{
+       if(e.pointerType==='mouse'&&i!==active&&(e.movementX||e.movementY))highlight(i,false)
+     })
+     function highlight(i,scroll=true){
        rows[active]?.removeAttribute('data-active')
        active=(i+rows.length)%rows.length
        const row=rows[active]
        row.setAttribute('data-active','')
        button.setAttribute('aria-activedescendant',row.id)
+       list.style.setProperty('--ad-row-y',row.offsetTop+'px')
+       list.style.setProperty('--ad-row-height',row.offsetHeight+'px')
+       if(!scroll)return
        if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
        else if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight
      }
@@ -112,11 +121,21 @@
      listen(document,'scroll',e=>{if(e.target!==list)close()})
      if(dialog)listen(dialog,'close',close)
      listen(document,'keydown',e=>{
+       if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
        const keys={ArrowDown:active+1,ArrowUp:active-1,Home:0,End:rows.length-1}
        if(e.key==='Tab')return close()
        if(e.key==='Escape')close()
        else if(e.key==='Enter'||e.key===' ')choose(active)
        else if(Object.hasOwn(keys,e.key))highlight(keys[e.key])
+       else if(e.key.length===1){
+         const now=performance.now(),key=normalize(e.key)
+         typed=now-lastKey<650&&typed!==key?typed+key:key
+         lastKey=now
+         for(let step=1;step<=options.length;step++){
+           const i=(active+step)%options.length
+           if(normalize(options[i].label).startsWith(typed)){highlight(i);break}
+         }
+       }
        else return
        e.preventDefault()
        e.stopPropagation()

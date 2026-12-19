@@ -51,7 +51,18 @@
 .am .ad-list [role=option]{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;padding:6px 14px;box-sizing:border-box;border-radius:18px;transition:background-color .15s ease}
 .am .ad-list [aria-selected=true]{font-weight:800;color:var(--am-action)}
 .am .ad-list [aria-selected=true]:after{content:"✓"}
-.am .ad-list [data-active],.am .ad-list [role=option]:hover{background:var(--am-lilac)}
+.am .ad-list:before{
+ content:"";position:absolute;pointer-events:none;inset-inline:7px;top:0;
+ height:var(--ad-row-height);background:var(--am-lilac);border-radius:18px;
+ transform:translateY(var(--ad-row-y))
+}
+.am .ad-list [role=option]{position:relative}
+.am .ad-list [aria-selected=true]:after{background:var(--am-action);color:var(--am-on-action);border-radius:50%;width:20px;height:20px;flex:none;display:grid;place-items:center;font:700 13px system-ui}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) .ad-list:before{transition:transform var(--am-shift) var(--am-settle)}
+ .am:not([data-still=true]) .ad-select[aria-expanded=true]{border-color:var(--am-action);box-shadow:0 0 0 4px var(--ad-halo)}
+ .am:not([data-still=true]) .ad-select[data-up] svg{transform:rotate(-180deg)}
+}
 @media(forced-colors:active){.am .ad-list [data-active]{outline:2px solid Highlight}}
 .am[data-still=true] .ad-select svg,.am[data-still=true] .ad-list [role=option]{transition:none}
 @media(prefers-reduced-motion:reduce){.am .ad-select svg,.am .ad-list [role=option]{transition:none}}
