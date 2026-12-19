@@ -225,3 +225,9 @@ body[data-still=true] button:active{transform:none}
 @starting-style{.ring #spent-arc{stroke-dashoffset:100}}
 .ring.large strong{font-size:.92rem}
 @media(min-width:380px){.ring{width:7.35rem;height:7.35rem;max-width:100%;max-height:100%}}
+
+.amount-field{display:grid;gap:5px}
+#amount-hint{font:var(--am-type-caption);color:var(--am-muted)}
+.amount-field:focus-within small{color:var(--am-action)}
+.am #panel input[aria-invalid=true]{outline-color:var(--am-error);border-color:var(--am-error)}
+#panel [role=alert]{color:var(--am-error)}

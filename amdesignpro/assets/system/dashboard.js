@@ -327,7 +327,8 @@
    show(existing?'ویرایش تراکنش':'تراکنش جدید')
    panel.innerHTML=`<form id="edit">
     <label>عنوان<input name="title" required maxlength="70" autocomplete="off"></label>
-    <label>مبلغ به تومان<input name="amount" inputmode="numeric" autocomplete="off" required></label>
+    <div class="amount-field"><label>مبلغ به تومان<input name="amount" inputmode="numeric" aria-describedby="amount-hint" autocomplete="off" required></label>
+    <small id="amount-hint"></small></div>
     <div class="row"><label>دسته<select name="category"></select></label><label>حساب<select name="account"></select></label></div>
     <div class="row"><label>روز<input name="day" inputmode="numeric" required maxlength="2"></label><label>ماه<select name="month"></select></label></div>
     <span class="muted" role="alert"></span>
@@ -340,6 +341,16 @@
    f.account.value=existing?.a||account||1
    f.title.value=existing?.title||''
    f.amount.value=existing?num(existing.n):''
+   const previewAmount=()=>{
+     const amount=read(f.amount.value)
+     txt('#amount-hint',!f.amount.value?'تا ۱۲ رقم':valid(amount)?num(amount)+' تومان':'مبلغ صحیح و مثبت وارد کنید')
+   }
+   f.amount.oninput=previewAmount
+   previewAmount()
+   form.oninput=e=>{
+     e.target.removeAttribute('aria-invalid')
+     txt('#edit [role=alert]','')
+   }
    f.day.value=existing?.d||24
    f.month.value=existing?.m??month
    form.querySelectorAll('select').forEach(AMMenu.enhance)
@@ -348,8 +359,11 @@
      e.preventDefault()
      const t={id:existing?.id||'m'+Date.now(),n:read(f.amount.value),d:read(f.day.value),c:f.category.value,
        title:f.title.value.trim(),a:Number(f.account.value),m:Number(f.month.value)}
-     if(!t.title||!valid(t.n)||!Number.isInteger(t.d)||t.d<1||t.d>30){
-       txt('#edit [role=alert]','عنوان، مبلغ صحیح مثبت تا ۱۲ رقم و روز ۱ تا ۳۰ را بررسی کنید.')
+     const invalid=!t.title?f.title:!valid(t.n)?f.amount:(!Number.isInteger(t.d)||t.d<1||t.d>30)?f.day:null
+     if(invalid){
+       invalid.setAttribute('aria-invalid','true')
+       invalid.focus()
+       txt('#edit [role=alert]',invalid===f.title?'عنوان تراکنش را بنویسید.':invalid===f.amount?'مبلغ صحیح و مثبت تا ۱۲ رقم وارد کنید.':'روز باید بین ۱ و ۳۰ باشد.')
        return
      }
      const before=state.entries.slice()
@@ -359,8 +373,7 @@
      if(account&&account!==t.a)$('#scope input').click()
      query=filter=''
      if(page==='history'){
-       $('am-search input').value=''
-       $('am-search .ad-options [aria-pressed=true]')?.click()
+       $('am-search').reset()
      }
      dismissSheet();render();persist()
      notify(existing?'تغییرات ثبت شد':'تراکنش ثبت شد',()=>state.entries=before)

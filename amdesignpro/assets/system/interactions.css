@@ -1,0 +1,52 @@
+/* One focus treatment for composed fields and native product inputs. */
+.am{--ad-halo:color-mix(in srgb,var(--am-action) 14%,transparent)}
+.am :is(am-field,am-password,am-search){text-align:start;min-width:0}
+.am .amd .ad-field{
+ display:flex;align-items:center;gap:4px;min-width:0;position:relative;
+ padding:4px 6px;min-height:56px;border:1px solid color-mix(in srgb,var(--am-line) 46%,transparent);
+ border-radius:20px;background:var(--am-paper);color:var(--am-ink);
+ box-shadow:0 3px 8px #251b5010;transition:box-shadow var(--am-shift) var(--am-settle),border-color var(--am-confirm)
+}
+.am .amd .ad-field:focus-within,.am #panel input:not([type=checkbox]):focus{
+ border-color:var(--am-action);outline:2px solid var(--am-action);outline-offset:0;
+ box-shadow:0 0 0 6px var(--ad-halo)
+}
+.am .amd .ad-field:has([aria-invalid=true]),.am #panel input:user-invalid{border-color:var(--am-error)}
+.am .amd .ad-field input.ad-input{
+ min-inline-size:0;flex:1 1 0;width:0;border:0;padding:6px 9px;min-height:44px;
+ outline:none;box-shadow:none;color:var(--am-ink);caret-color:var(--am-action);font-size:max(16px,1rem);background:transparent
+}
+.am .amd .ad-field input::placeholder{color:var(--am-muted);opacity:1}
+.am .amd .ad-field button{width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%}
+.am .amd :is(.ad-clear,.ad-eye){color:var(--am-muted)}
+.am .amd .ad-eye[aria-pressed=true]{background:var(--am-lilac);color:var(--am-action)}
+.ad-eye .ad-slash{stroke-dasharray:1;transition:stroke-dashoffset var(--am-shift) var(--am-settle)}
+.ad-eye[aria-pressed=true] .ad-slash{stroke-dashoffset:1}
+.am am-password[data-valid=yes] small{color:var(--am-good)}
+.am am-field:has([aria-invalid=true]) small{color:var(--am-error)}
+.am .ad-notes{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.am .ad-notes output{direction:ltr;white-space:nowrap}
+.am .ad-notes small{flex:1 1 80px}
+.am .amd .ad-query{border-radius:34px;padding-inline-start:14px;background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);backdrop-filter:var(--ad-blur);-webkit-backdrop-filter:var(--ad-blur)}
+.am .ad-query input::-webkit-search-cancel-button{appearance:none}
+.ad-magnifier{color:var(--am-muted);flex:none;transition:transform var(--am-expand) var(--am-spring),color var(--am-confirm)}
+.ad-query:focus-within .ad-magnifier{color:var(--am-action);transform:rotate(-14deg) scale(1.1)}
+.ad-query .ad-fill circle{fill:var(--am-control-fill);transition:transform var(--am-shift) var(--am-spring)}
+.ad-query .ad-fill[aria-expanded=true] g:first-child circle{transform:translateX(-6px)}
+.ad-query .ad-fill[aria-expanded=true] g+g circle{transform:translateX(6px)}
+.am .amd .ad-chip{justify-self:start;max-width:100%;background:var(--am-lilac);color:var(--am-action);border-radius:30px}
+.am am-search.amd .ad-options{background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);border-radius:26px;gap:6px;justify-content:start;backdrop-filter:var(--ad-blur)}
+.am am-search.amd .ad-options button{border-radius:22px;margin:5px;max-width:calc(100% - 10px)}
+.am am-search.amd .ad-options [aria-pressed=true]{background:var(--am-lilac);color:var(--am-action);text-decoration:none}
+.am am-search.amd .ad-options [aria-pressed=true]:before{content:"✓"}
+.am #panel input:not([type=checkbox]){transition:box-shadow var(--am-shift) var(--am-settle),border-color var(--am-confirm);caret-color:var(--am-action)}
+.am #panel label:focus-within,.am .amd .ad-stack:has(.ad-field:focus-within)>label{color:var(--am-action)}
+.am #panel label input{color:var(--am-ink)}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) :is(.ad-clear,.ad-chip):not([hidden]){animation:ad-appear var(--am-shift) var(--am-spring)}
+}
+@keyframes ad-appear{from{opacity:0;transform:translateY(3px) scale(.86)}}
+@media(hover:hover) and (pointer:fine){
+ .am .amd :is(.ad-eye,.ad-clear):hover,.am am-search.amd .ad-options button:hover{background:var(--am-lilac);color:var(--am-action)}
+}
+@media(forced-colors:active){.am .amd .ad-field:focus-within{outline:2px solid Highlight}}

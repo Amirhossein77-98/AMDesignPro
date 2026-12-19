@@ -139,12 +139,26 @@
      reset()
    })
  }
- define('password',`<label class="ad-stack">گذرواژهٔ جدید
- <input class="ad-input" dir="ltr" type="password" autocomplete="new-password" aria-describedby="__id__"></label>
- <svg aria-hidden="true" viewBox="0 0 280 32" width="100%" height="32">
+ define('password',`<div class="ad-stack"><label for="__id__-pass">گذرواژهٔ جدید</label>
+ <div class="ad-field">
+ <input class="ad-input" dir="ltr" type="password" autocomplete="new-password" id="__id__-pass" aria-describedby="__id__">
+ <button class="ad-eye" type="button" aria-pressed="false" aria-label="نمایش گذرواژه">
+ <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+ <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="ad-slash" pathLength="1" d="M4 4L20 20"/></svg></button></div></div>
+ <svg class="ad-tension" aria-hidden="true" viewBox="0 0 280 32" width="100%" height="32">
  <path fill="none" stroke="currentColor" stroke-width="2" d="M4 6Q140 6 276 6"/></svg>
  <small id="__id__" role="status"></small>`,({host,$,on,animate})=>{
-   const input=$('input'),line=$('path'),hint=$('small')
+   const input=$('input'),line=$('svg.ad-tension path'),hint=$('small'),eye=$('.ad-eye')
+   function reveal(visible){
+     const start=input.selectionStart,end=input.selectionEnd
+     input.type=visible?'text':'password'
+     eye.setAttribute('aria-pressed',String(visible))
+     input.setSelectionRange(start,end)
+   }
+   on(eye,'pointerdown',e=>{if(document.activeElement===input)e.preventDefault()})
+   on(eye,'click',()=>reveal(input.type==='password'))
+   on(host,'focusout',e=>{if(!host.contains(e.relatedTarget))reveal(false)})
+   on(document,'visibilitychange',()=>{if(document.hidden)reveal(false)})
    const min=Math.max(1,parseInt(host.getAttribute('minlength'),10)||12)
    input.minLength=min
    input.name=host.getAttribute('name')||'password'
@@ -152,7 +166,8 @@
      const empty=!input.value,ok=!empty&&input.validity.valid&&input.value.length>=min
      line.setAttribute('d',!empty&&!ok?'M4 6Q140 44 276 6':'M4 6Q140 6 276 6')
      line.style.color=empty?'var(--am-line)':ok?'var(--am-good)':'var(--am-error)'
-     const text=ok?'✓ طول کافی است':'حداقل '+number(min)+' نویسه'
+     host.dataset.valid=empty?'empty':ok?'yes':'short'
+     const text=ok?'✓ طول کافی است':empty?'حداقل '+number(min)+' نویسه':number(min-input.value.length)+' نویسهٔ دیگر'
      if(hint.textContent!==text){
        hint.textContent=text
        if(ok)animate(line,[{transform:'translateY(6px)'},{transform:'translateY(0)'}])
@@ -161,7 +176,7 @@
    on(input,'input',check)
    on(input,'blur',()=>input.setAttribute('aria-invalid',String(!input.validity.valid)))
    on(input,'input',()=>input.removeAttribute('aria-invalid'))
-   if(input.form)on(input.form,'reset',()=>queueMicrotask(check))
+   if(input.form)on(input.form,'reset',()=>queueMicrotask(()=>{reveal(false);check()}))
    check()
  })
 })()

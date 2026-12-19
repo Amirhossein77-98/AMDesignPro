@@ -105,12 +105,64 @@
      horizontal.to(0);vertical.to(.5);weight.to(0)
    })
  })
+ const clearButton=`<button class="ad-clear" type="button" aria-label="پاک کردن متن" hidden>
+ <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14"/><path d="M8 8l8 8m0-8-8 8" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></button>`
+ function clearable({$,on}){
+   const input=$('input'),clear=$('.ad-clear')
+   const sync=()=>clear.hidden=!input.value||input.disabled||input.readOnly
+   const erase=()=>{
+     input.value=''
+     input.focus({preventScroll:true})
+     input.dispatchEvent(new Event('input',{bubbles:true}))
+   }
+   on(clear,'click',erase)
+   on(input,'input',sync)
+   on(input,'focus',sync)
+   sync()
+   return {sync,erase}
+ }
+ define('field',`<div class="ad-stack">
+  <label for="__id__"></label>
+  <div class="ad-field"><input id="__id__" class="ad-input" aria-describedby="__id__-hint">`+clearButton+`</div>
+  <div class="ad-notes"><small id="__id__-hint"></small><output aria-hidden="true"></output></div>
+ </div>`,ctx=>{
+   const {host,$,on}=ctx,input=$('input'),note=$('small')
+   $('label').textContent=host.getAttribute('label')||'عنوان'
+   for(const attr of ['name','value','required','disabled','readonly','minlength','maxlength','placeholder','autocomplete','inputmode','pattern','dir']){
+     if(host.hasAttribute(attr))input.setAttribute(attr,host.getAttribute(attr))
+   }
+   if(['text','email','url','tel'].includes(host.getAttribute('type')))input.type=host.getAttribute('type')
+   const {sync}=clearable(ctx)
+   let touched=false
+   const paint=()=>{
+     const invalid=touched&&!input.validity.valid
+     input.setAttribute('aria-invalid',String(invalid))
+     note.textContent=invalid?(host.getAttribute('error')||input.validationMessage):(host.getAttribute('hint')||'')
+     $('output').textContent=input.maxLength>=0?number(input.value.length)+' / '+number(input.maxLength):''
+     sync()
+   }
+   const validate=()=>{touched=true;paint()}
+   on(input,'input',paint)
+   on(input,'blur',validate)
+   on(input,'invalid',validate)
+   if(input.form)on(input.form,'reset',()=>queueMicrotask(()=>{touched=false;paint()}))
+   paint()
+ })
  define('search',`<div class="ad-stack">
- <div class="ad-row"><input class="ad-input" type="search" placeholder="جست‌وجو…" aria-label="جست‌وجو">
- <button class="ad-fill" aria-label="فیلترها" aria-controls="__id__" aria-expanded="false">
- <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h9m4 0h7M2 17h3m4 0h13"/><circle cx="13" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div>
- <div id="__id__" class="ad-row ad-options" hidden></div></div>`,({host,$,on,emit})=>{
-   const menu=$('.ad-options'),trigger=$('button'),input=$('input')
+ <div class="ad-field ad-query">
+ <svg class="ad-magnifier" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6" stroke-linecap="round"/></svg>
+ <input class="ad-input" type="search" enterkeyhint="search" placeholder="جست‌وجو…" aria-label="جست‌وجو">
+ `+clearButton+`
+ <button type="button" class="ad-fill" aria-label="فیلترها" aria-controls="__id__" aria-expanded="false">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><g><path d="M3 7h18"/><circle cx="15" cy="7" r="3"/></g><g><path d="M3 17h18"/><circle cx="9" cy="17" r="3"/></g></svg></button></div>
+ <div id="__id__" role="group" aria-label="فیلترها" class="ad-row ad-options" hidden></div>
+ <button type="button" class="ad-chip" hidden><span></span> ×</button>
+ </div>`,ctx=>{
+   const {host,$,on,emit}=ctx
+   const menu=$('.ad-options'),trigger=$('.ad-fill'),input=$('input'),chip=$('.ad-chip')
+   const {sync,erase}=clearable(ctx)
+   for(const attr of ['placeholder','name'])if(host.hasAttribute(attr))input.setAttribute(attr,host.getAttribute(attr))
+   input.setAttribute('aria-label',host.getAttribute('label')||input.placeholder)
    let filter='',prior=''
    const publish=()=>{
      const value=input.value
@@ -119,29 +171,56 @@
      prior=key
      emit('query',{query:value,filter})
    }
+   const expanded=()=>trigger.getAttribute('aria-expanded')==='true'
    function toggle(open){
+     if(expanded()===open)return
+     chip.hidden=open||!filter
      AMDesignPro.disclose(trigger,menu,open)
    }
-   on(trigger,'click',()=>toggle(trigger.getAttribute('aria-expanded')!=='true'))
+   function select(value){
+     filter=value
+     for(const el of menu.children)el.setAttribute('aria-pressed',String(el.textContent===filter))
+     trigger.setAttribute('aria-label',filter?'فیلتر فعال، '+filter:'فیلترها')
+     trigger.classList.toggle('ad-filtered',!!filter)
+     chip.firstElementChild.textContent=filter
+     chip.setAttribute('aria-label','حذف فیلتر '+filter)
+     chip.hidden=!filter
+     toggle(false)
+     publish()
+   }
+   on(chip,'click',()=>{select('');input.focus()})
+   on(trigger,'click',()=>toggle(!expanded()))
+   on(document,'pointerdown',e=>{if(!host.contains(e.target))toggle(false)})
+   on(host,'focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))toggle(false)})
    on(host,'keydown',e=>{
-     if(e.key==='Escape'&&!menu.hidden){
-       e.preventDefault();e.stopPropagation();toggle(false);trigger.focus()
+     if(e.isComposing)return
+     if(e.key==='Escape'&&(expanded()||input.value||filter)){
+       e.preventDefault();e.stopPropagation()
+       if(expanded()){toggle(false);trigger.focus()}
+       else if(input.value)erase()
+       else if(filter){select('');input.focus()}
+     }
+     if(e.target===trigger&&e.key==='ArrowDown'){
+       e.preventDefault();toggle(true)
+       (menu.querySelector('[aria-pressed=true]')||menu.firstElementChild)?.focus()
+     }else if(menu.contains(e.target)&&['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+       e.preventDefault()
+       const step=(e.key==='ArrowRight'?1:-1)*(host.matches(':dir(rtl)')?-1:1)
+       const n=menu.children.length,i=[...menu.children].indexOf(e.target)
+       menu.children[e.key==='Home'?0:e.key==='End'?n-1:(i+step+n)%n].focus()
      }
    })
    on(input,'input',e=>{if(!e.isComposing)publish()})
    on(input,'compositionend',publish)
-   for(const name of (host.getAttribute('filters')||'فایل|تصویر|سند').split('|')){
+   if(input.form)on(input.form,'reset',()=>queueMicrotask(()=>{sync();select('')}))
+   host.reset=()=>{input.value='';sync();select('')}
+   for(const name of (host.getAttribute('filters')||'فایل|تصویر|سند').split('|').filter(Boolean)){
      const b=document.createElement('button')
+     b.type='button'
      b.textContent=name
      b.setAttribute('aria-pressed','false')
      menu.append(b)
-     on(b,'click',()=>{
-       filter=filter===name?'':name
-       for(const el of menu.children)el.setAttribute('aria-pressed',String(el.textContent===filter))
-       trigger.setAttribute('aria-label',filter?'فیلتر فعال، '+filter:'فیلترها')
-       trigger.classList.toggle('ad-filtered',!!filter)
-       publish()
-     })
+     on(b,'click',()=>{trigger.focus({preventScroll:true});select(filter===name?'':name)})
    }
  })
  define('theme',`<button aria-pressed="false" class="ad-soft">
