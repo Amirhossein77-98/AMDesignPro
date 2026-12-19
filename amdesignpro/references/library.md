@@ -1,4 +1,4 @@
-# AMDesignPro 1.8 — web component contracts
+# AMDesignPro 1.9 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,7 +25,7 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Shared controls in 1.8
+## Shared controls in 1.9
 
 Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
 
@@ -145,7 +145,7 @@ The renderer runs immediately on setup. Supply existing nodes before calling bin
 | controls.js · am-field | label, hint, error, name, type, required, minlength, maxlength, pattern | Native input events and form submission. Read validity from the descendant input. |
 | controls.js · am-search | plain, label, placeholder, name, filters separated by pipes | am-query with query and filter. Empty filter means all. Escape closes the disclosure. The component deduplicates composition events. The host owns results and async cancellation. |
 | controls.js · am-theme | optional reveal | am-change with theme. Changes nearest .am root. Reveal snapshots the document. Omit reveal when the router owns view transitions. |
-| tasks.js · am-password | name, minlength, default 12 | Native new-password field with a length cue. The threshold is measured in UTF-16 code units as in HTML. It does not certify strength or enforce backend policy. No secret is emitted as a custom event. |
+| tasks.js · am-password | name, minlength (default 12), required, demo | Native new-password field with a length cue. The threshold is measured in UTF-16 code units as in HTML. It does not certify strength or enforce backend policy. No secret is emitted as a custom event. |
 | tasks.js · am-upload | optional accept and demo | Select or drop one file, then start. In demo mode the primary button uses a fixture file. Use the run adapter below for actual work. |
 | tasks.js · am-zip | filename without extension, optional demo | Alternates compress and extract only after successful completion. Adapter owns actual bytes, output identity and download. |
 | media.js · am-icons | none | am-action with index and label for six SVG actions. Wire to actual product commands or extract a single icon. |
@@ -176,6 +176,20 @@ upload.run = async ({ file, operation, signal, update }) => {
 ~~~
 
 The same contract applies to am-zip with operation equal to compress or extract and no file argument required. Provide the source through the adapter closure. On upload, operation is upload. A resolved object must contain ok equal to true for success. Exceptions, missing handlers and negative receipts produce a retry state. An optional message must be plain, safe user-facing text. Progress is a number from 0 to 100 or null for unknown length. A full bar alone never acknowledges a write.
+
+The upload sleeve follows measured progress in the current writing direction. Keep the native progress element authoritative. A brief visual catch should have no effect on the transport. See [the two interactive examples](../assets/system/tension.html).
+
+For am-password use required when the form must contain a value. Native invalid events clear the field on an attempted validation. An explicit synchronous rejection can call field.reject(). For an asynchronous check capture a callback just before submission.
+
+~~~js
+// Inside the existing form submit handler, after local validation.
+const field = form.querySelector('am-password')
+const rejectThisAttempt = field.beginAttempt()
+const result = await submitForm(form)
+if (result.reason === 'invalid-password') rejectThisAttempt()
+~~~
+
+Supply submitForm in the application. Discard the callback on transport failure or success. An edit, reset, new attempt or disconnection invalidates the old callback. Dispatch input after programmatic edits. Keep demo off in production. It simulates rejection on Enter or the example button, including for long strings. Never use live credentials in the example.
 
 The local cancel action aborts the signal and discards later callbacks. Cancellation cannot guarantee that a remote write was undone. Reconcile before retrying non-idempotent work. The accept attribute is a picker hint. Validate type, size and authorization in the service. For sensitive information, never use real passwords or confidential files in a design gallery.
 

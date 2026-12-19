@@ -1,4 +1,4 @@
-# Liquid glass for the web · AMDesignPro 1.8
+# Liquid glass for the web · AMDesignPro 1.9
 
 Optional study. For everyday controls use the [matte product defaults](product-glass.md). The trailing switch thumb uses ordinary transforms and needs no shader.
 
