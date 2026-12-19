@@ -113,6 +113,12 @@
    const active=()=>visible&&!document.hidden&&!signal.aborted
    const targets=()=>mode===1?(.5+(choice-1)*unit()/width):mode===2?.5+(turned?1:-1)*unit()*.54/width:.52
    const unit=()=>Math.min(94,width*.24)
+   let lastShape=null,from=null,progress=1
+   const blend=spring(host,signal,t=>{
+     progress=clamp(t)
+     if(t===1&&from){from=null;layout()}
+     invalidate()
+   },1,19,.97)
    const dockButtons=tools.map((label,i)=>{
      const b=document.createElement('button')
      b.setAttribute('aria-label',label)
@@ -147,7 +153,7 @@
        round=!round;morph.to(round?1:.32)
        handle.setAttribute('aria-pressed',String(!round))
      }else if(mode===3){
-       axisX.to(px>.58?.5:.74);axisY.to(.5)
+       axisX.to(px>.56?.5:.5+Math.min(.28,2.7*r/width));axisY.to(.5)
      }
    })
    function layout(){
@@ -162,7 +168,9 @@
      toggle.style.height=(u*.92)+'px'
      // Includes the peak spring deformation and the penumbra. Never resize per pointer event.
      const bounds=[[2.56,2.22],[2.96,2.22],[2.56,2.22],[5.36,5.02]][mode]
-     lens?.size(bounds[0]*r+32,bounds[1]*r+38,adaptive?.84:1.65)
+     const oldW=from?Math.abs(from.x-from.bx)+Math.max(from.rx,from.bead)*2:0
+     const oldH=from?Math.abs(from.y-from.by)+Math.max(from.ry,from.bead)*2:0
+     lens?.size(Math.max(oldW,bounds[0]*r)+32,Math.max(oldH,bounds[1]*r)+38,adaptive?.84:1.65)
    }
    function render(time){
      raf=0
@@ -203,6 +211,12 @@
        ior:ior.valueAsNumber/100,depth:depth.valueAsNumber*radius/86,
        gap:radius*.24,dispersion:prism.checked?.008:0,softness:frost.valueAsNumber/10,
        tiltX:dx*.27,tiltY:p*.035}
+     if(from&&progress<1){
+       for(const key of ['x','y','rx','ry','radius','depth','gap','bx','by','bead']){
+         frame[key]=from[key]+(frame[key]-from[key])*progress
+       }
+     }
+     lastShape=frame
      if(glOn){
        const interval=time-lastDraw
        lastDraw=time
@@ -218,9 +232,9 @@
        lens.draw(frame)
      }
      for(const el of [handle,placeholder]){
-       el.style.width=rx*2+'px';el.style.height=ry*2+'px'
-       el.style.transform='translate3d('+(x-rx)+'px,'+(y-ry)+'px,0)'
-       el.style.borderRadius=br+'px'
+       el.style.width=frame.rx*2+'px';el.style.height=frame.ry*2+'px'
+       el.style.transform='translate3d('+(frame.x-frame.rx)+'px,'+(frame.y-frame.ry)+'px,0)'
+       el.style.borderRadius=frame.radius+'px'
      }
      if(mode===1)dockButtons.forEach((b,i)=>{
        const a=Math.max(0,1-Math.abs((x-width/2)/unit()-(i-1)))
@@ -231,7 +245,9 @@
    function updateSize(){
      const w=stage.clientWidth,h=stage.clientHeight
      if(!w||!h||w===width&&h===height)return
-     width=w;height=h;dirty=true;layout()
+     width=w;height=h;dirty=true
+     from=lastShape=null
+     blend.hold(1);layout()
      if(mode===1||mode===2)axisX.hold(targets())
      invalidate()
    }
@@ -244,6 +260,11 @@
    })
    function change(i){
      cancel()
+     if(lastShape&&mode!==i&&!reduced(host)){
+       from=lastShape
+       blend.hold(0)
+       blend.to(1)
+     }
      mode=i
      host.dataset.mode=String(i)
      modes.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===mode)))
@@ -255,7 +276,8 @@
      handle.removeAttribute('aria-pressed')
      $('.ag-hint').textContent=hints[i]
      layout()
-     axisX.hold(i===3?.68:width?targets():.52)
+     const split=width?Math.min(.18,2.4*r/width):.18
+     axisX.hold(i===3?.5+split:width?targets():.52)
      axisY.hold(.5)
      invalidate()
    }
@@ -265,6 +287,11 @@
      const target=e.target.closest('button')
      if(!target||compare)return
      swallow=false
+     if(from){
+       const current=lastShape
+       blend.hold(1)
+       if(mode===0||mode===3){axisX.hold(current.x/width);axisY.hold(current.y/height)}
+     }
      const rect=stage.getBoundingClientRect()
      const local=(e.clientX-rect.left)/width
      const anchor=mode===1&&Math.abs(local-px)*width>unit()*.6?local:px
@@ -321,6 +348,7 @@
    on(stage,'pointercancel',cancel)
    on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
    on(handle,'keydown',e=>{
+     if(from)blend.hold(1)
      const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
      if(!keys[e.key])return
      e.preventDefault()
