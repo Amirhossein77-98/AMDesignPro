@@ -1,0 +1,48 @@
+/* Scope to an opt-in container. Set data-theme on that element. */
+.am {
+  color-scheme: light;
+  --am-canvas:#f3f6fa; --am-paper:#fff; --am-ink:#152339; --am-muted:#506077;
+  --am-action:#0e7490; --am-on-action:#fff; --am-focus:#2346be;
+  --am-mint:#d4f5e7; --am-lilac:#ebe5ff; --am-peach:#ffe4cd;
+  --am-good:#156342; --am-error:#a02923; --am-line:#718097;
+  --am-frost:rgb(255 255 255 / .84); --am-rim:rgb(255 255 255 / .95);
+  --am-shadow:0 12px 32px -14px rgb(18 38 66 / .24);
+  --am-pill:999px; --am-panel:24px; --am-gap:12px;
+  --am-press:100ms; --am-shift:260ms; --am-settle:cubic-bezier(.2,.85,.22,1);
+  background-color:var(--am-canvas); color:var(--am-ink);
+}
+.am[data-theme="dark"] {
+  color-scheme:dark;
+  --am-canvas:#101824; --am-paper:#1c293b; --am-ink:#f3f7ff; --am-muted:#bdcce0;
+  --am-action:#67d9ee; --am-on-action:#052a35; --am-focus:#ffcf73;
+  --am-mint:#153f38; --am-lilac:#392f55; --am-peach:#503121;
+  --am-good:#8af1c1; --am-error:#ffafa6; --am-line:#9cacc2;
+  --am-frost:rgb(22 33 49 / .88); --am-rim:rgb(255 255 255 / .16);
+  --am-shadow:0 14px 36px -12px rgb(0 0 0 / .52);
+}
+.am .am-panel {background:var(--am-paper);border-radius:var(--am-panel);padding:1.25rem}
+.am .am-chrome {background:var(--am-paper);box-shadow:inset 0 1px var(--am-rim),var(--am-shadow)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .am .am-chrome {background:var(--am-frost);-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%)}
+}
+.am .am-cta {
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-block-size:46px;min-inline-size:46px;padding:.5rem 1.25rem;
+  border:1px solid transparent;border-radius:var(--am-pill);font:inherit;font-weight:700;
+  background:var(--am-action);color:var(--am-on-action);cursor:pointer;
+  transition:transform var(--am-press) var(--am-settle)
+}
+.am .am-cta:enabled:active:not([aria-disabled="true"]) {transform:scale(.975)}
+.am :focus-visible {outline:3px solid var(--am-focus);outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  .am {--am-press:0ms;--am-shift:0ms}
+  .am .am-cta:enabled:active:not([aria-disabled="true"]) {transform:none}
+}
+@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  .am .am-chrome {background:var(--am-paper);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+}
+.am[data-glass="off"] .am-chrome {background:var(--am-paper);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+@media (forced-colors:active) {
+  .am :focus-visible {outline-color:Highlight}
+  .am .am-cta {border-color:ButtonText}
+}
