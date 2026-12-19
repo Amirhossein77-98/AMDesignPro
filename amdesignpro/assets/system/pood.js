@@ -152,7 +152,50 @@
  function render(){
    navigation();renderHead();content()
  }
+ // Detached rows cannot participate in flow(). Match visible records by identity
+ // across fresh templates, reading all bounds before starting playback.
+ function positions(root){
+   if(reduced(root)||root.hidden||document.hidden)return new Map()
+   const rows=all('.job,.line,.ticket,.contact,.dateTile,.folder,.barLine',root)
+   const result=new Map()
+   for(const node of rows){
+     const b=node.getBoundingClientRect()
+     if(!b.width||b.bottom<0||b.top>innerHeight)continue
+     const key=node.dataset.key||node.dataset.do||node.parentElement.dataset.day||$('button',node)?.dataset.do
+     result.set(key,{node,b})
+     if(result.size===40)break
+   }
+   return result
+ }
  function content(){
+   const root=$('#'+page)
+   const preserve=page!=='board'||mode!=='board'||!!$('.line',root)
+   const old=preserve?positions(root):null
+   populate()
+   if(!old?.size)return
+   for(const [key,{node,b}] of positions(root)){
+     const prev=old.get(key)
+     if(prev?.node===node)continue
+     const dx=prev?prev.b.left-b.left:0,dy=prev?prev.b.top-b.top:13
+     if(prev&&Math.abs(dx)+Math.abs(dy)<1)continue
+     cue(node,[{translate:dx+'px '+dy+'px',opacity:prev?.node?.className===node.className?1:.38},
+       {translate:'0 0',opacity:1}],'expand')
+   }
+ }
+ function switchView(button,apply){
+   const selector=button.closest('.mode')?'.mode':'.tabs'
+   const from=$(selector+' [aria-pressed=true]').getBoundingClientRect()
+   apply()
+   const next=$(selector+' [aria-pressed=true]')
+   next.focus({preventScroll:true})
+   const end=next.getBoundingClientRect()
+   const pill=document.createElement('i')
+   pill.className='glide'
+   next.prepend(pill)
+   cue(pill,[{translate:(from.left-end.left)+'px 0',scale:from.width/end.width+' 1'},
+     {translate:'0 0',scale:'1 1'}],'expand')
+ }
+ function populate(){
    const rows=db.deals.filter(byDeal)
    $('#filters').innerHTML=query||owner>=0?action('clear','حذف فیلترها','close','soft'):''
    const data=rows.filter(d=>(d.stage===4)===(page==='lost'))
@@ -404,7 +447,11 @@
    if(box.open)return
    box.inert=false
    box.showModal()
-   cue(box,[{opacity:0,translate:box===drawer?'-75% 0':'0 28px',scale:box===drawer?'1':'.95'},
+   if(box===editor&&origin){
+     const b=box.getBoundingClientRect()
+     box.style.transformOrigin=Math.max(0,Math.min(b.width,origin.x-b.left))+'px '+Math.max(0,Math.min(b.height,origin.y-b.top))+'px'
+   }
+   cue(box,[{opacity:0,translate:box===drawer?'-75% 0':'0 28px',scale:box===drawer?'1':'.86'},
      {opacity:1,translate:'0 0',scale:'1'}],'reveal')
  }
  function close(box){
@@ -523,6 +570,8 @@
    const el=all('.ticket').find(el=>el.dataset.key===k)
    if(!el)return
    if(page==='board'&&mode==='board'&&index<4)ink?.pluck(index,260)
+   const seam=all('.dyed',el).at(-1)
+   cue(seam,[{scale:'1 .12',rotate:'-20deg'},{scale:'1 1.5',rotate:'36deg'},{scale:'1',rotate:'23deg'}],'reveal')
    cue($('.symbol',el),[{rotate:'-16deg',scale:'.78'},{rotate:'6deg',scale:'1.18'},{rotate:'0deg',scale:'1'}],'reveal')
    if(index===3){
      cue($('.sealed',el),[{opacity:0,scale:'2.4',rotate:'-18deg'},{opacity:1,scale:'.88',rotate:'4deg',offset:.67},{opacity:1,scale:'1',rotate:'0deg'}],'reveal')
@@ -560,7 +609,10 @@
    a.download='Pood-'+jalali(today())+'.csv'
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
+ let origin
  function handle(btn){
+   const rect=btn.getBoundingClientRect()
+   origin={x:rect.left+rect.width/2,y:rect.top+rect.height/2}
    const [act,k,i]=btn.dataset.do.split(':')
    const d=deal(k),c=lookup(db.customers,k)
    if(pop.contains(btn))pop.hidePopover()
@@ -587,8 +639,8 @@
      case 'owner':owner=+k;render();break
      case 'sort':popup(btn,['custom','value','next'].map((key,a)=>action('order:'+key,['ترتیب ثبت','بیشترین ارزش','نزدیک‌ترین پیگیری'][a],'','',`aria-pressed="${key===order}"`)).join(''));break
      case 'order':order=k;content();break
-     case 'scope':taskScope=k;content();cue($('#tasks .paper'),[{translate:'0 8px',opacity:.4},{translate:'0 0',opacity:1}]);break
-     case 'mode':mode=k;render();cue($('#board'),[{opacity:.2,translate:'0 8px'},{opacity:1,translate:'0 0'}]);break
+     case 'scope':switchView(btn,()=>{taskScope=k;content()});break
+     case 'mode':switchView(btn,()=>{mode=k;render()});break
      case 'deal':case 'client':case 'bell':case 'settings':panel(act,k);break
      case 'newDeal':dealForm(null,Number(k||0));break
      case 'forClient':dealForm(null,0,k);break
@@ -655,7 +707,7 @@
        record(t.deal,(checked?'انجام شد: ':'باز شد: ')+t.title,'check')
      })
    }
-   const effect=cue(row,[{opacity:1},{opacity:.5,translate:'-12px 0'}],'shift')
+   const effect=cue(row,[{opacity:1},{opacity:1,offset:.62,translate:'2px 0'},{opacity:.26,translate:'-16px 0'}],'expand')
    if(effect)effect.finished.then(finish,finish)
    else finish()
  })
