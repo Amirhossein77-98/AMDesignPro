@@ -47,7 +47,7 @@ a,.link{color:var(--am-action)}
 .funds strong{font-size:clamp(1.9rem,3vw,2.8rem);line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .wallet legend{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 .wallet am-segments{width:min(100%,338px)}
-.wallet-actions{margin-top:26px;gap:14px}
+.wallet-actions{margin-top:26px;gap:14px;flex-wrap:wrap}
 .am .wallet am-action button{padding-inline:23px;font-size:.95rem}
 .am .wallet am-action button span:before{content:"↙";font:700 19px system-ui;display:inline-block;margin-inline-end:8px}
 .am .wallet #pay button span:before{content:"↗"}

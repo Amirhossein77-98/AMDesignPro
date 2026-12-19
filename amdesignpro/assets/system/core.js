@@ -124,7 +124,10 @@
       if(!current.moving){travel.to(index());return}
       suppress=true
       const v=e.timeStamp-current.time<75?current.v:0
-      const dest=clamp(Math.round(position+clamp(.075*v,-.44,.44)),0,count-1)
+      // Landing on a choice is more specific than residual flick velocity.
+      const nearest=Math.round(position)
+      const captured=nearest!==index()&&Math.abs(position-nearest)<.17
+      const dest=captured?nearest:clamp(Math.round(position+clamp(.075*v,-.32,.32)),0,count-1)
       if(dest!==index())commit(dest)
       travel.to(dest,clamp(v,-5,5))
     })
