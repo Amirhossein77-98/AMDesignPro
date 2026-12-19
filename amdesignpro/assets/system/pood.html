@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پود · استودیوی فروش</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="pood.css">
+<body class="am">
+<aside>
+ <div class="brand"><span id="logo"></span><b>پود</b><button data-do="collapse" class="round" aria-label="تغییر عرض نوار" aria-expanded="true"></button></div>
+ <div class="org">استودیو فرم <small>تیم فروش</small></div>
+ <nav aria-label="بخش‌های پود"></nav>
+ <button class="goal" data-do="goal"></button>
+ <button class="profile" data-do="settings"></button>
+</aside>
+<main>
+ <header>
+   <div class="mobileBrand"></div>
+   <div class="search"><am-search plain placeholder="جست‌وجو در پود…" label="جست‌وجو در پود"></am-search><kbd dir="ltr">Ctrl K</kbd></div>
+   <div class="today"></div>
+   <div class="actions"></div>
+ </header>
+ <div id="saveError" role="status" hidden>ذخیره‌سازی مرورگر در دسترس نیست. تغییرات فقط در این صفحه می‌مانند.</div>
+ <section class="head">
+  <div><h1 tabindex="-1"></h1><div id="subtitle"></div></div>
+  <div class="tools"></div>
+ </section>
+ <div id="filters"></div>
+ <div id="pages"></div>
+ <footer>پود · محیط آزمایشی با داده‌های ساختگی <span dir="ltr">AMDesignPro</span></footer>
+</main>
+<dialog id="drawer" aria-labelledby="panelTitle"><div class="panel"></div></dialog>
+<dialog id="editor" aria-labelledby="formTitle"><div class="panel"></div></dialog>
+<div id="pop" popover="auto"></div>
+<div id="notice" hidden><span role="status"></span><button data-do="undo">واگرد</button><button class="round" data-do="dismiss" aria-label="بستن پیام"></button></div>
+<script src="core.js"></script>
+<script src="controls.js"></script>
+<script src="menu.js"></script>
+<script src="workspace.js"></script>
+<script src="pood-data.js"></script>
+<script src="pood-art.js"></script>
+<script src="pood.js"></script>
+</body>
+</html>
