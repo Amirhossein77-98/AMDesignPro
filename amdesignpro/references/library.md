@@ -1,4 +1,4 @@
-# AMDesignPro 1.5 — web component contracts
+# AMDesignPro 1.6 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,11 +25,44 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Shared controls in 1.5
+## Shared controls in 1.6
 
 Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
 
-### Checks and progress
+### Inputs and discovery
+
+Load core.js and controls.js after the markup, plus tasks.js for am-password. Keep system.css with its imports, including [interactions.css](../assets/system/interactions.css). The controls use light DOM. Set initial attributes before connection. For later changes, update the native input and dispatch input. Read the native form's FormData when submitting.
+
+~~~html
+<form class="am" dir="rtl" lang="fa">
+  <am-field label="نام پروژه" name="project" required minlength="3"
+    maxlength="32" hint="۳ تا ۳۲ نویسه" error="نام پروژه را کامل کنید"></am-field>
+  <am-field type="email" label="رایانامه" autocomplete="email"
+    dir="ltr" name="email" error="نشانی را بررسی کنید"></am-field>
+  <button type="reset">بازنشانی</button>
+</form>
+<am-search class="am" dir="rtl" id="lookup" filters="سند|تصویر" label="جست‌وجوی پرونده"></am-search>
+<output id="count" aria-live="polite"></output>
+<script>
+  const files = [{name:'بودجه',kind:'سند'}, {name:'سفر',kind:'تصویر'}]
+  const lookup = document.querySelector('#lookup')
+  lookup.addEventListener('am-query', ({detail:{query,filter}}) => {
+    const hits = files.filter(item =>
+      item.name.includes(query.trim()) && (!filter || filter === item.kind))
+    document.querySelector('#count').textContent =
+      hits.map(item => item.name).join(' · ') || 'نتیجه‌ای پیدا نشد'
+  })
+</script>
+~~~
+
+- **Text.** Use text, email, tel or url. The clear button returns focus and emits input. Check an incomplete field after blur, fix it and reset the form. Keep number formatting in a separate preview like the amount in Madar. Avoid changing the caret as a user types Persian digits.
+- **Search.** Use plain for an unfiltered query like the catalog. The full control supports Down from the filter trigger, logical left and right, Home, End and Enter. Escape closes the options first, then clears the text, then removes the filter. The clear button preserves the active filter. Call lookup.reset() to clear both. For remote results cancel superseded requests and ignore stale responses.
+- **Passwords.** The reveal button keeps selection. Leaving the component, hiding the document and resetting the form conceal the sample. A length cue only measures length. Test with fictional strings and exclude values from telemetry.
+- **Menu.** The moving highlight previews the current option. A check marks the committed value. Type a prefix, including Persian ک or ی, then confirm with Enter. Escape rolls back the preview. The avatar menu supports Up, Down, Home and End.
+- **Illustration.** The six icon actions in order are home, tag, wallet, message, bell and bookmark. For each, test pointer entry, a fast second tap and activation by Space. The image stack supports arrow keys, a horizontal swipe and a return to the opener. Recenter the landscape magnifier during travel and take over with a drag.
+- **Task states.** Keep the switch tail velocity-driven. On drag show the range value near the thumb while preserving native keyboard input. The moving folder flap follows the same progress as the zipper. Completion still requires acceptance.
+
+## Checks and progress
 
 See the publication checklist in [the gallery](../assets/system/index.html), [transfer lab](../assets/lab.html), and [budget and spending shares](../assets/system/dashboard.html). Load system.css and [feedback.js](../assets/system/feedback.js). Keep a visible label and a native checkbox. Space and click must update exactly once. Use the checked property as the source of truth, including when the layout is RTL.
 
@@ -71,7 +104,7 @@ Use the tide element as a reference for a **single shared position**. It drives 
 <script src="./assets/system/tide.js"></script>
 ~~~
 
-Use system.css as above. The gallery also has 12 individually documented examples underneath the lead scene. The original lab and garden now require system/core.js alongside their CSS.
+Use system.css as above. The gallery also has 13 individually documented examples underneath the lead scene. The original lab and garden now require system/core.js alongside their CSS.
 
 ### Adapting the gesture
 
@@ -107,12 +140,13 @@ The renderer runs immediately on setup. Supply existing nodes before calling bin
 | controls.js · am-switch | label, optional checked | am-change with checked. Native switch button with a velocity-driven trailing thumb. Press Space or Enter. Host persists the preference. |
 | controls.js · am-slider | label, value from 0 to 100 | am-input with numeric value. Native range supports arrows, Home and End. Use input for preview and native change for final commit. |
 | controls.js · am-segments | label, pipe-separated options | am-change with index and text. Native radio keyboard handling. First choice initially active. Use 2–4 short labels. |
-| controls.js · am-search | filters separated by pipes | am-query with query and filter. Empty filter means all. Escape closes the disclosure. Host owns results, IME deduplication and async cancellation. |
+| controls.js · am-field | label, hint, error, name, type, required, minlength, maxlength, pattern | Native input events and form submission. Read validity from the descendant input. |
+| controls.js · am-search | plain, label, placeholder, name, filters separated by pipes | am-query with query and filter. Empty filter means all. Escape closes the disclosure. The component deduplicates composition events. The host owns results and async cancellation. |
 | controls.js · am-theme | optional reveal | am-change with theme. Changes nearest .am root. Reveal snapshots the document. Omit reveal when the router owns view transitions. |
 | tasks.js · am-password | name, minlength, default 12 | Native new-password field with a length cue. The threshold is measured in UTF-16 code units as in HTML. It does not certify strength or enforce backend policy. No secret is emitted as a custom event. |
 | tasks.js · am-upload | optional accept and demo | Select or drop one file, then start. In demo mode the primary button uses a fixture file. Use the run adapter below for actual work. |
 | tasks.js · am-zip | filename without extension, optional demo | Alternates compress and extract only after successful completion. Adapter owns actual bytes, output identity and download. |
-| media.js · am-icons | none | am-action with index and label for four SVG actions. Wire to actual product commands or extract a single icon. |
+| media.js · am-icons | none | am-action with index and label for six SVG actions. Wire to actual product commands or extract a single icon. |
 | media.js · am-lens | none | Scroll-safe outside the lens. Drag with a grab offset, adjust horizontal and vertical ranges or cancel drag with Escape. Uses two aligned SVGs with 1.65× magnification. |
 | media.js · am-stack | none | Opens a native modal with previous, next and close controls. Escape closes and restores the opener. The three views are color studies of one original drawing. |
 | media.js · am-dock | none | am-change with index and text for local presence. Escape returns focus, outside press dismisses. Server persistence is separate. |

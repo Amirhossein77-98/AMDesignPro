@@ -1,10 +1,16 @@
-# AMDesignPro 1.5
+# AMDesignPro 1.6
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
 **فارسی** — پوشهٔ [amdesignpro](amdesignpro) را کامل به دستیار کدنویسی بدهید. برای دیدن نمونه، [باغچهٔ تمرکز](amdesignpro/assets/demo.html) را در مرورگر باز کنید. در نمونه، بازه را عوض کنید، یک گزارش را سنجاق کنید و به بازهٔ قبلی برگردید. وضعیت هر بازه تا زمان باز بودن صفحه در حافظه می‌ماند.
 
 > با $amdesignpro صفحهٔ سفارش را بازطراحی کن. منطق و رنگ برند را نگه دار. انتخاب فیلتر، نبود نتیجه و قطع اینترنت را در عرض ۳۲۰ پیکسل و حالت کاهش حرکت بررسی کن.
+
+## کتابخانهٔ تعامل
+
+[نمایش گالری](amdesignpro/assets/system/index.html) · [راهنمای ورودی‌ها و رفتار کنترل‌ها](amdesignpro/references/library.md)
+
+با Ctrl+K یا ⌘K جست‌وجو را باز کنید. «آیکون»، «جستجو» یا input را بنویسید. برای بررسی فیلترها، در نمونهٔ جست‌وجو «بود» را وارد و فیلتر «سند» را انتخاب کنید. یک بار Escape متن را پاک می‌کند و بار بعد فیلتر حذف می‌شود. برای آزمایش گذرواژه فقط متن ساختگی وارد کنید.
 
 ## Madar · مدار
 
@@ -26,7 +32,7 @@ The studio uses four optical studies on a single canvas. Each samples an explici
 
 ## Start here
 
-**نسخهٔ ۱٫۵** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
+**نسخهٔ ۱٫۶** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۳ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
 
 [کارگاه حرکت](amdesignpro/assets/system/motion.html) · [نمونهٔ سفارش‌ها](amdesignpro/assets/system/orders.html) · [توکن‌های طراحی](amdesignpro/assets/system/tokens.json) · [راهنمای فنی](amdesignpro/references/library.md)
 
