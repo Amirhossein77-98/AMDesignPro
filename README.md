@@ -1,10 +1,16 @@
-# AMDesignPro 1.11
+# AMDesignPro 1.12
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
 **فارسی** — پوشهٔ [amdesignpro](amdesignpro) را کامل به دستیار کدنویسی بدهید. برای دیدن نمونه، [باغچهٔ تمرکز](amdesignpro/assets/demo.html) را در مرورگر باز کنید. در نمونه، بازه را عوض کنید، یک گزارش را سنجاق کنید و به بازهٔ قبلی برگردید. وضعیت هر بازه تا زمان باز بودن صفحه در حافظه می‌ماند.
 
 > با $amdesignpro صفحهٔ سفارش را بازطراحی کن. منطق و رنگ برند را نگه دار. انتخاب فیلتر، نبود نتیجه و قطع اینترنت را در عرض ۳۲۰ پیکسل و حالت کاهش حرکت بررسی کن.
+
+## گالری ۱٫۱۲
+
+[گالری تعاملی](amdesignpro/assets/system/index.html) بدون نصب و با باز کردن فایل اجرا می‌شود. از پنج رنگ کنار منظره یکی را انتخاب کنید. «نمای تکی» نمونهٔ زنده را با همان وضعیت باز می‌کند. با Escape یا «همهٔ نمونه‌ها» به کارت اولیه برگردید. برای بررسی تنظیمات دسترس‌پذیری، حالت مات و کاهش حرکت را جداگانه امتحان کنید.
+
+برای استفاده در محصول، فایل‌های پوشهٔ assets را با همان مسیر نسبی نگه دارید. [راهنمای کامپوننت‌ها](amdesignpro/references/library.md#expressive-controls) تفاوت بین رفتار کنترل و تصویرهای نمایشی گالری را توضیح می‌دهد. آزمون اختصاصی این نسخه با `node tests/expressive.cjs` و Playwright اجرا می‌شود.
 
 ## تور حرکت
 

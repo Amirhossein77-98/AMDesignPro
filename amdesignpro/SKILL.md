@@ -32,7 +32,9 @@ For component implementation read the relevant contract in [Library API](referen
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Signature interaction rules · 1.11
+### Signature interaction rules · 1.12
+
+- **Component styling.** Load [system.css](assets/system/system.css) once. Its [expressive layer](assets/system/expressive.css) supplies the shared backing pills, material and per-control responses. Read [Expressive controls in the library guide](references/library.md) when adapting these interactions. Treat the SVG scenes and meeting counts as demonstration data. Keep application components independent of gallery scripts.
 
 Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality. Start at the touched object, preserve its identity, follow the hand during a drag, accept a reversal and settle at the new state. Give the return path equal care. Keep buttons stable and readable throughout. Avoid decorative droplets, glass beads, repeated lens highlights and generic crossfades.
 

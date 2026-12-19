@@ -1,4 +1,4 @@
-# AMDesignPro 1.11 — web component contracts
+# AMDesignPro 1.12 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,7 +25,7 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Shared controls in 1.11
+## Shared controls in 1.12
 
 Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
 
@@ -251,3 +251,31 @@ For an async page transition, wait until the destination is mounted, or choose a
 | Persian-first dashboard and contextual search | Orders | Local data, explicit disclosure, keyboard support |
 
 These examples express the interaction ideas through original code and illustration. No supplied video, third-party UI source, font file or private project asset is embedded.
+
+## Expressive controls
+
+Use the [gallery](../assets/system/index.html) to try the actual components. The 21 examples, the daylight scene, navigation and action controls in Madar and the optional studio share the [expressive CSS layer](../assets/system/expressive.css). It loads last through system.css. Keep the assets tree intact so CSS imports resolve. Use gallery.css and gallery.js only for the catalog.
+
+### Color and material
+
+Choose iris, jade, lagoon, blue or orange on the nearest .am root. To override one family locally, supply --am-tint on the host. This affects surface color and preserves the action foreground pair. The material combines a fixed grain tile, a directional tint, the existing surface and a rim. Use data-glass="off" for opaque chrome and data-still="true" to stop optional motion. Both also respect the matching system preferences.
+
+```html
+<link rel="stylesheet" href="assets/system/system.css">
+<section class="am" dir="rtl" lang="fa" data-brand="jade">
+  <am-field label="عنوان سفارش" maxlength="48"></am-field>
+  <am-switch label="اعلان ارسال"></am-switch>
+  <am-date-picker tile value="1405-01-01" style="--am-tint:#cc7339"></am-date-picker>
+</section>
+<script src="assets/system/core.js"></script>
+<script src="assets/system/controls.js"></script>
+<script src="assets/system/workspace.js"></script>
+```
+
+### State, gesture and return
+
+- A calendar reuses its buttons inside one month. Focus follows the selected day, with a moving background. Changing months replaces the grid. The sidebar, image steps and category filters use the same interruptible transfer. Keep original buttons and their accessible names.
+- For a custom segmented track call AMDesignPro.glide(track, previousButton, nextButton) after updating selection, with both labels still mounted. Give the receiving button position relative and isolation isolate. Temporarily clear its selected background while it contains .ax-glide. Provide a contrasting fill for the moving marker and restore a visible static selection in reduced motion. The marker is decorative and removed on interruption or completion.
+- Keep the task value authoritative. A chart hides its probe and data on concealment. A table row acknowledges selection. Upload and compression finish only on the actual task result. A password response must come from the host. Use demo examples only with synthetic input.
+- The gallery binds its bell to the switch, paper to the archive action, document to confirmation and folder to menu state. The meeting dots show synthetic counts. Product integrators should bind their own outputs to the documented events. The code copied from each example omits gallery-only visualizations.
+- Test a fast reversal and inspect the resting state. A departing tab may paint briefly with hidden and inert while the active one is already interactive. Check the active panel immediately and verify the retiring panel disappears after the motion.

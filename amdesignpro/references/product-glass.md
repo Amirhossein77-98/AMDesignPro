@@ -1,4 +1,4 @@
-# Matte product controls and optional optics · 1.11
+# Matte product controls and optional optics · 1.12
 
 Use [Madar](../assets/system/dashboard.html) to judge how the material feels during a task. For the optical equations and low-level renderer read [optics](optics.md). The dashboard is a Persian RTL demo with local sample data for three months of 1405. It has no live banking, sync or messaging integration.
 
