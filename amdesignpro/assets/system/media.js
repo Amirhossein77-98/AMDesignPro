@@ -1,0 +1,125 @@
+(() => {
+ const {define}=AMDesignPro
+ function landscape(id){
+  return `<svg viewBox="0 0 360 224" width="100%" aria-hidden="true">
+   <defs>
+    <linearGradient id="sky" x2=".35" y2="1"><stop stop-color="#8175df"/><stop offset=".62" stop-color="#ffb3ac"/><stop offset="1" stop-color="#ffda93"/></linearGradient>
+    <linearGradient id="ridge" x2=".8" y2=".8"><stop stop-color="#322365"/><stop offset="1" stop-color="#a974d9"/></linearGradient>
+   </defs>
+   <path fill="url(#sky)" d="M0 0h360v224H0z"/>
+   <circle cx="212" cy="101" r="49" fill="#fff1b4"/>
+   <path fill="#fc907f" d="M0 103q31-31 75-10t94 27q68 9 105-27t86-48v179H0Z"/>
+   <path fill="url(#ridge)" d="M0 59q48 8 95 48t118 24q94-37 147-13v106H0Z"/>
+   <path fill="#ffc6b4" d="M157 136q127-1 35 16t50 72h-87q-58-33 22-59t-20-29"/>
+   <path fill="#332662" d="M0 130q70 1 160 94H0zm360-10q-43 4-122 104h122Z"/>
+   <g fill="none" stroke="#4a326e" stroke-width="2"><path d="M104 69q8-3 12 4 3-9 12-8m-3-16q7-1 9 4 4-7 10-6"/></g>
+  </svg>`.replaceAll('sky',id+'sky').replaceAll('ridge',id+'ridge')
+ }
+ define('lens',`<div class="ad-scene">`+landscape('__id__a')+`<div class="ad-lens">`+landscape('__id__b')+`</div></div>
+ <label class="ad-stack">موقعیت عدسی<input type="range" dir="ltr" value="55" aria-label="موقعیت افقی عدسی"></label>`,({host,$,on,emit,signal})=>{
+   const scene=$('.ad-scene'), lens=$('.ad-lens'), range=$('input')
+   let x=.55,y=.5,grab
+   function draw(){
+     const w=scene.clientWidth,h=scene.clientHeight,r=lens.offsetWidth/2
+     if(!w)return
+     const left=x*(w-2*r), top=y*(h-2*r)
+     lens.style.transform='translate('+left+'px,'+top+'px)'
+     const picture=lens.firstElementChild
+     picture.style.width=(w*1.65)+'px'
+     picture.style.transform='translate('+(r-(left+r)*1.65)+'px,'+(r-(top+r)*1.65)+'px)'
+   }
+   const resize=new ResizeObserver(draw)
+   resize.observe(scene)
+   on(signal,'abort',()=>resize.disconnect())
+   on(range,'input',()=>{x=range.valueAsNumber/100;draw()})
+   on(lens,'pointerdown',e=>{
+     if(grab||e.button!==0)return
+     lens.setPointerCapture(e.pointerId)
+     grab={px:e.clientX,py:e.clientY,x,y,id:e.pointerId}
+   })
+   const clamp=n=>Math.min(1,Math.max(0,n))
+   on(lens,'pointermove',e=>{
+     if(grab?.id!==e.pointerId)return
+     x=clamp(grab.x+(e.clientX-grab.px)/Math.max(1,scene.clientWidth-lens.offsetWidth))
+     y=clamp(grab.y+(e.clientY-grab.py)/Math.max(1,scene.clientHeight-lens.offsetHeight))
+     range.value=x*100
+     draw()
+   })
+   on(lens,'pointerup',()=>{grab=null})
+   function cancel(){
+     if(grab){x=grab.x;y=grab.y;range.value=x*100;draw();grab=null}
+   }
+   on(lens,'lostpointercapture',cancel)
+   on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
+   draw()
+ })
+ define('stack',`<button class="ad-pile" aria-label="باز کردن نگارخانه">`+landscape('__id__c')+`</button>
+ <dialog aria-label="نگارخانه"><div class="ad-art">`+landscape('__id__d')+`</div>
+ <div class="ad-row"><button class="ad-soft">قبلی</button><span role="status"></span><button class="ad-soft">بعدی</button>
+ <button class="ad-fill" autofocus>بستن</button></div></dialog>`,({host,$,on,animate,signal})=>{
+   const open=$('button'), dialog=$('dialog'), art=$('.ad-art')
+   const [prev,next,close]=dialog.querySelectorAll('button')
+   let i=0
+   const titles=['غروب','سپیده','شفق']
+   function move(step){
+     i=(i+step+3)%3
+     $('span').textContent=titles[i]
+     for(const el of [art.firstElementChild,open.firstElementChild])el.style.filter='hue-rotate('+i*100+'deg)'
+     animate(art,[{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}])
+   }
+   on(open,'click',()=>{
+     dialog.showModal()
+     const a=open.getBoundingClientRect(),b=art.getBoundingClientRect()
+     const from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+')'
+     animate(art,[{transform:from},{transform:'none'}],320)
+   })
+   on(prev,'click',()=>move(-1));on(next,'click',()=>move(1))
+   on(close,'click',()=>dialog.close())
+   on(dialog,'close',()=>{if(host.isConnected)open.focus()})
+   on(signal,'abort',()=>dialog.close())
+   move(0)
+ })
+ define('dock',`<div class="ad-presence" hidden id="__id__"><strong>وضعیت من</strong></div>
+ <div class="ad-row am-chrome"><span role="status"></span>
+ <button class="ad-avatar" aria-controls="__id__" aria-label="انتخاب وضعیت" aria-expanded="false">آ<i></i></button></div>`,({host,$,on,emit})=>{
+   const menu=$('.ad-presence'),button=$('.ad-avatar')
+   const names=['در دسترس','مشغول','آفلاین'],colors=['var(--am-good)','var(--am-error)','var(--am-muted)']
+   function show(open){
+     menu.hidden=!open;button.setAttribute('aria-expanded',String(open))
+     if(open)menu.querySelector('[aria-pressed=true]').focus()
+   }
+   function select(i){
+     $('span').textContent=names[i]
+     $('i').style.background=colors[i]
+     menu.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+   }
+   names.forEach((text,i)=>{
+     const item=document.createElement('button')
+     item.textContent=text;menu.append(item)
+     on(item,'click',()=>{select(i);show(false);button.focus();emit('change',{index:i,text})})
+   })
+   select(0)
+   on(button,'click',()=>show(menu.hidden))
+   on(host,'keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.stopPropagation();show(false);button.focus()}})
+   on(document,'pointerdown',e=>{if(!host.contains(e.target))show(false)})
+   on(host,'focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))show(false)})
+ })
+ const icons=[
+  ['خانه','<path d="M9 29 32 10 55 29V54H9Z"/><path class="moving" d="M25 54V35H39V54" fill="#fda94b"/>','translateY(-5px)'],
+  ['برچسب','<g class="moving"><path d="M8 15Q8 8 15 8H32L58 34 34 58 8 32Z"/><circle cx="19" cy="19" r="5" fill="#fd864d"/></g>','rotate(-16deg)'],
+  ['کیف پول','<rect class="moving" x="14" y="14" width="39" height="26" rx="5" fill="#ffd46f"/><rect x="7" y="24" width="50" height="31" rx="7"/><path d="M56 35H44v9h12" stroke="#8258cd" stroke-width="4"/>','translateY(-11px) rotate(6deg)'],
+  ['پیام','<path d="M9 16Q9 9 16 9H48Q55 9 55 16V40Q55 47 48 47H30L16 57V47Q9 47 9 40Z"/><g class="moving" fill="#13816d"><circle cx="21" cy="28" r="3"/><circle cx="32" cy="28" r="3"/><circle cx="43" cy="28" r="3"/></g>','translateY(-6px) scale(1.1)']
+ ]
+ define('icons','<div class="ad-row"></div>',({$,on,emit,animate})=>{
+   icons.forEach(([label,art,motion],index)=>{
+     const btn=document.createElement('button')
+     btn.setAttribute('aria-label',label)
+     btn.innerHTML='<svg viewBox="0 0 64 64" width="44" height="44" fill="white" aria-hidden="true">'+art+'</svg>'
+     $('div').append(btn)
+     on(btn,'click',()=>{
+       animate(btn.querySelector('.moving'),[{transform:'none'},{transform:motion,offset:.42},{transform:'none'}],440)
+       emit('action',{index,label})
+     })
+   })
+ })
+})()
