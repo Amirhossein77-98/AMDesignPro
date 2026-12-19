@@ -11,7 +11,7 @@
   content:"";width:16px;height:12px;background:currentColor;
   clip-path:polygon(0 48%,14% 32%,39% 58%,86% 0,100% 15%,40% 96%);
   transform:scale(.45) rotate(-18deg);opacity:0;
-  transition:transform var(--am-expand) var(--am-spring),opacity var(--am-press)
+  transition:transform var(--am-expand) var(--am-spring),opacity var(--am-press),clip-path var(--am-shift) var(--am-settle)
  }
  .am input[type=checkbox]:checked:before,.am input[type=checkbox]:indeterminate:before{opacity:1;transform:none}
  .am input[type=checkbox]:indeterminate:before{clip-path:inset(38% 10% round 2px)}
@@ -61,3 +61,24 @@
 @media(prefers-reduced-motion:reduce){
  .am .ad-meter[data-busy]:before{inset:0;background:repeating-linear-gradient(45deg,var(--am-action) 0 6px,transparent 6px 12px)}
 }
+
+@media(forced-colors:none){
+ .am input[type=checkbox]:not(:checked):not(:indeterminate):before{clip-path:polygon(0 48%,14% 32%,18% 38%,18% 38%,18% 38%,5% 60%)}
+ .am input[type=radio]:not(am-segments input){
+  appearance:none;width:22px;height:22px;flex:none;margin:0;border-radius:50%;border:2px solid var(--am-line);
+  display:inline-grid;place-items:center;background:var(--am-paper);cursor:pointer;transition:border-color var(--am-confirm)
+ }
+ .am input[type=radio]:not(am-segments input):before{
+  content:'';width:12px;height:12px;border-radius:50%;background:var(--am-action);
+  transform:scale(0);transition:transform var(--am-expand) var(--am-spring)
+ }
+ .am input[type=radio]:not(am-segments input):checked{border-color:var(--am-action)}
+ .am input[type=radio]:not(am-segments input):checked:before{transform:scale(1)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) input[type=checkbox]:checked:before{animation:aw-tick var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) input[type=radio]:not(am-segments input):checked:before{animation:aw-radio var(--am-reveal) var(--am-settle)}
+}
+@keyframes aw-tick{0%{transform:scale(.35) rotate(-20deg)}55%{transform:scale(1.2) rotate(5deg)}100%{transform:none}}
+@keyframes aw-radio{0%{transform:scale(.1)}50%{transform:scale(1.24,.87)}75%{transform:scale(.94,1.09)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.am input[type=radio]:not(am-segments input):before{transition:none}}

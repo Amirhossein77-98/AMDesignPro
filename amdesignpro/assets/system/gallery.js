@@ -4,6 +4,7 @@
  const entries=[
   ['data-table',5,'جدول داده‌ها','مرتب‌سازی با عنوان ستون، جست‌وجو و انتخاب چند ردیف در صفحه‌های مختلف.',' label="پروژه‌ها" columns="پروژه|مسئول|پیشرفت ٪" page-size="3" progress-column="2"','setRows([{id, cells}]) · am-selection → ids'],
   ['date-picker',5,'تقویم شمسی','روز را انتخاب کنید یا با Page Up و Page Down ماه را تغییر دهید.',' tile name="date" value="1405-01-01"','am-change → value, iso'],
+  ['chart',5,'نمودار تعاملی','ستون‌ها را لمس کنید، بازه را تغییر دهید یا با دکمهٔ چشم، اعداد را بپوشانید.',' unit="سفارش"','setSeries(week, month) · am-change → period, index'],
   ['modal',5,'پنجرهٔ محاوره‌ای','تأیید کنید یا با Escape به همان دکمه برگردید.',' label="انتشار نسخه" heading="نسخه آماده است؟" message="نسخهٔ نمایشی برای بازبینی آماده می‌شود." confirm="آماده‌سازی"','open() · close() · content · am-confirm'],
   ['sidebar',5,'نوار کناری','نوار را باز کنید، بین بخش‌ها بروید و با Escape آن را جمع کنید.',' items="ورودی|ستاره‌دار|اخیر" descriptions="۴ پیام تازه|۳ یادداشت مهم|۲ فایل امروز"','am-change → index, text'],
   ['tabs',5,'تب‌های محتوا','با کلیدهای جهت بین تب‌ها جابه‌جا شوید.',' labels="روز|هفته|ماه" content="۳ جلسه، ۲ ساعت|۸ جلسه، ۶ ساعت|۲۱ جلسه، ۱۸ ساعت"','panels · am-change → index, text'],
@@ -40,7 +41,7 @@
  for(const [name,group,title,tip,attrs,api] of entries){
    const card=element('article')
    card.dataset.group=group
-   const aliases={'data-table':'جدول دیتا تیبل','date-picker':'jalali shamsi تاریخ دیت پیکر',modal:'دیالوگ مودال',sidebar:'سایدبار',tabs:'تب',toast:'توست اعلان','context-menu':'منو راست کلیک',field:'input text فیلد متن',search:'search bar سرچ فیلتر',icons:'icon آیکن',password:'رمز عبور',segments:'tabs تب',dock:'menu منو',slider:'range اسلایدر',upload:'file فایل',switch:'toggle سوییچ سوئیچ'}
+   const aliases={chart:'radio checkbox chart نمودار رادیو چک باکس','data-table':'جدول دیتا تیبل','date-picker':'jalali shamsi تاریخ دیت پیکر',modal:'دیالوگ مودال',sidebar:'سایدبار',tabs:'تب',toast:'توست اعلان','context-menu':'منو راست کلیک',field:'input text فیلد متن',search:'search bar سرچ فیلتر',icons:'icon آیکن',password:'رمز عبور',segments:'tabs تب',dock:'menu منو',slider:'range اسلایدر',upload:'file فایل',switch:'toggle سوییچ سوئیچ'}
    card.dataset.keywords=[title,'am-'+name,aliases[name]].join(' ')
    const preview=element('div')
    preview.className='preview'
@@ -80,6 +81,7 @@
        component.setRows([['مدار','آرزو',64],['رنگین','سینا',82],['سپیده','مریم',39],['باران','کیان',95],['آفتاب','نیما',17],['آبان','آرزو',73],['باغچه','هستی',58]].map((cells,id)=>({id,cells})))
        card.addEventListener('am-selection',e=>show(e.detail.ids.length?'ردیف‌های انتخاب‌شده در همهٔ صفحه‌ها حفظ می‌شوند.':''))
      }
+     if(name==='chart')component.setSeries([28,43,24,58,72,55,31],[120,90,175,64,92,146,85])
      if(name==='modal')card.addEventListener('am-confirm',()=>show('نسخهٔ آزمایشی آماده شد'))
      if(name==='context-menu')card.addEventListener('am-action',e=>show('فرمان انتخابی · '+e.detail.text))
      if(name==='date-picker')card.addEventListener('am-change',e=>show('میلادی · '+e.detail.iso))
@@ -88,7 +90,7 @@
        card.addEventListener('am-show',()=>show('یادداشت در بایگانی'))
        card.addEventListener('am-action',()=>show('یادداشت در ورودی'))
      }
-     if(!['sidebar','tabs'].includes(name))preview.append(status)
+     if(!['sidebar','tabs','chart'].includes(name))preview.append(status)
    }
    if(['search','segments','icons','switch','slider'].includes(name)){
      const out=element('output')

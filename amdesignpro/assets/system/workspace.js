@@ -165,12 +165,12 @@
    function hide(){
      stop()
      if(box.contains(document.activeElement))launch.focus({preventScroll:true})
-     if(box.matches(':popover-open'))box.hidePopover()
+     if(box.hidePopover&&box.matches(':popover-open'))box.hidePopover()
      box.hidden=true
      $('span[role]').textContent=''
    }
    function resume(){
-     if(box.hidden||box.matches(':hover,:focus-within')||document.hidden)return
+     if(!paused||box.hidden||box.matches(':hover,:focus-within')||document.hidden)return
      paused=false
      start=performance.now()
      clearTimeout(timer)
@@ -458,5 +458,74 @@
    on($('.aw-pages button'),'click',()=>{page--;render()})
    on($('.aw-pages button:last-child'),'click',()=>{page++;render()})
    render()
+ })
+ define('chart',`<div class="aw-chart">
+  <fieldset><legend>بازه</legend>
+   <label><input type="radio" name="__id__" checked>هفته</label>
+   <label><input type="radio" name="__id__">ماه</label>
+  </fieldset>
+  <div class="aw-read"><output></output><button class="ad-soft" aria-label="پنهان کردن مقادیر" aria-pressed="false">${icon('eye')}</button></div>
+  <div class="aw-columns"></div>
+  <label><input type="checkbox" checked> نمایش میانگین</label>
+ </div>`,ctx=>{
+   const {host,$,on,emit}=ctx
+   const columns=$('.aw-columns'),out=$('output'),mask=$('button'),mean=$('input[type=checkbox]')
+   const labels=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
+   const radios=[...host.querySelectorAll('input[type=radio]')]
+   let sets=[[],[]],active=0,hidden=false
+   const period=()=>Number(radios[1].checked)
+   function paint(){
+     const data=sets[period()]
+     const peak=Math.max(1,...data)
+     const avg=Math.round(data.reduce((n,v)=>n+v,0)/7)
+     columns.style.setProperty('--mean',hidden?0:avg/peak*100)
+     columns.classList.toggle('average',mean.checked&&!hidden)
+     columns.classList.toggle('masked',hidden)
+     const describe=i=>labels[i]+' · '+(hidden?'••••':number(data[i])+' '+(host.getAttribute('unit')||''))
+     for(const [i,b] of buttons.entries()){
+       b.style.setProperty('--size',hidden?'.18':String(data[i]/peak))
+       b.setAttribute('aria-label',describe(i))
+       b.setAttribute('aria-pressed',String(active===i))
+     }
+     out.textContent=describe(active)
+     out.title=hidden||!mean.checked?'':'میانگین '+number(avg)
+     AMDesignPro.revealValue(out,hidden)
+   }
+   function select(i){
+     if(i===active)return
+     active=i;paint()
+     emit('change',{index:i,period:period()})
+   }
+   const buttons=labels.map((label,i)=>{
+     const b=el('button')
+     b.append(el('i'),el('span',label[0]));columns.append(b)
+     on(b,'click',()=>select(i))
+     on(b,'pointerenter',e=>{if(e.pointerType==='mouse')select(i)})
+     on(b,'keydown',e=>{
+       const dir=host.matches(':dir(rtl)')?-1:1
+       if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+       e.preventDefault()
+       const next=(7+i+(e.key==='ArrowLeft'?-dir:dir))%7
+       buttons[next].focus();select(next)
+     })
+     return b
+   })
+   on(columns,'pointermove',e=>{
+     if(e.pointerType!=='touch')return
+     const r=columns.getBoundingClientRect()
+     const x=host.matches(':dir(rtl)')?r.right-e.clientX:e.clientX-r.left
+     select(Math.max(0,Math.min(6,Math.floor(7*x/r.width))))
+   })
+   on(mask,'click',()=>{
+     hidden=!hidden;mask.setAttribute('aria-pressed',String(hidden));paint()
+   })
+   on(mean,'change',paint)
+   radios.forEach(r=>on(r,'change',paint))
+   host.setSeries=(week,month)=>{
+     if([week,month].some(a=>!Array.isArray(a)||a.length!==7||!a.every(v=>Number.isFinite(v)&&v>=0)))throw new TypeError('Expected two arrays of seven nonnegative numbers')
+     sets=[week.slice(),month.slice()]
+     paint()
+   }
+   host.setSeries(Array(7).fill(0),Array(7).fill(0))
  })
 })()
