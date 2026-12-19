@@ -41,3 +41,44 @@ assert len(pairs)==8
 checks.extend(ratio(a,b) for a,b in pairs)
 assert min(checks)>=4.5, min(checks)
 print(f'{len(checks)} solid text pairs, minimum {min(checks):.2f}:1. Links, focus colors and scope passed.')
+
+# Portable library assets must resolve from an extracted skill, without the repo.
+import json
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+system = root / 'assets/system'
+class LocalAssets(HTMLParser):
+    def __init__(self, file):
+        super().__init__()
+        self.file = file
+    def handle_starttag(self, tag, attrs):
+        for key, raw in attrs:
+            if key in ('src', 'href') and raw:
+                uri = urlsplit(raw)
+                assert not uri.scheme and not uri.netloc, raw
+                if uri.path:
+                    path = (self.file.parent / uri.path).resolve()
+                    assert root in path.parents and path.is_file(), path
+
+for html in root.rglob('*.html'):
+    LocalAssets(html).feed(html.read_text())
+for sheet in system.glob('*.css'):
+    for asset in re.findall(r'@import url\("(.+?)"\)',sheet.read_text()):
+        assert (sheet.parent/asset).is_file(), asset
+for doc in root.rglob('*.md'):
+    for ref in re.findall(r'\]\(([^)]+)\)',doc.read_text()):
+        assert (doc.parent/ref).is_file(), ref
+contract = json.loads((system/'tokens.json').read_text())
+for name,(bg,fg,night,ink) in contract['primitive']['colors'].items():
+    assert min(ratio(bg[1:],fg[1:]), ratio(night[1:],ink[1:])) >= 4.5, name
+for mode,roles in contract['semantic']['surface'].items():
+    for bg in ['canvas','paper','mint','lilac','peach']:
+        for fg in ['ink','muted']:
+            assert ratio(roles[bg][1:],roles[fg][1:])>=4.5,(mode,bg,fg)
+generated = (system/'tokens.css').read_text()
+all_css = css + ''.join(f.read_text() for f in system.glob('*.css'))
+assert set(re.findall(r'var\((--am-[\w-]+)',all_css)) <= set(re.findall(r'(--am-[\w-]+):',all_css))
+for alias in contract['component'].values():
+    assert '--am-'+alias+':' in generated,alias
+print('Local assets, component aliases, surface colors and five light/dark palettes passed.')
