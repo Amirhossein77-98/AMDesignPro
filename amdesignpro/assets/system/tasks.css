@@ -3,7 +3,9 @@
 .amd .ad-drop bdi{font:var(--am-type-control);max-width:100%}
 .amd .ad-drop.ad-over{transform:scale(1.025);background:var(--am-mint)}
 .amd .ad-drop progress{width:85%;height:12px;accent-color:var(--am-action)}
-.amd .ad-zip{transition:transform 90ms linear}
+.ad-archive .ad-seal{transform-origin:112px 82px;transform:scale(0) rotate(-40deg);transition:transform var(--am-expand) var(--am-spring)}
+am-zip[data-state=done] .ad-seal{transform:none}
+.am am-zip .ad-drop .ad-archive{max-width:100%;overflow:visible}
 .am am-zip.amd .ad-fill,.am am-upload.amd .ad-fill{min-width:min(100%,144px)}
 .amd[data-state=done] .ad-drop{background:var(--am-mint);border-style:solid}
 .amd[data-state=done] [role=status]{color:var(--am-good)}

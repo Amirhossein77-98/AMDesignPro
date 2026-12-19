@@ -5,12 +5,21 @@
  <path d="M23 21h26M23 28h16" stroke="var(--am-muted)" stroke-width="3" stroke-linecap="round"/>
  <path d="M19 38h34v18H19z" fill="var(--am-action)" rx="5"/>
  <path d="M36 52V41m-5 5 5-5 5 5" stroke="var(--am-on-action)" fill="none" stroke-width="2"/></svg>`
- const folder=`<svg width="96" height="80" viewBox="0 0 96 80" aria-hidden="true">
- <path class="ad-flap" d="M4 66V17q0-9 8-9h22l9 9h41q8 0 8 8v41q0 7-8 7H12q-8 0-8-7" fill="#e99132"/>
- <rect class="ad-page" x="11" y="21" width="74" height="38" rx="5" fill="#fffaed"/>
- <rect x="3" y="27" width="90" height="48" rx="9" fill="#ffc25a"/>
- <path d="M48 27v48" stroke="#774116" stroke-width="8" stroke-dasharray="2 2"/>
- <g class="ad-zip"><rect x="41" y="27" width="14" height="11" rx="3" fill="#45322a"/><rect x="45" y="32" width="6" height="11" rx="3" fill="#ffede0"/></g></svg>`
+ const teeth=Array.from({length:12},(_,i)=>'<rect x="-3" width="6" height="2.7" rx="1.25" fill="#724025"/>').join('')
+ const folder=`<svg class="ad-archive" width="144" height="114" viewBox="0 0 144 114" aria-hidden="true">
+ <defs><linearGradient id="__id__-paper" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffe58d"/><stop offset="1" stop-color="#f7a13e"/></linearGradient></defs>
+ <ellipse cx="72" cy="104" rx="49" ry="5" fill="#8e5325" opacity=".14"/>
+ <path class="ad-flap" d="M14 86V31q0-12 12-12h29l12 11h50q13 0 13 12v44q0 10-12 10H26Q14 96 14 86Z" fill="#e78131"/>
+ <g class="ad-page"><rect x="25" y="26" width="86" height="53" rx="7" fill="#c4adff" transform="rotate(-7 70 50)"/>
+ <rect x="28" y="26" width="88" height="56" rx="7" fill="#fdfaff" transform="rotate(5 72 50)"/>
+ <path d="M40 36h30m-30 6h49" stroke="#cdc7ef" stroke-width="3" stroke-linecap="round"/></g>
+ <rect x="12" y="40" width="120" height="62" rx="14" fill="url(#__id__-paper)"/>
+ <path class="ad-gap" fill="#9d5229"/>
+ <g class="ad-teeth">${teeth}${teeth}</g>
+ <g class="ad-zip"><rect x="63" y="34" width="18" height="17" rx="6" fill="#522e26"/>
+ <rect x="66" y="36" width="12" height="8" rx="3" fill="#896048"/>
+ <path class="ad-pull" d="M72 42v13q0 3 3 3h1q3 0 3-3V45q0-3-3-3Z" fill="#fff1cc" stroke="#693a27" stroke-width="1.7" stroke-linejoin="round"/></g>
+ <g class="ad-seal"><circle cx="112" cy="82" r="13" fill="#126956"/><path d="M106 82l4 4 8-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>`
  for(const zip of [false,true]){
    define(zip?'zip':'upload',`<div class="ad-stack">
     <div class="ad-drop">`+(zip?folder:ticket)+`<bdi></bdi>
@@ -62,11 +71,31 @@
        stop.hidden=!main.disabled
        if(restore&&stop.hidden)main.focus()
      }
+     // Both rows of teeth converge at the pull. Reverse the same geometry on extraction.
+     const zipper=zip&&(()=>{
+       const teeth=[...zone.querySelectorAll('.ad-teeth rect')]
+       const gap=$('.ad-gap'),handle=$('.ad-zip'),pull=$('.ad-pull')
+       return AMDesignPro.spring(host,signal,(position,speed)=>{
+         const t=AMDesignPro.clamp(position),y=42+t*54
+         const split=h=>Math.max(0,(h-y)/58)**1.6*17
+         const spread=split(102)
+         gap.setAttribute('d','M72 '+y+'Q72 95 '+(72-spread)+' 102H'+(72+spread)+'Q72 95 72 '+y)
+         teeth.forEach((tooth,i)=>{
+           const h=42+(i%12)*4.85+(i<12?0:2.35)
+           const side=i<12?-1:1
+           tooth.setAttribute('y',h)
+           tooth.setAttribute('x',69+side*(2+split(h)))
+         })
+         handle.setAttribute('transform','translate(0 '+(y-42)+')')
+         pull.setAttribute('transform','rotate('+(-Math.min(1,t*4)*58+Math.max(-24,Math.min(24,speed*15)))+' 72 42)')
+         host.style.setProperty('--page-shift',(-12*(1-t))+'px')
+         host.style.setProperty('--flap-turn',(-4*(1-t))+'deg')
+       },0,31,.9)
+     })()
      function progress(value){
        if(zip&&value!==null){
          const fraction=AMDesignPro.clamp((backwards?100-value:value)/100)
-         host.style.setProperty('--page-shift',(-6*(1-fraction))+'px')
-         host.style.setProperty('--flap-turn',(-5*(1-fraction))+'deg')
+         zipper.to(fraction)
        }
        if(zip&&window.AMFeedback)AMFeedback.meter(bar,value)
        if(value===null){
@@ -76,7 +105,7 @@
        }
        bar.value=Math.max(0,Math.min(100,value))
        if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?1:-1)*(100-bar.value)+'%)'
-       if(zip)$('.ad-zip').style.transform='translateY('+((backwards?100-bar.value:bar.value)*.30)+'px)'
+
      }
      function reset(){
        $('bdi').textContent=zip?name:selection?.name||'PDF · ZIP · JPG'

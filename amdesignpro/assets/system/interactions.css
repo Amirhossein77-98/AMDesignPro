@@ -72,8 +72,8 @@
 .am am-segments:not([data-optics]) div:before{clip-path:inset(3px round 24px)}
 .am am-theme svg{transition:transform var(--am-reveal) var(--am-spring)}
 .am am-theme [aria-pressed=true] svg{transform:rotate(180deg)}
-.am am-zip .ad-page{transform:translateY(var(--page-shift));transition:transform var(--am-confirm) linear}
-.am am-zip .ad-flap{transform-origin:5px 55px;transform:rotate(var(--flap-turn));transition:transform var(--am-confirm) linear}
+.am am-zip .ad-page{transform:translateY(var(--page-shift))}
+.am am-zip .ad-flap{transform-origin:5px 55px;transform:rotate(var(--flap-turn))}
 .am am-zip .ad-drop,.am am-upload .ad-liquid{border-radius:26px}
 .am am-zip .ad-drop{border:1px solid var(--am-rim);background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);backdrop-filter:var(--ad-blur)}
 .am :is(am-zip,am-upload)[data-state=done] [role=status]{color:var(--am-good)}
