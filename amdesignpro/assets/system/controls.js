@@ -1,5 +1,5 @@
 (() => {
- const {define,number,reduced,scrub,clamp}=AMDesignPro
+ const {define,number,reduced,scrub,clamp,cue}=AMDesignPro
  define('switch',`<button role="switch" aria-checked="false">
   <span class="ad-track"><i></i><i></i></span><span class="ad-label"></span>
  </button>`,ctx=>{
@@ -9,6 +9,9 @@
    const [tail,thumb]=track.querySelectorAll('i')
    const index=()=>Number(host.hasAttribute('checked'))
    function set(i){
+     if(i!==index())cue(track,[
+       {scale:'1'},{scale:'1.08 .94',offset:.45},{scale:'.975 1.04',offset:.76},{scale:'1'}
+     ])
      host.toggleAttribute('checked',!!i)
      button.setAttribute('aria-checked',String(!!i))
      emit('change',{checked:!!i})
@@ -31,6 +34,15 @@
    $('span').textContent=host.getAttribute('label')||'شدت نور'
    const input=$('input')
    input.value=host.getAttribute('value')||'62'
+   const ruler=document.createElement('span')
+   ruler.className='as-ruler'
+   ruler.setAttribute('aria-hidden','true')
+   const ticks=Array.from({length:21},()=>{
+     const tick=document.createElement('i')
+     ruler.append(tick)
+     return tick
+   })
+   $('.ad-slider-bed').append(ruler)
    let pressure=0
    const force=AMDesignPro.spring(host,host.life.signal,t=>{
      pressure=t
@@ -40,6 +52,14 @@
    for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])on(input,event,()=>force.to(0))
    function paint(){
      const value=input.valueAsNumber
+     ticks.forEach((tick,i)=>{
+       const distance=Math.abs(i-value/5)
+       const height=distance<3?1+1.8*(1-distance/3)**2:1
+       if(tick.factor===height)return
+       tick.factor=height
+       tick.style.transform='scaleY('+height+')'
+       tick.style.opacity=height>1?1:.42
+     })
      window.AMLiquid?.pose(host,{x:value/100,press:pressure})
      $('.ad-readout').textContent=$('output').textContent=number(value)+'٪'
      host.style.setProperty('--level',value+'%')
@@ -80,9 +100,13 @@
      radio.type='radio';radio.name=key;radio.value=text;radio.defaultChecked=index===0
      label.classList.toggle('ad-near',index===0)
      radios.push(radio)
-     label.append(radio,text)
+     const caption=document.createElement('span')
+     caption.textContent=text
+     label.append(radio,caption)
      group.append(label)
      on(radio,'change',()=>{
+       const direction=Math.sign(index-chosen)*(group.matches(':dir(rtl)')?-1:1)
+       cue(caption,[{translate:direction*7+'px 0'},{translate:'0 -4px',scale:'1.07',offset:.65},{translate:'0 0',scale:'1'}])
        chosen=index
        select(index)
        emit('change',{index,text})
@@ -92,7 +116,11 @@
  define('action','<button class="ad-soft"><span></span></button>',({host,$,on,signal,emit})=>{
    const button=$('button')
    $('span').textContent=host.getAttribute('label')||'انتخاب'
-   on(button,'click',()=>emit('action',{label:$('span').textContent}))
+   on(button,'pointerdown',e=>button.style.setProperty('--impact',(e.clientX-button.getBoundingClientRect().left)+'px'))
+   on(button,'click',()=>{
+     cue($('span'),[{scale:'.9 1.04'},{scale:'1.06 .97',offset:.58},{scale:'1'}])
+     emit('action',{label:$('span').textContent})
+   })
    if(!host.hasAttribute('liquid'))return
    let x=0,y=.5,press=0
    const paint=()=>window.AMLiquid?.pose(host,{x,y,press})
@@ -139,9 +167,20 @@
    }
    if(['text','email','url','tel'].includes(host.getAttribute('type')))input.type=host.getAttribute('type')
    const {sync}=clearable(ctx)
-   let touched=false
+   const stroke=document.createElement('span')
+   stroke.className='as-writing'
+   stroke.setAttribute('aria-hidden','true')
+   $('.ad-field').append(stroke)
+   let touched=false,wasInvalid=false
    const paint=()=>{
      const invalid=touched&&!input.validity.valid
+     const fraction=input.maxLength>0?input.value.length/input.maxLength:input.value.length/(input.value.length+6)
+     stroke.style.transform='scaleX('+Math.min(1,fraction)+')'
+     if(wasInvalid!==invalid){
+       cue($('.ad-notes'),invalid?[{translate:'0 -4px'},{translate:'0 3px'},{translate:'0 0'}]:
+         [{opacity:.45,translate:'0 4px'},{opacity:1,translate:'0 0'}])
+       wasInvalid=invalid
+     }
      input.setAttribute('aria-invalid',String(invalid))
      note.textContent=invalid?(host.getAttribute('error')||input.validationMessage):(host.getAttribute('hint')||'')
      $('output').textContent=input.maxLength>=0?number(input.value.length)+' / '+number(input.maxLength):''
@@ -176,6 +215,7 @@
      const key=JSON.stringify([value,filter])
      if(key===prior)return
      prior=key
+     if(value)cue($('.ad-magnifier circle'),[{scale:'1'},{scale:'.58',offset:.35},{scale:'1.13',offset:.75},{scale:'1'}],'shift')
      emit('query',{query:value,filter})
    }
    const expanded=()=>trigger.getAttribute('aria-expanded')==='true'
@@ -191,8 +231,13 @@
      trigger.classList.toggle('ad-filtered',!!filter)
      chip.firstElementChild.textContent=filter
      chip.setAttribute('aria-label','حذف فیلتر '+filter)
+     const source=menu.querySelector('[aria-pressed=true]')?.getBoundingClientRect()
      chip.hidden=!filter
      toggle(false)
+     if(filter&&source){
+       const dest=chip.getBoundingClientRect()
+       cue(chip,[{translate:(source.left-dest.left)+'px '+(source.top-dest.top)+'px',opacity:.45},{translate:'0 0',opacity:1}])
+     }
      publish()
    }
    on(chip,'click',()=>{select('');input.focus()})
@@ -238,6 +283,7 @@
    const root=host.closest('.am'),button=$('button')
    if(!root)return
    let dark=root.dataset.theme==='dark', effect
+   $('svg').innerHTML='<circle class="as-sun" cx="12" cy="12" r="6" fill="currentColor"/><path class="as-rays" d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1 1M19 19l1 1M4 20l1-1M19 5l1-1" stroke-linecap="round"/><circle class="as-shadow" cx="12" cy="12" r="5.8" stroke="none"/>'
    const sync=()=>button.setAttribute('aria-pressed',String(dark))
    const observer=new MutationObserver(()=>{
      dark=root.dataset.theme==='dark'

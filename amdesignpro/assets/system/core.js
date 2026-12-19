@@ -154,6 +154,41 @@
     const select=scrub({host:track,on,signal},track,count,index,commit,paint,switchMode)
     return {select,dispose:()=>life.abort()}
   }
+  // Secondary details own a single effect each. Sample any interrupted
+  // presentation before replacing it, leaving parent layout motion intact.
+  const cues=new WeakMap()
+  function cue(node,frames,token='expand'){
+    if(!node)return
+    const old=cues.get(node)
+    if(reduced(node)||document.hidden||!node.animate){old?.cancel();return}
+    const style=getComputedStyle(node)
+    const duration=parseFloat(style.getPropertyValue('--am-'+token))
+    if(!duration)return
+    if(old?.playState==='running'){
+      const start={...frames[0]}
+      for(const key of Object.keys(start))if(key in style)start[key]=style[key]
+      frames=[start,...frames.slice(1)]
+    }
+    old?.cancel()
+    const effect=node.animate(frames,{duration,easing:style.getPropertyValue('--am-settle').trim()||'ease-out'})
+    cues.set(node,effect)
+    effect.finished.then(release,release)
+    function release(){if(cues.get(node)===effect)cues.delete(node)}
+    return effect
+  }
+  // Carry a local marker from an object's last position to its new home.
+  function carry(marker,from){
+    if(!from||!marker||reduced(marker))return
+    const target=marker.parentElement.getBoundingClientRect()
+    const x=from.left+from.width/2-target.left-target.width/2
+    const y=from.top+from.height/2-target.top-target.height/2
+    cue(marker,[
+      {translate:x+'px '+y+'px',scale:'.65',opacity:1},
+      {translate:x*.38+'px '+(y*.38-12)+'px',scale:'1.24 .86',opacity:1,offset:.55},
+      {translate:'0 0',scale:'1',opacity:1,offset:.9},
+      {translate:'0 0',scale:'.4',opacity:0}
+    ],'reveal')
+  }
   let uid = 0
   function define(name, template, init) {
     class Widget extends HTMLElement {
@@ -335,5 +370,5 @@
     ],{duration:hidden?180:320,easing:'cubic-bezier(.2,.85,.22,1)'})
     swaps.set(node,motion)
   }
-  window.AMDesignPro = Object.freeze({flow,revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({cue,carry,flow,revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()

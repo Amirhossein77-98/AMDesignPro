@@ -207,6 +207,7 @@
          const sign=track.matches(':dir(rtl)')?-1:1
          track.style.setProperty('--nav-count',items.length)
          track.style.setProperty('--nav-x',sign*x*100+'%')
+         track.style.setProperty('--notch',1+Math.min(1.6,Math.abs(speed)*.13)+press*.4)
          track.style.setProperty('--nav-width',1+Math.min(.09,Math.abs(speed)*.01)+press*.025)
          pose(this,{x,speed,press,count:items.length})
        })

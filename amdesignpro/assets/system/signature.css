@@ -1,0 +1,35 @@
+/* Local motion details. Native controls keep their hit areas. */
+.am .amd .as-ruler{display:flex;position:absolute;justify-content:space-between;inset:auto 12px 1px;height:4px;pointer-events:none;color:var(--am-action)}
+.as-ruler i{width:2px;border-radius:3px;background:currentColor;transform-origin:bottom}
+.as-ruler i:nth-child(5n+1){width:3px}
+.am am-segments label span{display:inline-block;pointer-events:none}
+.am am-action button{position:relative;overflow:hidden}
+.am am-action button:after{
+ content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--impact,50%) 50%,currentColor,transparent 70%);
+ opacity:0;pointer-events:none
+}
+.as-writing{position:absolute;inset:auto 16px 0;height:3px;border-radius:6px;background:var(--am-action);transform-origin:left;pointer-events:none}
+.as-writing:dir(rtl){transform-origin:right}
+.as-writing:after{content:"";position:absolute;inset-inline-end:0;top:-2px;width:7px;height:7px;border-radius:50%;background:inherit}
+[aria-invalid=true]~.as-writing{background:var(--am-error)}
+.ad-magnifier circle{transform-origin:10px 10px}
+.am am-theme svg{overflow:hidden}
+.as-shadow{fill:var(--am-lilac);transform:translate(-18px,-6px)}
+.as-rays,.as-sun{transform-origin:12px 12px}
+[aria-pressed=true] .as-shadow{transform:translate(3px,3px)}
+[aria-pressed=true] .as-rays{opacity:0;transform:scale(.5)}
+[aria-pressed=true] .as-sun{transform:scale(1.18)}
+/* A travelling notch under the current section, driven by the live drag. */
+.am am-nav nav:after{
+ content:"";position:absolute;inset:auto auto 0 auto;inset-inline-start:0;
+ width:calc(100% / var(--nav-count));height:3px;background:var(--am-action);
+ clip-path:inset(0 39% round 8px);transform:translateX(var(--nav-x)) scaleX(var(--notch,1));pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) .as-ruler i{transition:transform var(--am-press) var(--am-settle),opacity var(--am-press)}
+ .am:not([data-still=true]) .as-writing{transition:transform var(--am-shift) var(--am-settle),background-color var(--am-confirm)}
+ .am:not([data-still=true]) :is(.as-sun,.as-rays,.as-shadow){transition:transform var(--am-reveal) var(--am-settle),opacity var(--am-shift)}
+ .am:not([data-still=true]) am-action button:after{transition:opacity var(--am-expand)}
+ .am:not([data-still=true]) am-action button:active:after{opacity:.18;transition-duration:var(--am-press)}
+ .am:not([data-still=true]) am-slider:has(input:focus-visible) .ad-readout{opacity:1;transform:translateY(-100%)}
+}
