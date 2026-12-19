@@ -1,10 +1,18 @@
-# AMDesignPro
+# AMDesignPro 1.0
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
 **فارسی** — پوشهٔ [amdesignpro](amdesignpro) را کامل به دستیار کدنویسی بدهید. برای دیدن نمونه، [باغچهٔ تمرکز](amdesignpro/assets/demo.html) را در مرورگر باز کنید. در نمونه، بازه را عوض کنید، یک گزارش را سنجاق کنید و به بازهٔ قبلی برگردید. وضعیت هر بازه تا زمان باز بودن صفحه در حافظه می‌ماند.
 
 > با $amdesignpro صفحهٔ سفارش را بازطراحی کن. منطق و رنگ برند را نگه دار. انتخاب فیلتر، نبود نتیجه و قطع اینترنت را در عرض ۳۲۰ پیکسل و حالت کاهش حرکت بررسی کن.
+
+## Start here
+
+**نسخهٔ ۱٫۰** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
+
+[کارگاه حرکت](amdesignpro/assets/system/motion.html) · [نمونهٔ سفارش‌ها](amdesignpro/assets/system/orders.html) · [توکن‌های طراحی](amdesignpro/assets/system/tokens.json) · [راهنمای فنی](amdesignpro/references/library.md)
+
+The runnable library targets modern browsers. For a static site include system.css and core.js, followed by controls.js, tasks.js or media.js. The motion helpers can be used independently. Read the API guide before integrating with application state. Gallery buttons intentionally simulate file operations. Supply your own service adapter for real usage.
 
 ## Use
 
@@ -34,6 +42,13 @@ Map semantic colors to your product, preserve contrast pairs, and choose the lig
 Run `python3 tests/check.py` from the repository root with Python 3 in normal mode. It checks local links, selected path leaks, CSS roles and solid contrast pairs. Test actual transparency, text enlargement, screen readers and device performance separately.
 
 To smoke-test, open the demo, use Tab and arrow keys to change periods, toggle the pin with Space, switch periods twice and confirm the pin returns. Toggle dark mode. Repeat at 320px and 200% text with reduced motion. No page-level horizontal scrolling or animated marker travel should remain in that mode.
+
+## Maintaining the library
+
+1. Edit amdesignpro/assets/system/tokens.json, then run `python3 tools/tokens.py` (Python 3.10+). Commit the generated CSS with its source.
+2. Run `python3 tools/tokens.py --check` and `python3 tests/check.py`.
+3. Run `node tests/gallery.cjs` with Playwright and Chromium available. Optional PLAYWRIGHT_PATH and CHROMIUM_PATH point to an existing Node package and browser binary. No development dependencies are needed by gallery users.
+4. Check the controls with a physical touch device and screen reader before adopting them in production. For a new component include a keyboard path, actual state contract, failure and reduced-motion behavior, a standalone example and a regression test.
 
 ## Distribution
 

@@ -1,11 +1,20 @@
 ---
 name: amdesignpro
-description: "Apply AMDesignPro, a Persian-first visual and interaction language for product UI. Use when asked for AMDesignPro, the owner's signature style, طراحی به سبک من, or a fluid RTL dashboard, CRM, app shell, form or component with expressive color, frosted glass, pill navigation, animated SVG icons and interruptible motion. Supports design, implementation, redesign and UX critique across web and native apps."
+description: "Apply AMDesignPro, a Persian-first visual and interaction language for product UI. Use when asked for AMDesignPro, the owner's signature style, طراحی به سبک من, or a fluid RTL dashboard, CRM, app shell, form or component with expressive color, frosted glass, pill navigation, animated SVG icons and interruptible motion. Includes AMDesignPro web components, design tokens, an SVG motion library and offline demos. Supports design, implementation, redesign and UX critique across web and native apps."
 ---
 
 # AMDesignPro
 
 Make the workspace calm enough for hours of reading. Give the object under the user's hand a little personality. A selected pill travels, an icon performs its verb, a task resolves where it started.
+
+## Use the design system
+
+For component implementation read the relevant contract in [Library API](references/library.md). For a screen, compare its interaction to the [order desk](assets/system/orders.html). When the stack already has accessible primitives, translate the roles and states into those primitives. For plain web projects use the custom elements directly if appropriate. Load required CSS and scripts, wire real state, remove demo flags, and test the complete flow. Never copy gallery fixture values or substitute a timer for actual work.
+
+- Browse [12 web components](assets/system/index.html). Their templates and event handlers are in controls.js, tasks.js and media.js beside the gallery.
+- Use [portable tokens](assets/system/tokens.json) to map brand, type, spacing and timing. The CSS entry point is [system.css](assets/system/system.css).
+- Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
+- Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
 ## Run three passes
 
