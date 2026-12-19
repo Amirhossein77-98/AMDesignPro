@@ -231,3 +231,22 @@ body[data-still=true] button:active{transform:none}
 .amount-field:focus-within small{color:var(--am-action)}
 .am #panel input[aria-invalid=true]{outline-color:var(--am-error);border-color:var(--am-error)}
 #panel [role=alert]{color:var(--am-error)}
+
+#mask .veil{stroke-dasharray:1;stroke-dashoffset:1}
+#mask[aria-pressed=true] .veil{stroke-dashoffset:0}
+#mode .sun,#mode[aria-pressed=true] svg>path{opacity:0;transform:scale(.45) rotate(-60deg)}
+#mode[aria-pressed=true] .sun{opacity:1;transform:none}
+#mode svg>*{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) #mask .veil{transition:stroke-dashoffset var(--am-shift) var(--am-settle)}
+ body:not([data-still=true]) #mode svg>*{transition:transform var(--am-expand) var(--am-spring),opacity var(--am-confirm)}
+ body:not([data-still=true]) :is(#settings,#new,#close,#export,#adjust) svg{transition:transform var(--am-shift) var(--am-spring)}
+ body:not([data-still=true]) nav [aria-current] path{animation:ad-trace var(--am-reveal) var(--am-settle)}
+}
+@keyframes ad-trace{from{stroke-dasharray:100;stroke-dashoffset:100}to{stroke-dasharray:100;stroke-dashoffset:0}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) #new:hover svg{transform:rotate(90deg)}
+ body:not([data-still=true]) #close:hover svg{transform:rotate(-90deg)}
+ body:not([data-still=true]) #settings:hover svg{transform:rotate(-12deg) scale(1.1)}
+ body:not([data-still=true]) #export:hover svg{transform:translateY(3px)}
+}

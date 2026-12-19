@@ -53,6 +53,10 @@
    })
    let selected=0
    function commit(i,notify=true){
+     if(notify&&selected!==i){
+       ctx.animate($('strong'),[{opacity:.5,transform:'translateY(5px)'},{opacity:1,transform:'none'}])
+       ctx.animate(buttons[i].querySelector('path'),[{strokeDasharray:'120',strokeDashoffset:120},{strokeDasharray:'120',strokeDashoffset:0}],320)
+     }
      selected=i
      buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
      $('strong').textContent=titles[i]

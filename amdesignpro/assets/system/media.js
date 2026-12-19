@@ -174,10 +174,12 @@
    on(host,'focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))show(false)})
  })
  const icons=[
-  ['خانه','<path d="M9 29 32 10 55 29V54H9Z"/><path class="moving" d="M25 54V35H39V54" fill="#fda94b"/>','translateY(-5px)'],
-  ['برچسب','<g class="moving"><path d="M8 15Q8 8 15 8H32L58 34 34 58 8 32Z"/><circle cx="19" cy="19" r="5" fill="#fd864d"/></g>','rotate(-16deg)'],
-  ['کیف پول','<rect class="moving" x="14" y="14" width="39" height="26" rx="5" fill="#ffd46f"/><rect x="7" y="24" width="50" height="31" rx="7"/><path d="M56 35H44v9h12" stroke="#8258cd" stroke-width="4"/>','translateY(-11px) rotate(6deg)'],
-  ['پیام','<path d="M9 16Q9 9 16 9H48Q55 9 55 16V40Q55 47 48 47H30L16 57V47Q9 47 9 40Z"/><g class="moving" fill="#13816d"><circle cx="21" cy="28" r="3"/><circle cx="32" cy="28" r="3"/><circle cx="43" cy="28" r="3"/></g>','translateY(-6px) scale(1.1)']
+  ['خانه','<path d="M7 30Q5 28 9 25L28 9Q32 6 36 9L56 26Q60 30 55 33V49Q55 55 49 55H15Q9 55 9 49V32Z"/><rect x="22" y="31" width="20" height="24" rx="4" fill="#ffce6a"/><path class="moving" d="M22 55V35Q22 31 26 31H38Q42 31 42 35V55" fill="#f98a45"/><circle class="detail" cx="36" cy="43" r="2.5" fill="#fff"/>','scaleX(.22) skewY(-16deg)'],
+  ['برچسب','<g class="moving"><path d="M8 15Q8 8 15 8H30Q33 8 36 11L55 30Q60 35 55 40L40 55Q35 60 30 55L11 36Q8 33 8 30Z"/><circle cx="19" cy="19" r="5" fill="#fd864d"/><path d="M27 39L39 27M34 45L45 34" stroke="#ffad75" stroke-linecap="round" stroke-width="4"/></g>','rotate(-24deg)'],
+  ['کیف پول','<rect x="7" y="15" width="49" height="38" rx="8" fill="#492594"/><rect class="detail" x="16" y="16" width="38" height="24" rx="5" fill="#83efd4"/><g class="moving"><rect x="12" y="19" width="39" height="26" rx="5" fill="#ffd46f"/><path d="M17 26H45" stroke="#dd7f2f" stroke-width="3" stroke-linecap="round"/></g><rect x="7" y="26" width="50" height="29" rx="8"/><path d="M57 35H46a5 5 0 0 0 0 10H57" fill="#8258cd"/><circle cx="47" cy="40" r="2" fill="#fff"/>','translate(-3px,-13px) rotate(-8deg)'],
+  ['پیام','<path d="M8 21Q8 10 19 10H45Q56 10 56 21V37Q56 47 45 47H30L17 56V47Q8 46 8 37Z"/><g class="moving" fill="#13816d"><circle cx="21" cy="29" r="3.6"/><circle cx="32" cy="29" r="3.6"/><circle cx="43" cy="29" r="3.6"/></g>','translateY(-7px)'],
+  ['اعلان','<circle class="detail" cx="32" cy="50" r="6" fill="#ffe09a"/><path class="moving" d="M28 14a4 4 0 1 1 8 0Q48 17 48 30Q48 39 54 43Q56 48 51 48H13Q8 48 10 43Q16 39 16 30Q16 17 28 14Z"/>','rotate(19deg)'],
+  ['نشانک','<path d="M14 17Q14 9 22 9H42Q50 9 50 17V53Q50 58 45 55L32 45L19 55Q14 58 14 53Z"/><path class="moving" d="M23 28l6 6 13-14" fill="none" stroke="#bc4469" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>','translateY(4px) scale(.76)']
  ]
  define('icons','<div class="ad-row"></div>',({host,$,on,emit,animate,signal})=>{
    icons.forEach(([label,art,motion],index)=>{
@@ -186,6 +188,7 @@
      btn.innerHTML='<svg viewBox="0 0 64 64" width="44" height="44" fill="white" aria-hidden="true">'+art+'</svg>'
      $('div').append(btn)
      const glyph=btn.querySelector('svg')
+     btn.title=label
      const horizontal=AMDesignPro.spring(host,signal,x=>{
        glyph.style.transform='translateX('+x*4+'px) rotate('+x*7+'deg)'
      },0,24,.62)
@@ -204,8 +207,25 @@
      on(btn,'pointerleave',rest)
      on(btn,'pointerup',rest)
      on(btn,'pointercancel',rest)
+     const moving=btn.querySelector('.moving'),detail=btn.querySelector('.detail')
+     const play=()=>{
+       if(AMDesignPro.reduced(host))return
+       const bounce=(node,to,back='none',delay=0)=>{
+         const start=getComputedStyle(node).transform
+         animate(node,[{transform:start,offset:0},{transform:start,offset:delay},
+           {transform:to,offset:delay+.32},{transform:back,offset:delay+.65},{transform:'none'}],460)
+       }
+       if(index===3){
+         Array.from(moving.children).forEach((dot,n)=>bounce(dot,motion,'none',n*.11))
+         return
+       }
+       bounce(moving,motion,index===1?'rotate(9deg)':index===4?'rotate(-13deg)':'none')
+       if(detail)bounce(detail,['translateX(-11px)',null,'translate(3px,-9px) rotate(11deg)',null,'translateX(-7px)'][index])
+     }
+     on(btn,'pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)play()})
      on(btn,'click',()=>{
-       animate(btn.querySelector('.moving'),[{transform:'none'},{transform:motion,offset:.42},{transform:'none'}],440)
+       play()
+       for(const item of host.querySelectorAll('button'))item.classList.toggle('ad-last',item===btn)
        emit('action',{index,label})
      })
    })

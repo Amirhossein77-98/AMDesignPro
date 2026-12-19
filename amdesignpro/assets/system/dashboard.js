@@ -23,6 +23,8 @@
  }
  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
  all('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
+ $('#mask svg').insertAdjacentHTML('beforeend','<path class="veil" pathLength="1" d="M3 3L21 21"/>')
+ $('#mode svg').insertAdjacentHTML('beforeend','<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>')
  const titles={home:'نمای کلی مالی',history:'تراکنش‌ها',plan:'مدیریت بودجه',report:'گزارش ماهانه'}
  let page='home',month=2,account=0,masked=false,bars=false,query='',filter='',data
  let undo=null

@@ -45,3 +45,15 @@ am-lens.amd .ad-vertical input{writing-mode:vertical-lr;height:100%;width:36px}
 .amd dialog{max-height:90dvh;overflow:auto}
 am-lens.amd:dir(ltr) .ad-vertical{left:auto;right:0}
 .amd .ad-art{touch-action:pan-y;cursor:grab;user-select:none}.amd .ad-art:active{cursor:grabbing}
+
+.am am-icons.amd .ad-row{display:grid;grid-template-columns:repeat(3,minmax(44px,64px));gap:16px}
+.am am-icons.amd button{width:100%;aspect-ratio:1;padding:6px;position:relative;border-radius:21px;box-shadow:inset 0 2px 1px #ffffff69,inset 0 -3px 7px #2d0b451f,0 7px 14px -7px #25144c80}
+.am am-icons.amd button:nth-child(5){background:linear-gradient(145deg,#82c7ff,#3157c9)}
+.am am-icons.amd button:nth-child(6){background:linear-gradient(145deg,#ff9eb1,#cb3268)}
+.am am-icons.amd button:first-child .moving{transform-origin:22px 55px}
+.am am-icons.amd button:nth-child(5) .moving{transform-origin:32px 12px}
+.am am-icons.amd .detail{transform-origin:32px 32px}
+.am am-icons.amd .ad-last:after{content:"";position:absolute;bottom:-8px;width:16px;height:4px;border-radius:5px;background:var(--am-action)}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) am-icons .ad-last:after{animation:ad-appear var(--am-shift) var(--am-spring)}
+}
