@@ -33,3 +33,38 @@
  .am:not([data-still=true]) am-action button:active:after{opacity:.18;transition-duration:var(--am-press)}
  .am:not([data-still=true]) am-slider:has(input:focus-visible) .ad-readout{opacity:1;transform:translateY(-100%)}
 }
+
+/* The short rail follows the active row even when labels wrap. */
+.as-anchor,.aw-shell nav{position:relative}
+.as-carry{
+ position:absolute;top:50%;left:50%;margin:-6px;width:12px;height:12px;z-index:4;
+ border-radius:50%;pointer-events:none;opacity:0;background:var(--am-action);box-shadow:0 0 0 4px var(--am-paper)
+}
+.aw-launch .as-carry{background:var(--am-good)}
+.aw-tools small{padding:4px 10px;border-radius:32px;background:var(--am-paper);color:var(--am-action)}
+.aw-shell nav:after,.aw-context:after{
+ content:"";position:absolute;pointer-events:none;top:0;inset-inline-start:2px;
+ width:4px;height:20px;border-radius:8px;background:var(--am-action);transform:translateY(var(--guide-y,0))
+}
+.aw-target[aria-expanded=true] b{letter-spacing:5px;rotate:90deg}
+.aw-tile strong{transform-origin:top}
+.aw-tabs:after{
+ content:"";position:absolute;bottom:-5px;inset-inline-start:0;width:calc(100% / var(--slots));height:8px;
+ transform:translateX(var(--slot));pointer-events:none;background:var(--am-action);clip-path:inset(0 40% round 0 0 8px 8px)
+}
+.aw-columns:after{
+ content:"";position:absolute;top:-5px;inset-inline-start:0;height:10px;width:calc(100% / 7);
+ background:radial-gradient(circle at center,var(--am-paper) 0 2px,var(--am-action) 2.5px 4.5px,transparent 5px);
+ transform:translate(var(--probe-x),var(--probe-y));pointer-events:none;z-index:2
+}
+.aw-columns.masked:after{display:none}
+.aw-toast:has(.aw-undo:hover) i{background:var(--am-good)}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) :is(.aw-shell nav,.aw-context,.aw-tabs,.aw-columns):after{
+   transition:transform var(--am-expand) var(--am-settle)
+ }
+ .am:not([data-still=true]) .aw-target b{transition:rotate var(--am-expand) var(--am-spring),letter-spacing var(--am-shift)}
+ .am:not([data-still=true]) .aw-layer .aw-content{transform-origin:top;transition:transform var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) .aw-layer[inert] .aw-content{transform:perspective(380px) rotateX(-22deg)}
+ @starting-style{.am:not([data-still=true]) .aw-layer[open] .aw-content{transform:perspective(380px) rotateX(28deg)}}
+}

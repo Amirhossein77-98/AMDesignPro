@@ -1,5 +1,5 @@
 (() => {
- const {define,number,reduced}=AMDesignPro
+ const {define,number,reduced,cue,carry}=AMDesignPro
  const el=(tag,text)=>{
    const node=document.createElement(tag)
    if(text!=null)node.textContent=text
@@ -21,6 +21,18 @@
  }
  const icon=k=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path pathLength="1" d="${glyphs[k]}"/></svg>`
  const closeBtn=`<button class="aw-close" aria-label="بستن">${icon('close')}</button>`
+ // The marker is local, non-interactive and contains no record content.
+ function marker(parent){
+   const dot=el('i')
+   dot.className='as-carry'
+   dot.setAttribute('aria-hidden','true')
+   parent.classList.add('as-anchor')
+   parent.append(dot)
+   return dot
+ }
+ function guide(surface,item){
+   surface.style.setProperty('--guide-y',(item.offsetTop+item.offsetHeight/2-10)+'px')
+ }
  // Native modal semantics, with a spring whose origin is the actual opener.
  function layer({host,$,on,signal},before=()=>{}){
    const trigger=$('.aw-launch'),box=$('dialog')
@@ -80,9 +92,17 @@
    host.content.textContent=host.getAttribute('message')||''
    $('footer .ad-soft').textContent='انصراف'
    $('footer span').textContent=host.getAttribute('confirm')||'تأیید'
+   const receipt=marker($('.aw-launch'))
+   let approved=false
+   on($('dialog'),'close',()=>{
+     if(!approved)return
+     approved=false
+     cue(receipt,[{opacity:1,scale:'.6',translate:'0 -18px'},{opacity:1,scale:'1.45',translate:'0 0',offset:.52},{opacity:0,scale:'1'}],'reveal')
+     cue($('.aw-launch svg'),[{rotate:'-45deg',scale:'.65'},{rotate:'8deg',scale:'1.2'},{rotate:'0deg',scale:'1'}])
+   })
    const close=layer(ctx)
    on($('footer .ad-soft'),'click',close)
-   on($('footer .ad-fill'),'click',()=>{close();emit('confirm',{})})
+   on($('footer .ad-fill'),'click',()=>{approved=true;close();emit('confirm',{})})
  })
  define('tabs',`<div id="__id__" role="tablist" class="aw-tabs"></div><div class="aw-panels"></div>`,ctx=>{
    const {host,$,on,emit,animate}=ctx
@@ -106,6 +126,7 @@
    })
    function choose(i,first=false){
      if(!first&&active===i)return
+     const step=(i-active)*(host.matches(':dir(rtl)')?-1:1)
      active=i
      const update=()=>{
        buttons.forEach((b,n)=>{
@@ -118,6 +139,9 @@
      if(first)update()
      else{
        AMDesignPro.flow($('.aw-panels'),update,{resize:true,retire:true})
+       const tab=buttons[i]
+       cue(tab,[{translate:(-step*12)+'px 0'},{translate:Math.sign(step)*3+'px 0',offset:.64},{translate:'0 0'}])
+       cue(nav,[{scale:'1'},{scale:'1 .93',offset:.35},{scale:'1 1.018',offset:.72},{scale:'1'}])
        emit('change',{index:i,text:labels[i]})
      }
    }
@@ -140,6 +164,10 @@
    function expand(open){
      toggle.setAttribute('aria-expanded',String(open))
      $('.aw-shell').classList.toggle('aw-wide',open)
+     buttons.forEach((item,i)=>{
+       const side=host.matches(':dir(rtl)')?1:-1
+       cue(item.querySelector('svg'),[{translate:'0 0'},{translate:side*(open?-1:1)*(5+i%3*2)+'px 0',offset:.36},{translate:'0 0'}])
+     })
    }
    on(toggle,'click',()=>expand(toggle.getAttribute('aria-expanded')!=='true'))
    on(host,'keydown',e=>{if(e.key==='Escape'){expand(false);toggle.focus()}})
@@ -153,6 +181,7 @@
    })
    function choose(i,init=false){
      buttons.forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+     guide(nav,buttons[i])
      const update=()=>view.replaceChildren(el('strong',pages[i]),el('small',notes[i]||''))
      if(init)update()
      else{
@@ -161,6 +190,9 @@
      }
    }
    choose(0,true)
+   const align=new ResizeObserver(()=>guide(nav,nav.querySelector('[aria-current]')))
+   align.observe(nav)
+   on(ctx.signal,'abort',()=>align.disconnect())
  })
  define('toast',`<button class="ad-fill aw-launch">${icon('check')}<span></span></button>
  <div class="aw-toast" popover="manual" hidden><span role="status"></span>
@@ -211,7 +243,10 @@
      undo.hidden=!action
      undo.querySelector('span').textContent=action||''
      $('i').style.transform='scaleX(1)'
-     animate(box,[{opacity:0,transform:'translateY(24px) scale(.94)'},{opacity:1,transform:'none'}],320)
+     const style=getComputedStyle(box)
+     const from=box.getAnimations().length?{opacity:style.opacity,transform:style.transform}:
+       {opacity:0,transform:'translateY(24px) scale(.68,.94)'}
+     animate(box,[from,{opacity:1,transform:'translateY(-3px) scale(1.025,.96)',offset:.73},{opacity:1,transform:'none'}],320)
      resume()
    }
    host.dismiss=hide
@@ -219,7 +254,14 @@
      host.show(host.getAttribute('message')||'انجام شد',host.getAttribute('action'))
      emit('show',{})
    })
-   on(undo,'click',()=>{hide();emit('action',{})})
+   on(undo,'click',()=>{
+     const track=$('i')
+     const progress=getComputedStyle(track).transform
+     hide()
+     cue(track,[{transform:progress},{transform:'scaleX(1)'}],'confirm')
+     cue(launch.querySelector('svg'),[{rotate:'-180deg',scale:'.3'},{rotate:'18deg',scale:'1.2'},{rotate:'0deg',scale:'1'}],'reveal')
+     emit('action',{})
+   })
    on($('.aw-close'),'click',hide)
    on(box,'pointerenter',e=>{if(e.pointerType==='mouse')pause()});on(box,'pointerleave',resume)
    on(box,'focusin',pause);on(box,'focusout',()=>queueMicrotask(resume))
@@ -237,7 +279,13 @@
      const b=el('button')
      b.innerHTML=icon(['open','star','inbox','clock'][index%4])
      b.append(el('span',text));b.setAttribute('role','menuitem');b.tabIndex=-1;menu.append(b)
-     on(b,'click',()=>{close();emit('action',{index,text})})
+     on(b,'focus',()=>guide(menu,b))
+     on(b,'pointerenter',e=>{if(e.pointerType==='mouse')guide(menu,b)})
+     on(b,'click',()=>{
+       close()
+       cue(trigger.querySelector('svg'),[{rotate:'0deg'},{rotate:'-14deg',scale:'1.24'},{rotate:'0deg',scale:'1'}])
+       emit('action',{index,text})
+     })
      return b
    })
    let motion,anchor
@@ -397,7 +445,10 @@
      AMDesignPro.flow(days,rebuild,{items:()=>[],resize:true})
      if(focus)days.querySelector('[tabindex="0"]')?.focus({preventScroll:true})
      if(previous!=null&&(previous<first||previous>=end)){
-       animate(days,[{opacity:.25,transform:'translateX('+(previous<first?-16:16)+'px)'},{opacity:1,transform:'none'}])
+       const direction=(previous<first?1:-1)*(host.matches(':dir(rtl)')?-1:1)
+       days.style.transformOrigin=direction<0?'right center':'left center'
+       animate(days,[{opacity:.18,transform:'perspective(620px) rotateY('+direction*24+'deg) translateX('+direction*14+'px)'},{opacity:1,transform:'none'}])
+       cue($('.aw-month b'),[{translate:'0 60%',opacity:0},{translate:'0 0',opacity:1}])
      }
    }
    const close=layer(ctx,()=>draw(chosen??today()))
@@ -414,6 +465,11 @@
    })
    on($('footer .ad-fill'),'click',()=>{
      display(cursor);close()
+     cue(tile.isConnected?tile.querySelector('strong'):$('.aw-launch svg'),[
+       {transform:'perspective(260px) rotateX(-84deg)',opacity:0},
+       {transform:'perspective(260px) rotateX(12deg)',opacity:1,offset:.72},
+       {transform:'none',opacity:1}
+     ],'reveal')
      emit('change',{value:field.value,iso:new Date(cursor*dayMs).toISOString().slice(0,10)})
    })
  })
@@ -443,12 +499,18 @@
      master.disabled=!visible.length
      master.checked=!!count&&count===visible.length
      master.indeterminate=count>0&&count<visible.length
-     $('small').textContent=number(selected.size)+' انتخاب'
+     $('small').firstChild.nodeValue=number(selected.size)+' انتخاب'
      Array.from(body.querySelectorAll('input')).forEach((b,i)=>b.checked=selected.has(visible[i].id))
    }
-   function toggle(items,checked){
+   $('small').append(document.createTextNode(''))
+   const countMark=marker($('small'))
+   function toggle(items,checked,source){
+     const origin=source.getBoundingClientRect()
      items.forEach(r=>checked?selected.add(r.id):selected.delete(r.id))
-     sync();emit('selection',{ids:[...selected]})
+     sync()
+     if(checked)carry(countMark,origin)
+     else cue($('small'),[{scale:'1'},{scale:'.83 1.06'},{scale:'1'}])
+     emit('selection',{ids:[...selected]})
    }
    const normalize=v=>String(v).trim().toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک').replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n))
    function render(){
@@ -474,7 +536,7 @@
        if(!tr.cells.length){
          const check=el('input')
          check.type='checkbox'
-         check.onchange=()=>toggle([{id:tr.rowKey}],check.checked)
+         check.onchange=()=>toggle([{id:tr.rowKey}],check.checked,check)
          tr.insertCell().append(check)
          columns.forEach(()=>tr.insertCell())
        }
@@ -529,7 +591,7 @@
      for(const id of selected)if(!ids.has(id))selected.delete(id)
      page=0;render()
    }
-   on(master,'change',()=>toggle(visible,master.checked))
+   on(master,'change',()=>toggle(visible,master.checked,master))
    on(search,'input',()=>{page=0;render()})
    on($('.aw-pages button'),'click',()=>{page--;render()})
    on($('.aw-pages button:last-child'),'click',()=>{page++;render()})
@@ -554,6 +616,8 @@
      const data=sets[period()]
      const peak=Math.max(1,...data)
      const avg=Math.round(data.reduce((n,v)=>n+v,0)/7)
+     columns.style.setProperty('--probe-x',(host.matches(':dir(rtl)')?-1:1)*active*100+'%')
+     columns.style.setProperty('--probe-y',hidden?'0px':(114*(1-data[active]/peak))+'px')
      columns.style.setProperty('--mean',hidden?0:avg/peak*100)
      columns.classList.toggle('average',mean.checked&&!hidden)
      columns.classList.toggle('masked',hidden)
@@ -570,6 +634,7 @@
    function select(i){
      if(i===active)return
      active=i;paint()
+     if(!hidden)cue(buttons[i].querySelector('span'),[{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],'shift')
      emit('change',{index:i,period:period()})
    }
    const buttons=labels.map((label,i)=>{
