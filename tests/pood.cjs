@@ -80,13 +80,43 @@ await click('export')
 assert.match((await download).suggestedFilename(),/\.csv$/)
 await click('theme')
 await q('body[data-theme=dark]').waitFor()
+await click('route:lost')
+await click('recover:d12')
+assert.equal((await db()).deals.find(d=>d.id==='d12').stage,1)
+await click('undo')
+assert.equal((await db()).deals.find(d=>d.id==='d12').stage,4)
+await click('route:board')
+await click('mode:list')
+await q('#board .line').first().waitFor()
+await click('mode:board')
+await q('#board .ticket').first().waitFor()
+await click('settings')
+await click('dye:lagoon')
+assert.equal((await db()).dye,'lagoon')
+await dismiss()
+await p.evaluate(()=>{
+  for(const route of ['tasks','lost','people','reports','board']){
+    document.querySelector('[data-do="route:'+route+'"]').click()
+  }
+})
+await p.waitForFunction(()=>!document.querySelector('#pages [data-retiring]'))
+assert.equal(await q('#pages>section:visible').count(),1)
+assert.equal(await q('nav [aria-current] .shuttle').count(),1)
 await p.emulateMedia({reducedMotion:'reduce'})
 await p.reload()
-for(const width of [320,390,768,1024,1366]){
+assert.equal(await q('body').getAttribute('data-dye'),'lagoon')
+await click('settings')
+await click('dye:berry')
+assert.equal(await q('.dyes .glide').count(),0)
+await dismiss()
+for(const width of [320,350,390,768,1024,1122,1366]){
  await p.setViewportSize({width,height:850})
  for(const page of ['board','people','tasks','reports','lost']){
    await click('route:'+page)
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page+' '+width)
+   if(page==='board'&&width<=390){
+     assert.ok(await q('.tools').evaluate(el=>el.offsetHeight<70),'toolbar wrapped at '+width)
+   }
    if(page==='board'&&width===390){
      await click('lane:2')
      await click('advance:d8')

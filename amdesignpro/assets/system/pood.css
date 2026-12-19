@@ -514,3 +514,60 @@ h1:after{content:"";display:inline-block;width:.26em;height:.26em;border-radius:
  .tools .team:has(.face:only-of-type){font-size:0}
  .tools .team{max-width:86px}
 }
+
+/* Pills carry commands, selections and short values. Documents keep their corners. */
+nav button,nav .shuttle,.primary,.soft,.link,.setting button,.dyes button,.stage button:first-of-type,.cardfoot .round,.job .round,.contact .ledger small,.job .time,.line b,.panel .amount,#edit input:not([type=hidden]),.panel button.ad-select,#pop button,.ad-list [role=option],.choices .tag,#notice{border-radius:999px}
+nav button{padding-inline:15px}
+nav .shuttle{box-shadow:inset 0 2px #ffffff8f,inset 0 -2px #ffffff26,0 5px 18px #10042d40}
+.stage button:first-of-type{background:var(--veil);padding-inline:11px 5px;min-height:36px;width:fit-content;max-width:100%;box-shadow:var(--rim)}
+.stage button:first-of-type:hover{background:var(--am-paper)}
+.stage button:first-of-type small{background:color-mix(in srgb,var(--tone) 20%,var(--am-paper));min-width:26px;padding-inline:5px}
+.stage span{padding-inline-start:12px;margin-top:6px}
+.openCard b,.line b,.panel .amount,.handoff,.job .time,.time:not(.now,.late),.cardfoot .round{
+ background:color-mix(in srgb,var(--tone) 12%,var(--am-paper));color:var(--am-ink)
+}
+.openCard b,.line b,.panel .amount{display:inline-flex;align-items:baseline;flex-wrap:wrap;max-width:100%;gap:5px;padding:2px 13px;border-radius:999px;width:fit-content;font-variant-numeric:tabular-nums}
+.openCard b{margin-top:5px;font-size:1.05rem}
+.line b{background:var(--am-lilac)}
+.panel .amount{font-size:1.1rem;padding:5px 15px}
+.handoff{display:inline-flex;align-items:center;border-radius:999px;gap:3px;padding:3px;min-width:0}
+.handoff .owner,.handoff .face{display:block}
+.handoff .time,.handoff .sealed,.handoff .noTask{background:transparent;padding:1px 7px}
+.handoff .noTask{white-space:normal}
+.handoff:has(.now),.job .time.now{background:#fff0dc;color:#84390f}
+.handoff:has(.late),.job .time.late{background:#ffe1e8;color:#971938}
+.handoff:has(.sealed){background:#d1f5e9}
+.cardfoot .round{min-width:50px;min-height:34px}
+.cardfoot .round:hover{background:var(--am-action);color:var(--am-on-action)}
+.job .time{padding:4px 10px}
+#filters:not(:empty){display:flex}
+#filters button{background:var(--veil);box-shadow:var(--rim);border:1px solid var(--am-action)}
+#pop button{padding-inline:17px}
+#pop [aria-pressed=true]{box-shadow:var(--rim)}
+.panel .choices{border-radius:30px}
+.panel .choices button,.dyes button{position:relative;isolation:isolate}
+.panel .choices button:has(.glide){outline:none;background:transparent}
+.choices .glide{outline:2px solid var(--tone);outline-offset:-2px;background:color-mix(in srgb,var(--tone) 24%,var(--am-paper))}
+.dyes .glide{outline:2px solid var(--am-action);background:transparent}
+.dyes button:has(.glide){outline:none}
+@media(min-width:701px){.today{padding:8px 14px;border-radius:999px;background:var(--veil);box-shadow:var(--rim);color:var(--am-ink)}}
+@media(max-width:1240px){.stage button:first-of-type{padding-inline:8px 4px;font-size:.82rem}.stage span{padding-inline-start:5px}.cardfoot .round{min-width:41px}}
+@media(max-width:700px){
+ nav button{border-radius:999px;padding-inline:0}
+ .stage button:first-of-type{font-size:.77rem;min-height:30px}
+ .stage button:first-of-type small{min-width:18px;padding-inline:3px}
+ .stage span{margin-top:3px}
+ .tools .team:has(.face:nth-last-child(2):first-child){font-size:0}
+ .cardfoot .round{min-width:60px}
+}
+@media(max-width:370px){
+ .stage button:first-of-type{font-size:.72rem}
+ .stage i{display:none}
+ .stage span{padding-inline-start:0}
+ .stage button:first-of-type small{font-size:.68rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-still=false] .openCard b,body[data-still=false] .handoff .face{transition:transform var(--am-expand) var(--am-spring)}
+ body[data-still=false] .openCard:is(:hover,:focus-visible) b{transform:translateX(-3px) scale(1.025)}
+ body[data-still=false] .handoff:hover .face{transform:rotate(10deg) scale(1.15)}
+}

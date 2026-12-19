@@ -188,16 +188,21 @@
    apply()
    const next=$(selector+' [aria-pressed=true]')
    next.focus({preventScroll:true})
+   travel(next,from)
+ }
+ function travel(next,from){
+   if(!next||reduced(next))return
    const end=next.getBoundingClientRect()
+   if(!end.width||!end.height)return
    const pill=document.createElement('i')
    pill.className='glide'
    next.prepend(pill)
-   cue(pill,[{translate:(from.left-end.left)+'px 0',scale:from.width/end.width+' 1'},
+   cue(pill,[{translate:(from.left-end.left+(from.width-end.width)/2)+'px '+(from.top-end.top)+'px',scale:from.width/end.width+' 1'},
      {translate:'0 0',scale:'1 1'}],'expand')
  }
  function populate(){
    const rows=db.deals.filter(byDeal)
-   $('#filters').innerHTML=query||owner>=0?action('clear','حذف فیلترها','close','soft'):''
+   $('#filters').innerHTML=query||owner>=0?action('clear',owner>=0?team[owner]+(query?' · حذف فیلترها':''):'پاک کردن جست‌وجو','close','soft'):''
    const data=rows.filter(d=>(d.stage===4)===(page==='lost'))
    const subtitle=$('#subtitle')
    if(page==='board'||page==='lost'){
@@ -222,7 +227,7 @@
    const c=client(d)
    return `<div class="cardtop">${mark(c.logo)}<strong>${esc(c.company)}</strong><span class="stitches" aria-hidden="true">${[0,1,2,3].map(j=>'<i class="'+(j<=d.stage?'dyed':'')+'"></i>').join('')}</span>${round('options:'+d.id,'عملیات '+esc(c.company),'more')}</div>
      <button class="openCard" data-do="deal:${d.id}"><span>${esc(d.title)}</span><b>${n(d.value)} <small>میلیون تومان</small></b></button>
-     <div class="cardfoot">${avatars(d.owner)}${d.stage===3?'<span class="sealed">'+icon('check',15)+' برنده</span>':badge(next)||'<span class="noTask">بدون پیگیری</span>'}
+     <div class="cardfoot"><span class="handoff">${avatars(d.owner)}${d.stage===3?'<span class="sealed">'+icon('check',15)+' برنده</span>':badge(next)||'<span class="noTask">بدون پیگیری</span>'}</span>
      ${round('advance:'+d.id,d.stage===3?'نمایش قرارداد':'انتقال به '+stages[d.stage+1],d.stage===3?'note':'arrow')}</div>`
  }
  const colors=['#6350e9','#f18039','#dc5998','#12997b']
@@ -386,6 +391,8 @@
  function panel(kind,k,draft){
    detail=[kind,k]
    const area=$('.panel',drawer)
+   const selected=$('.choices [aria-pressed=true]',area)
+   const from=selected?.dataset.do.startsWith('move:'+k+':')?selected.getBoundingClientRect():null
    drawer.dataset.kind=kind
    drawer.className='s'+(kind==='deal'?deal(k).stage:({client:2,bell:1,settings:0})[kind]??0)
    const d=deal(k),c=kind==='client'?lookup(db.customers,k):d&&client(d)
@@ -424,6 +431,7 @@
      drawer.scrollTop=y
      cue(area,[{opacity:.5,translate:'-12px 0'},{opacity:1,translate:'0 0'}],'shift')
    }
+   if(from)travel($('.choices [aria-pressed=true]',area),from)
    if(draft&&$('#log')){
      $('#log').elements.note.value=draft.note
      $('#log').elements.kind.value=draft.kind
@@ -618,15 +626,19 @@
    if(pop.contains(btn))pop.hidePopover()
    switch(act){
      case 'route': routes(k);break
-     case 'dye':
+     case 'dye':{
+       const from=$('.dyes [aria-pressed=true]').getBoundingClientRect()
+       $('.dyes .glide')?.remove()
        db.dye=k;settings();persist()
        all('.dyes button').forEach(b=>{
          b.setAttribute('aria-pressed',String(b===btn))
          $('svg',b)?.remove()
        })
        btn.insertAdjacentHTML('afterbegin',icon('check'))
+       travel(btn,from)
        cue($('svg',btn),[{scale:'.45',rotate:'-40deg'},{scale:'1.2',rotate:'6deg'},{scale:'1',rotate:'0deg'}])
        break
+     }
      case 'theme': theme(btn);break
      case 'collapse':btn.setAttribute('aria-expanded',String(!document.body.classList.toggle('compact')));break
      case 'clear':owner=-1;clearSearch();render();break
