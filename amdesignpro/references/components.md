@@ -10,7 +10,7 @@ For presence, let the profile end of the dock open a small anchored list of choi
 
 ## Search
 
-Use a persistent label, clear button and obvious way to open filters. An optional lens can bud into adjacent filter pills on explicit expansion. Keep typing uninterrupted and preserve input focus. Never make discovery depend on hovering or waiting. Debounce remote queries around 200ms, respect IME composition, cancel stale responses and announce result counts politely. Empty query restores the previous scope. Distinguish “no matches” from “offline”. Escape closes suggestions before the containing panel. Use a tested combobox for selectable suggestions.
+Use a persistent label, clear button and obvious way to open filters. An optional lens can bud into adjacent filter pills on explicit expansion. Keep typing uninterrupted and preserve input focus. Never make discovery depend on hovering or waiting. For exact identifiers or weak networks prefer explicit submit via button or Enter. Keep IDs as strings with leading zeros, isolate their direction, and label any stale cached result with its timestamp. For live suggestions debounce remote queries around 200ms, respect IME composition, cancel stale responses and announce result counts politely. Empty query restores the previous scope. Distinguish “no matches” from “offline”. Escape closes suggestions before the containing panel. Use a tested combobox for selectable suggestions.
 
 ## Task in a capsule
 
