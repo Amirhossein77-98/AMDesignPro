@@ -19,7 +19,7 @@
 .am .amd .ad-fill {background:var(--am-control-fill);color:var(--am-control-ink);box-shadow:inset 0 1px 1px #ffffff55,0 6px 14px -8px var(--am-action)}
 .am .amd .ad-soft {background:var(--am-lilac)}
 .am .amd .ad-row {display:flex;gap:var(--am-control-gap);align-items:center;justify-content:center;flex-wrap:wrap}
-.am .amd .ad-stack {display:grid;gap:12px;min-width:0}
+.am .amd .ad-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .am .amd .ad-input {width:100%;min-width:0;min-height:48px;padding:10px 14px;border-radius:var(--am-field-radius);border:1px solid var(--am-line);background:var(--am-paper)}
 .am .amd :where(small,output) {font:var(--am-type-caption);color:var(--am-muted)}
 .am .amd [hidden] {display:none!important}
