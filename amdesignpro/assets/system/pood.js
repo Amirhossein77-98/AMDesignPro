@@ -166,13 +166,14 @@
        data.sort((a,b)=>deadline(a)-deadline(b))
      }
      if(page==='board'&&mode==='board')board(data)
-     else $('#'+page).innerHTML=dealList(data)
+     else if(page==='lost')archive(data)
+     else $('#board').innerHTML=dealList(data)
    }else if(page==='people')people()
    else if(page==='tasks')tasks()
    else reports(data)
  }
  function dealList(rows){
-   return rows.length?`<div class="paper list">${rows.map(d=>`<button class="line" data-do="deal:${d.id}">${mark(client(d).logo)}<span>${esc(d.title)}<small>${esc(client(d).company)}</small></span>${stageTag(d)}<b>${money(d.value)}</b>${avatars(d.owner)}${icon('arrow')}</button>`).join('')}</div>`:blank()
+   return rows.length?`<div class="paper list">${rows.map(d=>`<button class="line" data-key="${d.id}" data-do="deal:${d.id}">${mark(client(d).logo)}<span>${esc(d.title)}<small>${esc(client(d).company)}</small></span>${stageTag(d)}<b>${money(d.value)}</b>${avatars(d.owner)}${icon('arrow')}</button>`).join('')}</div>`:blank()
  }
  function cardHTML(d,next){
    const c=client(d)
@@ -276,19 +277,32 @@
  }
 
 
+ function archive(rows){
+   $('#lost').innerHTML=rows.length?`<div class="folders">${rows.map(d=>`<article class="folder s4">
+    <button data-do="deal:${d.id}">${mark(client(d).logo)}<span>${esc(client(d).company)}<small>${esc(d.title)}</small></span>${icon('arrow')}</button>
+    <div class="row">${money(d.value)}${action('recover:'+d.id,'بازگشت به گفت‌وگو','undo','soft')}</div>
+   </article>`).join('')}</div>`:blank('فرصتی در بایگانی نیست')
+ }
+ function swatch(deals){
+   const values=colors.map((_,i)=>sum(deals.filter(d=>d.stage===i)))
+   const total=sum(deals)
+   const label=values.map((v,i)=>v?stages[i]+' '+money(v):'').filter(Boolean).join('، ')
+   return `<span class="swatch" role="img" aria-label="${label||'بدون فرصت فعال'}" title="${label}">${values.map((v,i)=>v?`<i class="s${i}" style="flex:${v/total}"></i>`:'').join('')}</span>`
+ }
  function people(){
    const list=db.customers.filter(matchCustomer)
    $('#subtitle').textContent=n(list.length)+' مشتری'
-   $('#people').innerHTML=list.length?`<div class="paper list people">${list.map(c=>{
+   $('#people').innerHTML=list.length?`<div class="people">${list.map(c=>{
      const ds=db.deals.filter(d=>d.client===c.id&&d.stage!==4)
-     return `<button class="line" data-do="client:${c.id}">${mark(c.logo)}<span>${esc(c.company)}<small>${esc(c.name)}</small></span>
-     <bdi dir="ltr">${esc(c.phone)}</bdi><span>${n(ds.length)} فرصت<small>${money(sum(ds))}</small></span>${icon('arrow')}</button>`
+     const stage=ds.length?Math.max(...ds.map(d=>d.stage)):4
+     return `<button class="contact s${stage}" data-do="client:${c.id}">${swatch(ds)}${mark(c.logo)}<span>${esc(c.company)}<small>${esc(c.name)}</small></span>
+     <bdi dir="ltr">${esc(c.phone||'—')}</bdi><span class="ledger">${n(ds.length)} فرصت<small>${money(sum(ds))}</small></span>${icon('arrow')}</button>`
    }).join('')}</div>`:blank()
  }
  function taskLine(t){
    const d=deal(t.deal)
-   return `<div class="job ${t.done?'finished':''}" data-key="${t.id}"><input type="checkbox" aria-label="${esc(t.title)}" data-task="${t.id}" ${t.done?'checked':''}>
-   <button data-do="deal:${d.id}">${esc(t.title)}<small>${esc(client(d).company)} · ${esc(d.title)}</small></button>
+   return `<div class="job s${d.stage} ${t.done?'finished':''}" data-key="${t.id}"><input type="checkbox" aria-label="${esc(t.title)}" data-task="${t.id}" ${t.done?'checked':''}>
+   <button data-do="deal:${d.id}">${mark(client(d).logo)}<span>${esc(t.title)}<small>${esc(client(d).company)} · ${esc(d.title)}</small></span></button>
    ${badge(t)}${round('editTask:'+t.id,'ویرایش پیگیری','edit')}</div>`
  }
  function tasks(){
@@ -298,19 +312,22 @@
    }).sort((a,b)=>a.day-b.day)
    $('#subtitle').textContent=n(list.length)+' پیگیری'
    const dates=[...new Set(list.map(t=>t.day))]
+   const dayNames=new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'UTC'})
    $('#tasks').innerHTML=`<div class="tabs">${['open','due','done'].map((s,i)=>action('scope:'+s,['در انتظار','تا امروز','انجام‌شده'][i],'','',`aria-pressed="${taskScope===s}"`)).join('')}</div>`+
-   (list.length?dates.map(d=>`<div class="agenda"><b>${date(d,true)}</b><div class="paper">${list.filter(t=>t.day===d).map(taskLine).join('')}</div></div>`).join(''):blank('پیگیری‌ای در این بخش نیست'))
+   (list.length?dates.map(d=>`<div class="agenda" data-day="${d}"><div class="dateTile s${d<today()?2:d===today()?1:0}"><strong>${n(+jalali(d).slice(-2))}</strong><span>${Math.abs(d-today())<=1?relative(d):dayNames.format(d*dayMs)}<small>${date(d)}</small></span></div><div class="paper">${list.filter(t=>t.day===d).map(taskLine).join('')}</div></div>`).join(''):blank('پیگیری‌ای در این بخش نیست'))
  }
  function reports(rows){
    const closed=rows.filter(d=>d.stage===3),lost=db.deals.filter(d=>d.stage===4&&byDeal(d))
    $('#subtitle').textContent='بر اساس همهٔ فرصت‌های ثبت‌شده در فیلتر فعلی'
-   const percent=closed.length+lost.length?n(Math.round(100*closed.length/(closed.length+lost.length)))+'٪':'—'
+   const count=closed.length+lost.length
+   const rate=count?Math.round(100*closed.length/count):0
+   const percent=count?n(rate)+'٪':'—'
    const bars=(labels,get,command)=>{
      const values=labels.map((_,i)=>sum(get(i)))
-     return labels.map((name,i)=>`<button data-do="${command}:${i}" class="barLine s${i}"><span>${name}</span>
+     return labels.map((name,i)=>`<button data-do="${command}:${i}" class="barLine s${i}"><span>${command==='seller'?face(i):''}${name}</span>
        <i><b style="width:${100*values[i]/Math.max(1,...values)}%"></b></i><strong>${n(values[i])}</strong></button>`).join('')
    }
-   $('#reports').innerHTML=`<section class="paper report"><div class="stats"><div>ارزش قراردادهای موفق<strong>${money(sum(closed))}</strong></div><div>فروش در جریان<strong>${money(sum(rows)-sum(closed))}</strong></div><div>نرخ برد پرونده‌های بسته<strong>${percent}</strong></div></div>
+   $('#reports').innerHTML=`<section class="paper report"><div class="stats"><div class="s3">${flowers[3]}ارزش قراردادهای موفق<strong>${money(sum(closed))}</strong></div><div class="s0">${flowers[0]}فروش در جریان<strong>${money(sum(rows)-sum(closed))}</strong></div><div class="s2">نرخ برد پرونده‌های بسته<strong>${percent}</strong><svg class="rate" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32"/><circle cx="40" cy="40" r="32" pathLength="100" stroke-dasharray="${rate} 100" opacity="${rate?1:0}"/></svg></div></div>
     ${warp()}<div class="plots"><div><h2>ارزش هر مرحله</h2>${bars(stages.slice(0,4),i=>rows.filter(d=>d.stage===i),'inspect')}</div>
     <div><h2>قرارداد موفق به تفکیک کارشناس</h2>${bars(team,i=>closed.filter(d=>d.owner===i),'seller')}</div></div>
     <small>مبالغ به میلیون تومان است. برای مشاهدهٔ فرصت‌ها، یک ردیف را انتخاب کنید.</small></section><div id="drill"></div>`
@@ -591,6 +608,7 @@
      case 'deleteTask':confirmChange('حذف پیگیری','پیگیری حذف شود؟',()=>db.tasks=db.tasks.filter(x=>x.id!==k));break
      case 'options':popup(btn,action('deal:'+k,'پرونده','note')+action('editDeal:'+k,'ویرایش','edit')+action('newTask:'+k,'پیگیری جدید','plus')+
        '<hr>'+stages.map((s,i)=>action('move:'+k+':'+i,s,d.stage===i?'check':'move','s'+i,`aria-pressed="${d.stage===i}"`)).join(''));break
+     case 'recover':changeStage(k,1);break
      case 'move':changeStage(k,+i);break
      case 'advance':if(d.stage===3)panel('deal',k);else changeStage(k,d.stage+1);break
      case 'goal':form('هدف فروش تیم',field('goal','هدف کل (میلیون تومان)',db.goal,'required inputmode="numeric"'),v=>{
@@ -604,6 +622,7 @@
      case 'export':download();break
      case 'inspect':case 'seller':{
        const selection=db.deals.filter(x=>byDeal(x)&&(act==='seller'?x.owner===+k&&x.stage===3:x.stage===+k))
+       all('.barLine').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
        $('#drill').innerHTML='<h3>'+(act==='seller'?team[k]:stages[k])+'</h3>'+dealList(selection)
        cue($('#drill'),[{translate:'0 -12px',opacity:.25},{translate:'0 0',opacity:1}])
        $('#drill').scrollIntoView({block:'nearest',behavior:reduced(document.body)?'instant':'smooth'})
@@ -622,6 +641,7 @@
    if(ticket)panel('deal',ticket.dataset.key)
  })
  document.addEventListener('change',e=>{
+   if(!e.target.dataset.task)return
    const t=lookup(db.tasks,e.target.dataset.task)
    if(!t)return
    const checked=e.target.checked

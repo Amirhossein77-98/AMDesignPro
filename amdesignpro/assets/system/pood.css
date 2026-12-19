@@ -390,3 +390,73 @@ h1:after{content:"";display:inline-block;width:.26em;height:.26em;border-radius:
  body.am .goal{background:#3b3456}
  body.am #notice{background:var(--am-ink)}
 }
+
+/* Contact stationery and recoverable archive folders */
+.people,.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr));gap:16px}
+.contact,.folder{isolation:isolate;position:relative;border-radius:32px 32px 12px 32px;background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 24%,var(--am-paper)),var(--am-paper) 72%);box-shadow:var(--rim)}
+.contact{display:grid;grid-template-columns:auto 1fr auto;text-align:start;overflow:hidden;padding:20px;gap:14px}
+.contact:hover{background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 34%,var(--am-paper)),var(--am-paper))}
+.contact .symbol{height:52px;width:52px;border-radius:19px;background:var(--am-paper)}
+.contact>span:first-of-type{grid-column:2/-1;font-size:1.08rem;padding-inline-end:46px}
+.contact bdi{grid-row:2;grid-column:1/-1;justify-self:start;font-variant-numeric:tabular-nums}
+.contact .ledger{grid-column:1/3;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.ledger small{color:var(--am-ink);padding:3px 10px;background:color-mix(in srgb,var(--tone) 14%,var(--am-paper));border-radius:18px}
+.contact>svg:last-child,.folder button>svg:last-child{padding:7px;width:34px;height:34px;background:var(--veil);border-radius:50%}
+.folder{margin-top:24px;padding:10px 12px 16px;border-top-right-radius:0}
+.folder:before{content:"";position:absolute;bottom:100%;right:0;width:45%;height:21px;border-radius:22px 22px 0 0;background:color-mix(in srgb,var(--tone) 24%,var(--am-paper));transform-origin:bottom}
+.folder>button{width:100%;text-align:start;background:var(--am-paper);padding:18px 12px;border-radius:24px;margin-bottom:15px;justify-content:start}
+.folder>button svg:last-child{margin-inline-start:auto;background:var(--sub)}
+.folder .row{padding-inline:7px;font-size:.9rem}
+.list{overflow:hidden;background:var(--veil);padding:8px;border-radius:30px}
+.line{border-radius:22px}
+.line:hover,.job:hover{background:var(--am-paper);box-shadow:var(--shadow)}
+/* Date rail and stitched task completion */
+.dateTile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:24px 24px 9px 24px;font:var(--am-type-control)}
+.dateTile strong{display:grid;place-items:center;position:relative;padding:10px 8px 2px;min-width:48px;font-size:1.42rem;border-radius:14px;background:var(--am-paper);box-shadow:0 3px color-mix(in srgb,var(--tone) 55%,transparent)}
+.dateTile strong:before,.dateTile strong:after{position:absolute;content:"";top:-3px;right:11px;width:5px;height:12px;border-radius:8px;background:var(--tone)}
+.dateTile strong:after{right:auto;left:11px}
+.agenda{position:relative;isolation:isolate}
+.agenda:not(:last-child):before{content:"";position:absolute;top:50px;bottom:-35px;right:36px;border-inline-start:2px dashed color-mix(in srgb,var(--dye) 60%,transparent);z-index:-1}
+.agenda .paper{background:color-mix(in srgb,var(--am-paper) 70%,transparent);padding:6px}
+.job{border-radius:20px;padding:10px}
+.job>button:not(.round){display:flex;justify-content:flex-start}
+.job .symbol{flex:none;width:36px;height:36px}
+.job input{appearance:none;display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:10px;border:2px solid color-mix(in srgb,var(--am-muted) 80%,var(--am-paper));background:var(--am-paper);cursor:pointer}
+.job input:checked{border-color:transparent;background:var(--am-action);border-radius:50%}
+.job input:checked:before{content:"";width:12px;height:6px;border:solid var(--am-on-action);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.job button span{position:relative}
+.job input:checked+button span:before{position:absolute;content:"";inset:10px 0 auto;height:2px;background:var(--am-action);transform-origin:right}
+.job .round{background:var(--veil)}
+/* Overview and drill through */
+.report{padding:0;background:transparent;box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:start;gap:14px}
+.stats>div{position:relative;isolation:isolate;overflow:hidden;padding:23px 22px 23px 76px;border-radius:32px 32px 12px 32px;font:var(--am-type-control)}
+.stats .bloom{width:114px;mask-image:linear-gradient(90deg,#000 45%,transparent)}
+.stats strong{font-size:clamp(1.1rem,1.6vw,1.5rem)}
+.rate{position:absolute;left:12px;top:50%;translate:0 -50%;width:67px;rotate:-90deg;fill:none;stroke:color-mix(in srgb,var(--tone) 19%,transparent);stroke-width:9;stroke-linecap:round}
+.rate circle+circle{stroke:var(--tone)}
+.plots>div{padding:22px;background:var(--veil);border-radius:32px;box-shadow:var(--rim)}
+.plots h2{margin-bottom:15px}
+.barLine{grid-template-columns:126px minmax(0,1fr) auto;border-radius:25px;min-height:66px;padding:9px 12px}
+.barLine span{display:flex;align-items:center;gap:7px}
+.barLine b{background:repeating-linear-gradient(115deg,transparent 0 6px,#ffffff4a 6px 8px),var(--tone)}
+.barLine[aria-pressed=true],.barLine:hover{background:color-mix(in srgb,var(--tone) 16%,var(--am-paper))}
+@media(max-width:970px){.agenda{gap:10px}.dateTile{width:fit-content}.agenda:before{display:none}.stats>div{padding:14px 14px 14px 52px}.rate{width:46px;left:5px}.stats .bloom{width:74px}}
+@media(max-width:700px){
+ .stats{grid-template-columns:1fr;gap:8px}
+ .stats>div{padding:12px 16px 12px 70px;border-radius:22px}
+ .plots>div{padding:14px 8px}
+ .plots h2{padding-inline:8px}
+ .barLine{padding-inline:6px;font-size:.81rem;grid-template-columns:110px minmax(0,1fr) auto;gap:8px}
+ .barLine .face{width:27px;height:27px}
+ .job{gap:3px;padding:7px}
+ .job>button:not(.round){padding-inline:4px;min-width:132px}
+ .job .symbol{display:none}
+ .job .time{font-size:.7rem}
+}
+
+.swatch{position:absolute;top:24px;left:18px;width:61px;height:18px;display:flex;overflow:hidden;transform:skew(-19deg);border-radius:5px;background:var(--edge)}
+.swatch i{background:repeating-linear-gradient(90deg,var(--tone) 0 4px,transparent 4px 6px)}
+.contact>span:first-of-type{padding-inline-end:65px}
+.contact .symbol+span{font-size:1.08rem;grid-column:2/-1;padding-inline-end:65px}
+.contact .swatch:first-of-type{padding:0}
