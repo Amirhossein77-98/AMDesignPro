@@ -69,11 +69,11 @@
  @starting-style{.am:not([data-still=true]) .aw-layer[open] .aw-content{transform:perspective(380px) rotateX(28deg)}}
 }
 
-.am .amd .as-lock{display:none;color:var(--am-good);position:absolute;left:50%;margin-left:-20px;top:0;overflow:visible}
+.am .amd .as-lock{display:none;color:var(--am-good);position:absolute;left:50%;margin-left:-20px;top:4px;overflow:visible}
 .as-shackle{transform-origin:12px 18px;transform:translateY(-3px) rotate(-23deg)}
 .as-verified{stroke-dasharray:1}
 .am am-password[data-valid=accepted] .as-lock{display:block}
-am-password[data-valid=accepted] .ad-tension{scale:.25 1}
+am-password[data-valid=accepted] .ad-tension{scale:0 1}
 .am am-password[data-valid=accepted] small{color:var(--am-good)}
 .am am-password.amd .as-tests{margin-top:12px}
 .am am-password.amd .as-tests button{margin:0}

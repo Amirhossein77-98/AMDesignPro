@@ -253,7 +253,7 @@
     for(const node of items())before.set(node,active&&snapshot(node))
     for(const node of before.keys()){
       stopFlight(node)
-      if(retire)unpin(node)
+      unpin(node)
     }
     if(resize)stopFlight(root)
     change()

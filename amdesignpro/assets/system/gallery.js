@@ -198,8 +198,70 @@
  document.addEventListener('keydown',e=>{
    if(!(e.metaKey||e.ctrlKey)||e.code!=='KeyK'||e.isComposing||document.querySelector('dialog[open]'))return
    e.preventDefault()
+   if(!$('tour').hidden){
+     history.replaceState(null,'','#catalog')
+     tour()
+   }
    box.focus()
    box.select()
  })
- if(location.hash==='#catalog')$('catalog').scrollIntoView()
+ // Deep links use the live instances, preserving edits and interrupted work.
+ const tips={
+   password:'خط زیر رمز را دنبال کنید. در تأیید به قفل می‌رسد و در خطا از وسط می‌شکند.',
+   zip:'به فشار دو طرف زیپ و زاویهٔ برگه‌ها زیر دستگیره نگاه کنید.',
+   upload:'فایل در دو نقطه کمی گیر می‌کند و دیوارهٔ مسیر کش می‌آید.',
+   switch:'مسیر کلید موقع تغییر وضعیت فشرده می‌شود و دنباله به دستگیره می‌رسد.',
+   slider:'به موج درجه‌های کوچک زیر دستگیره نگاه کنید.',
+   field:'خط زیر فیلد با پر شدن ظرفیت ورودی پیش می‌رود.',
+   search:'فیلتر انتخابی از فهرست جدا می‌شود و به برچسب قابل حذف می‌رسد.',
+   segments:'نوشتهٔ مقصد هم‌زمان با رسیدن نشانگر کمی بلند می‌شود.',
+   theme:'قرص خورشید به هلال تبدیل می‌شود. تغییر تم را از محل دکمه دنبال کنید.',
+   icons:'به پنجرهٔ خانه، سکهٔ کیف، زبانهٔ پیام و ارتعاش زنگ دقت کنید.',
+   dock:'رنگ گزینه را تا گوشهٔ تصویر کاربر دنبال کنید.',
+   stack:'به اختلاف حرکت خورشید، پرنده‌ها و کنارهٔ رودخانه دقت کنید.',
+   lens:'وقتی دستگیره را رها می‌کنید، قاب فوکوس روی نقطهٔ تازه می‌نشیند.',
+   'data-table':'یک ردیف را تیک بزنید. نشان انتخاب به شمارنده می‌رسد.',
+   'date-picker':'ورق خوردن ماه و نشستن روز تأییدشده روی برگه را ببینید.',
+   chart:'نقطهٔ روشن را روی قلهٔ ستون‌ها دنبال کنید.',
+   modal:'پس از تأیید، نشان نتیجه به دکمهٔ آغاز برمی‌گردد.',
+   sidebar:'با باز کردن نوار، آیکون‌ها برای برچسب‌ها جا باز می‌کنند.',
+   tabs:'زبانهٔ زیر انتخاب فعال، عنوان را به محتوای آن وصل می‌کند.',
+   toast:'با «بازگردانی» زمان‌سنج را در جهت عکس ببینید.',
+   'context-menu':'از کلیدهای بالا و پایین برای دنبال کردن خط کنار فرمان‌ها استفاده کنید.'
+ }
+ const order=Object.keys(tips)
+ const pages=[...$('grid').children]
+ for(const page of pages){
+   const tip=element('p',tips[page.dataset.component])
+   tip.className='tour-tip'
+   page.querySelector('.info').insertBefore(tip,page.querySelector('details'))
+ }
+ function tour(){
+   const name=location.hash.slice(5)
+   const index=location.hash.startsWith('#try-')?order.indexOf(name):-1
+   if(index<0){
+     if(!$('tour').hidden){
+       $('tour').hidden=true
+       root.classList.remove('touring')
+       filterGallery(category,nav.children[category])
+     }
+     if(location.hash==='#catalog')$('catalog').scrollIntoView()
+     return
+   }
+   const current=pages.find(page=>page.dataset.component===name)
+   if(!current)return
+   const entering=$('tour').hidden
+   $('tour').hidden=false
+   root.classList.add('touring')
+   $('tour-prev').href='#try-'+order[(index+order.length-1)%order.length]
+   $('tour-next').href='#try-'+order[(index+1)%order.length]
+   $('tour-index').textContent=AMDesignPro.number(index+1)+' از '+AMDesignPro.number(order.length)+' · '+entries.find(entry=>entry[0]===name)[2]
+   const toast=document.querySelector('am-toast')
+   if(name!=='toast'&&toast?.dismiss)toast.dismiss()
+   const swap=()=>pages.forEach(page=>page.hidden=page!==current)
+   if(entering)swap()
+   else AMDesignPro.flow($('grid'),swap,{resize:true,retire:true})
+ }
+ window.addEventListener('hashchange',tour)
+ tour()
 })()

@@ -383,7 +383,7 @@
      const play=(node,frames)=>{
        if(node.animate)burst.push(node.animate(frames,{duration:720,easing:'linear'}))
      }
-     play(line,[{scale:'1 1'},{scale:'.14 1.6',offset:.32},{scale:'.34 1',offset:.56},{scale:'.25 1'}])
+     play(line,[{scale:'1 1'},{scale:'.14 1.6',offset:.32},{scale:'.08 1',offset:.48},{scale:'0 1',offset:.65},{scale:'0 1'}])
      play($('.as-lock'),[
        {opacity:0,transform:'translateY(-13px) scale(.2)'},
        {opacity:0,transform:'translateY(-13px) scale(.2)',offset:.2},

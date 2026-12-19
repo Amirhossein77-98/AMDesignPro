@@ -9,6 +9,7 @@
 <header class="shell">
   <div class="brand" dir="ltr"><span class="mark" aria-hidden="true"></span>AMDesignPro</div>
   <div class="tools">
+    <a class="start-tour" href="#try-password">تور حرکت</a>
     <a href="dashboard.html">داشبورد مدار</a>
     <a href="motion.html">کارگاه حرکت</a>
     <am-theme reveal></am-theme>
@@ -44,6 +45,12 @@
  <output id="matches" aria-live="polite"></output>
 </div>
 <div class="empty-catalog" hidden><p>با این جست‌وجو و دسته، نمونه‌ای پیدا نشد.</p><button type="button" id="show-all">نمایش همه</button></div>
+<nav id="tour" aria-label="تور حرکت" hidden>
+ <a href="#catalog">همهٔ نمونه‌ها</a>
+ <div><a id="tour-prev" aria-label="نمونهٔ قبل">→</a>
+ <span id="tour-index" role="status"></span>
+ <a id="tour-next" aria-label="نمونهٔ بعد">←</a></div>
+</nav>
 <div id="grid"></div>
 <footer>AMDesignPro · 1.9 <a href="glass.html">استودیوی اختیاری شیشه</a> <a href="../../references/library.md">راهنمای توسعه</a></footer>
 </main>
