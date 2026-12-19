@@ -165,17 +165,28 @@
    const {host,$,on,signal,emit,animate}=ctx
    const box=$('.aw-toast'),launch=$('.aw-launch'),undo=$('.aw-undo')
    launch.querySelector('span').textContent=host.getAttribute('label')||'نمایش پیام'
-   let timer,start,left,paused=false
+   let timer,start,left,paused=false,revision=0
    function stop(){clearTimeout(timer);$('i').getAnimations().forEach(a=>a.cancel())}
    function hide(){
+     if(box.hidden||box.inert)return
+     const request=++revision
      stop()
      if(box.contains(document.activeElement))launch.focus({preventScroll:true})
-     if(box.hidePopover&&box.matches(':popover-open'))box.hidePopover()
-     box.hidden=true
-     $('span[role]').textContent=''
+     box.inert=true
+     const end=()=>{
+       if(request!==revision)return
+       if(box.hidePopover&&box.matches(':popover-open'))box.hidePopover()
+       box.hidden=true
+       $('span[role]').textContent=''
+     }
+     const style=getComputedStyle(box)
+     const exit=animate(box,[{opacity:style.opacity,transform:style.transform},
+       {opacity:0,transform:'translateY(16px) scale(.95)'}],180)
+     if(exit)exit.finished.then(end,end)
+     else end()
    }
    function resume(){
-     if(!paused||box.hidden||box.matches(':focus-within')||(matchMedia('(hover:hover)').matches&&box.matches(':hover'))||document.hidden)return
+     if(!paused||box.hidden||box.inert||box.matches(':focus-within')||(matchMedia('(hover:hover)').matches&&box.matches(':hover'))||document.hidden)return
      paused=false
      start=performance.now()
      clearTimeout(timer)
@@ -189,6 +200,7 @@
      $('i').style.transform='scaleX('+left/6000+')'
    }
    host.show=(message,action)=>{
+     revision++;box.inert=false
      stop();left=6000;paused=true
      box.hidden=false
      if(box.showPopover&&!box.matches(':popover-open'))box.showPopover()
@@ -210,7 +222,7 @@
    on(box,'focusin',pause);on(box,'focusout',()=>queueMicrotask(resume))
    on(document,'visibilitychange',()=>document.hidden?pause():resume())
    on(document,'keydown',e=>{if(e.key==='Escape'&&!box.hidden)hide()})
-   on(signal,'abort',stop)
+   on(signal,'abort',()=>{revision++;stop()})
  })
  define('context-menu',`<button class="aw-target" aria-haspopup="menu" aria-expanded="false" aria-controls="__id__">${icon('folder')}<span></span><b aria-hidden="true">•••</b></button>
  <div id="__id__" class="aw-context" role="menu" popover="manual" hidden></div>`,ctx=>{

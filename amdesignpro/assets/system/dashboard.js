@@ -165,7 +165,7 @@
    const series=[[],[]]
    let prev=0
    const axis=$('.axis'),tip=$('#tip')
-   axis.replaceChildren();tip.hidden=true
+   axis.replaceChildren();tip.hidden=true;tip.textContent=''
    const plot=$('#plot'),chart=$('#curve')
    let pinned=-1,active=-1
    const inspect=i=>{
