@@ -91,6 +91,11 @@
       drag.time=e.timeStamp
       drag.last=e.clientX
       travel.hold(clamp(drag.base+dx*drag.dir/drag.slot,0,count-1),drag.v)
+      const sample=drag
+      clearTimeout(drag.rest)
+      drag.rest=setTimeout(()=>{
+        if(drag===sample&&!signal.aborted){sample.v=0;travel.to(travel.value,0)}
+      },76)
     })
     on(window,'pointerup',e=>{
       if(!drag||drag.id!==e.pointerId)return
@@ -109,7 +114,9 @@
       suppress=false
     },{capture:true,signal})
     on(track,'pointercancel',cancel)
-    on(track,'lostpointercapture',cancel)
+    // Touch implicitly captures the child icon. Moving capture to the strip
+    // bubbles a loss from that child, which is not a cancelled drag.
+    on(track,'lostpointercapture',e=>{if(e.target===track&&drag?.id===e.pointerId)cancel()})
     on(window,'blur',cancel)
     on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
     render()
