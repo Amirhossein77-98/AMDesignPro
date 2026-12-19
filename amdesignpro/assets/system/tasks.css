@@ -1,0 +1,14 @@
+.amd .ad-drop{display:grid;justify-items:center;gap:8px;padding:12px;background:var(--am-canvas);border-radius:20px;border:1px dashed var(--am-line);transition:transform var(--am-confirm) var(--am-settle)}
+.amd .ad-drop>*{pointer-events:none}
+.amd .ad-drop bdi{font:var(--am-type-control);max-width:100%}
+.amd .ad-drop.ad-over{transform:scale(1.025);background:var(--am-mint)}
+.amd .ad-drop progress{width:85%;height:12px;accent-color:var(--am-action)}
+.amd .ad-zip{transition:transform 90ms linear}
+.am am-zip.amd .ad-fill,.am am-upload.amd .ad-fill{min-width:min(100%,144px)}
+.amd[data-state=done] .ad-drop{background:var(--am-mint);border-style:solid}
+.amd[data-state=done] [role=status]{color:var(--am-good)}
+.amd[data-state=failed] [role=status]{color:var(--am-error)}
+.amd[data-state=running] button:disabled{opacity:1}
+am-password.amd{text-align:start}
+am-password.amd path{transition:d var(--am-shift) var(--am-settle)}
+am-password.amd input:focus-visible{outline-offset:2px}
