@@ -30,7 +30,38 @@
    AMDesignPro.disclose($('settings'),$('prefs'),$('settings').getAttribute('aria-expanded')!=='true')
  }
  AMMenu.enhance($('palette'))
- $('palette').onchange=e=>root.dataset.brand=e.target.value
+ // Both palette controls share the native select. The landscape drives light, not brand.
+ const palette=$('palette')
+ const tones=[...palette.options].map(option=>{
+   const button=document.createElement('button')
+   button.type='button'
+   button.dataset.tone=option.value
+   button.title=option.label
+   button.setAttribute('aria-label',option.label)
+   button.onclick=()=>{
+     if(palette.value===option.value)return
+     palette.value=option.value
+     palette.dispatchEvent(new Event('change',{bubbles:true}))
+   }
+   $('tones').append(button)
+   return button
+ })
+ function chooseTone(){
+   root.dataset.brand=palette.value
+   for(const b of tones)b.setAttribute('aria-pressed',String(b.dataset.tone===palette.value))
+   $('tone-name').textContent=palette.selectedOptions[0].label
+ }
+ chooseTone()
+ palette.onchange=()=>{
+   chooseTone()
+   AMDesignPro.cue($('tone-name'),[{opacity:.4,translate:'0 5px'},{opacity:1,translate:'0 0'}],'shift')
+ }
+ const halo=$('halo')
+ halo.innerHTML=Array.from({length:31},(_,i)=>`<ellipse cx="180" cy="180" rx="${75+i*2.8}" ry="${148-i*2}" transform="rotate(${i*3.6} 180 180)"/>`).join('')
+ document.querySelector('.hero am-tide').addEventListener('am-change',e=>{
+   document.querySelector('.hero').dataset.sky=e.detail.index
+   halo.style.rotate=e.detail.index*49+'deg'
+ })
  $('still').onchange=e=>root.dataset.still=String(e.target.checked)
  $('solid').onchange=e=>root.dataset.glass=e.target.checked?'off':'on'
  const element=(tag,text)=>{
@@ -73,14 +104,22 @@
      }
    }
    detail.append(pre,copy)
-   info.append(heading,element('p',tip),detail)
+   const focus=element('a','نمای تکی')
+   focus.href='#try-'+name
+   focus.className='spotlight'
+   focus.setAttribute('aria-label','نمای تکی '+title)
+   focus.addEventListener('click',()=>{returnTo=focus})
+   const actions=element('div')
+   actions.className='example-actions'
+   actions.append(detail,focus)
+   info.append(heading,element('p',tip),actions)
    card.append(preview,info)
    $('grid').append(card)
    card.dataset.component=name
    if(group===5){
      const component=preview.firstElementChild
      const status=element('output')
-     const show=message=>{status.textContent=message}
+     const show=message=>{status.textContent=message;AMDesignPro.cue(status,[{opacity:.25,translate:'0 6px'},{opacity:1,translate:'0 0'}],'shift')}
      if(name==='data-table'){
        const records=[['مدار','آرزو',64],['رنگین','سینا',82],['سپیده','مریم',39],['باران','کیان',95],['آفتاب','نیما',17],['آبان','آرزو',73],['باغچه','هستی',58]].map((cells,id)=>({id,cells}))
        component.setRows(records)
@@ -160,16 +199,22 @@
    AMFeedback.meter(progress,count)
    $('check-percent').textContent=count===progress.max?'آمادهٔ انتشار':AMDesignPro.number(Math.round(count/progress.max*100))+'٪'
  }
- list.addEventListener('change',checkProgress)
+ list.addEventListener('change',e=>{
+   checkProgress()
+   AMDesignPro.cue($('check-percent'),[{scale:'.9'},{scale:'1.12'},{scale:'1'}],'shift')
+   AMDesignPro.cue(e.target.closest('label'),[{translate:'0 0'},{translate:'0 -3px'},{translate:'0 0'}],'shift')
+ })
  checkProgress()
  const nav=$('categories')
  const normalize=s=>s.toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک').replace(/[\s‌-]/g,'')
  let term='',category=0
  function filterGallery(i,b){
+   const prior=nav.querySelector('[aria-pressed=true]')
    category=i
    const cards=[...$('grid').children]
    AMDesignPro.flow($('grid'),()=>{
      for(const node of nav.children)node.setAttribute('aria-pressed',String(b===node))
+     if(prior!==b)AMDesignPro.glide(nav,prior,b)
      for(const card of cards)card.hidden=(!!i&&Number(card.dataset.group)!==i)||!normalize(card.dataset.keywords).includes(term)
      const count=cards.filter(card=>!card.hidden).length
      $('matches').textContent=AMDesignPro.number(count)+' نمونه'
@@ -178,6 +223,9 @@
  }
  groups.forEach((label,i)=>{
    const b=element('button',label)
+   const glyph=element('i')
+   glyph.setAttribute('aria-hidden','true')
+   b.prepend(glyph)
    b.setAttribute('aria-pressed',String(i===0))
    b.onclick=()=>{if(i!==category)filterGallery(i,b)}
    $('categories').append(b)
@@ -229,29 +277,41 @@
    toast:'با «بازگردانی» زمان‌سنج را در جهت عکس ببینید.',
    'context-menu':'از کلیدهای بالا و پایین برای دنبال کردن خط کنار فرمان‌ها استفاده کنید.'
  }
+ let returnTo=null
+ const upObserver=new IntersectionObserver(([entry])=>{
+   $('up').hidden=entry.boundingClientRect.bottom>0||root.classList.contains('touring')
+ })
+ upObserver.observe($('catalog'))
  const order=Object.keys(tips)
  const pages=[...$('grid').children]
  for(const page of pages){
    const tip=element('p',tips[page.dataset.component])
    tip.className='tour-tip'
-   page.querySelector('.info').insertBefore(tip,page.querySelector('details'))
+   page.querySelector('.info').insertBefore(tip,page.querySelector('.example-actions'))
  }
  function tour(){
    const name=location.hash.slice(5)
    const index=location.hash.startsWith('#try-')?order.indexOf(name):-1
    if(index<0){
-     if(!$('tour').hidden){
+     const leaving=!$('tour').hidden
+     if(leaving){
        $('tour').hidden=true
        root.classList.remove('touring')
        filterGallery(category,nav.children[category])
      }
-     if(location.hash==='#catalog')$('catalog').scrollIntoView()
+     if(leaving&&returnTo&&returnTo.closest('article:not([hidden])')){
+       const target=returnTo
+       returnTo=null
+       target.focus({preventScroll:true})
+       target.closest('article').scrollIntoView({block:'center'})
+     }else if(location.hash==='#catalog')$('catalog').scrollIntoView()
      return
    }
    const current=pages.find(page=>page.dataset.component===name)
    if(!current)return
    const entering=$('tour').hidden
    $('tour').hidden=false
+   $('up').hidden=true
    root.classList.add('touring')
    $('tour-prev').href='#try-'+order[(index+order.length-1)%order.length]
    $('tour-next').href='#try-'+order[(index+1)%order.length]
@@ -259,7 +319,13 @@
    const toast=document.querySelector('am-toast')
    if(name!=='toast'&&toast?.dismiss)toast.dismiss()
    const swap=()=>pages.forEach(page=>page.hidden=page!==current)
-   if(entering)swap()
+   $('tour').style.setProperty('--tour-progress',(index+1)/order.length)
+   if(entering){
+     swap()
+     scrollTo({top:0,behavior:'instant'})
+     AMDesignPro.cue(current,[{translate:'0 14px',opacity:.35},{translate:'0 0',opacity:1}],'expand')
+     if(returnTo)$('tour-next').focus({preventScroll:true})
+   }
    else AMDesignPro.flow($('grid'),swap,{resize:true,retire:true})
  }
  window.addEventListener('hashchange',tour)

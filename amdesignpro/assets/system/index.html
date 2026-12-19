@@ -8,7 +8,7 @@
 <body class="am" data-brand="iris">
 <header class="shell">
   <div class="brand" dir="ltr"><span class="mark" aria-hidden="true"></span>AMDesignPro</div>
-  <div class="tools">
+  <div class="tools ax-surface">
     <a class="start-tour" href="#try-password">تور حرکت</a>
     <a href="pood.html">فروش پود</a>
     <a href="dashboard.html">داشبورد مدار</a>
@@ -18,7 +18,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h7m5 0h8M2 17h12m5 0h3"/><circle cx="11" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></svg></button>
   </div>
 </header>
-<div id="prefs" class="shell" hidden>
+<div id="prefs" class="shell ax-surface" hidden>
 <label>پالت <select id="palette"><option value="iris">زنبق</option><option value="jade">یشم</option><option value="orange">نارنج</option><option value="lagoon">فیروزه</option><option value="blue">لاجورد</option></select></label>
 <label><input type="checkbox" id="still"> کاهش حرکت</label>
 <label><input type="checkbox" id="solid"> سطح مات</label>
@@ -26,13 +26,15 @@
 </div>
 <main class="shell">
 
-<section class="hero">
-  <div class="copy"><span class="eyebrow" dir="ltr">DESIGN SYSTEM &nbsp; / &nbsp; 01</span>
+<section class="hero" data-sky="0">
+  <svg id="halo" viewBox="0 0 360 360" aria-hidden="true"></svg>
+  <div class="copy"><span class="eyebrow" dir="ltr">AM &nbsp; / &nbsp; 1.12</span>
   <h1>کتابخانهٔ تعامل</h1><p>نشانگر را از خورشید تا ماه بکشید. وسط مسیر رهایش کنید یا آن را برگردانید.</p>
+  <div id="tones" class="ax-surface" role="group" aria-label="رنگ کتابخانه"><span id="tone-name"></span></div>
   </div>
   <am-tide></am-tide>
 </section>
-<section class="checklist" aria-labelledby="check-title">
+<section class="checklist ax-surface" aria-labelledby="check-title">
  <div><strong id="check-title">آماده‌سازی برای انتشار</strong>
  <span id="check-percent" role="status"></span>
  <progress max="3" value="1" aria-labelledby="check-title"></progress></div>
@@ -42,17 +44,18 @@
 </section>
 <div class="catalog" id="catalog">
  <am-search plain id="find" label="جست‌وجوی کامپوننت‌ها" placeholder="جست‌وجوی کامپوننت‌ها"></am-search>
- <nav id="categories" aria-label="دسته‌های کتابخانه"></nav>
+ <nav id="categories" class="ax-surface" aria-label="دسته‌های کتابخانه"></nav>
  <output id="matches" aria-live="polite"></output>
 </div>
 <div class="empty-catalog" hidden><p>با این جست‌وجو و دسته، نمونه‌ای پیدا نشد.</p><button type="button" id="show-all">نمایش همه</button></div>
-<nav id="tour" aria-label="تور حرکت" hidden>
+<nav id="tour" class="ax-surface" aria-label="تور حرکت" hidden>
  <a href="#catalog">همهٔ نمونه‌ها</a>
  <div><a id="tour-prev" aria-label="نمونهٔ قبل">→</a>
  <span id="tour-index" role="status"></span>
  <a id="tour-next" aria-label="نمونهٔ بعد">←</a></div>
 </nav>
 <div id="grid"></div>
+<a id="up" class="ax-surface" href="#catalog" aria-label="بازگشت به جست‌وجو" hidden>↑</a>
 <footer>AMDesignPro · 1.11 <a href="glass.html">استودیوی اختیاری شیشه</a> <a href="../../references/library.md">راهنمای توسعه</a></footer>
 </main>
 <script src="core.js"></script>
