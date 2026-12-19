@@ -6,7 +6,9 @@ Choose one focal effect for a task. Timings are starting points for tuning, meas
 
 **Use for** an immediate two-state preference. Use a labeled checkbox or switch with a stable name. Keep the hit area at least 48 high. A new click changes the state even during travel.
 
-Sketch a 72 × 36 track inside the hit area. Two 28 diameter circles start at the same center, 4 from the edge. Move the front circle 36 units in 210ms. The rear catches up in 320ms. A short bridge between them creates a tail. On return, the same endpoints swap. The thumb is decorative. A check and the visible label indicate the real state.
+The preferred [production example](../assets/system/controls.js) has a 66 × 36 track and a 28px thumb moving 30px. Its second layer trails by up to 12px in the direction opposite velocity. At zero velocity the layers coincide. Preserve this small droplet detail even with frost off. When motion is reduced, use a single static silhouette at the correct end. Do not reuse this tail on ordinary actions or navigation.
+
+For a larger standalone study, sketch a 72 × 36 track inside the hit area. Two 28 diameter circles start at the same center, 4 from the edge. Move the front circle 36 units in 210ms. The rear catches up in 320ms. A short bridge between them creates a tail. On return, the same endpoints swap. The thumb is decorative. A check and the visible label indicate the real state.
 
 For a simplified bridge, align the circles horizontally. Let a and b be their centers with a ≤ b, y the common center line, r the radius and m = (a+b)/2. Draw the bridge behind the circles.
 
@@ -95,46 +97,19 @@ Use a disclosure plus normal radio controls for simple preferences. Adopt full m
 
 **Use for** a deliberate local theme change. Skip on initial page load and automatic system theme changes. Prefer a plain swap for frequent operations, large documents or reduced motion.
 
+The canonical implementation is [revealTheme in core.js](../assets/system/core.js), paired with the snapshot rules in [am.css](../assets/am.css). Load both. Use the gallery's 96-vertex outline and 590ms progression for both directions. Only the new snapshot is clipped. The old snapshot stays stationary. No blur passes over the text.
+
 ~~~js
-let reveal
-function changeTheme(button, apply) {
-  reveal?.skipTransition()
-  if (!document.startViewTransition ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    apply()
-    return
-  }
-  const rect = button.getBoundingClientRect()
-  const x = rect.left + rect.width / 2
-  const y = rect.top + rect.height / 2
-  const radius = Math.hypot(Math.max(x, innerWidth - x),
-                            Math.max(y, innerHeight - y))
-  const next = document.startViewTransition(apply)
-  reveal = next
-  next.ready.then(() => {
-    if (reveal !== next) return
-    document.documentElement.animate({
-      clipPath: [0, radius].map(r => 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)')
-    }, {
-      duration: 420, easing: 'cubic-bezier(.22,.8,.2,1)',
-      pseudoElement: '::view-transition-new(root)'
-    })
-  }).catch(() => {})
-  next.finished.finally(() => { if (reveal === next) reveal = undefined })
-}
+const control = document.querySelector('#mode')
+control.onclick = () => AMDesignPro.revealTheme(control, () => {
+  const root = document.body
+  const dark = root.dataset.theme !== 'dark'
+  root.dataset.theme = dark ? 'dark' : 'light'
+  control.setAttribute('aria-pressed', String(dark))
+})
 ~~~
 
-Use a synchronous, idempotent apply callback that sets the latest requested theme. Handle callback errors at the application boundary. Scope the following CSS to this transition only, using an app-owned class during the effect. Remove that class on completion. Test against any existing router transition.
-
-~~~css
-html.theme-reveal::view-transition-old(root),
-html.theme-reveal::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-~~~
-
-For a rarer art-directed variant use a locally authored irregular mask with 3–5 soft lobes. Keep text completely outside the distortion. The circular example is the simpler fallback.
+**Failure test.** Click twice during the first reveal. Confirm the final palette, accessible button state and removal of the root reveal class. Test a control near a corner, then disable motion and check the immediate swap.
 
 ## 5. An icon performs its verb
 

@@ -1,4 +1,4 @@
-# AMDesignPro 1.3
+# AMDesignPro 1.4
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
@@ -8,9 +8,11 @@ A portable UI/UX skill for coding assistants. Persian typography, readable work 
 
 ## Madar · مدار
 
-**[اجرای داشبورد مالی مدار](amdesignpro/assets/system/dashboard.html)** — بین دو حساب جابه‌جا شوید، هزینه ثبت کنید، حد هشدار را تغییر دهید و در تنظیمات شیشه را خاموش کنید تا تفاوت را ببینید. داده‌ها نمونه هستند. فقط اطلاعات ساختگی وارد کنید. تغییرات در صورت دسترسی به حافظهٔ محلی مرورگر روی همین دستگاه می‌مانند.
+**[اجرای داشبورد مالی مدار](amdesignpro/assets/system/dashboard.html)** — بین دو حساب جابه‌جا شوید، هزینه ثبت کنید، حد هشدار را تغییر دهید و در تنظیمات بافت مات و بلوری را خاموش کنید تا تفاوت را ببینید. داده‌ها نمونه هستند. فقط اطلاعات ساختگی وارد کنید. تغییرات در صورت دسترسی به حافظهٔ محلی مرورگر روی همین دستگاه می‌مانند.
 
-[Shared liquid controls](amdesignpro/references/product-glass.md) · [Dashboard source](amdesignpro/assets/system/dashboard.js)
+در نسخهٔ ۱٫۴، برای دیدن جزئیات حرکت، وسط جابه‌جایی سوییچ دوباره روی آن بزنید. منوی ماه را باز کنید، یک تراکنش را ویرایش کنید و با Escape به مرحلهٔ قبل برگردید. تغییر تم از محل دکمه با لبهٔ موج‌دار گالری شروع می‌شود. شکست نور WebGL در استودیوی جداگانه در دسترس است.
+
+[Shared product controls](amdesignpro/references/product-glass.md) · [Dashboard source](amdesignpro/assets/system/dashboard.js)
 
 Run `python3 tools/dashboard.py ../Madar.html` to create a standalone offline file with all dependencies embedded. The skill includes the original linked source. Both use the same local demo data model.
 
@@ -24,7 +26,7 @@ The studio uses four optical studies on a single canvas. Each samples an explici
 
 ## Start here
 
-**نسخهٔ ۱٫۳** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر شیشه‌ای را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
+**نسخهٔ ۱٫۴** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در بخش منظره، نشانگر را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
 
 [کارگاه حرکت](amdesignpro/assets/system/motion.html) · [نمونهٔ سفارش‌ها](amdesignpro/assets/system/orders.html) · [توکن‌های طراحی](amdesignpro/assets/system/tokens.json) · [راهنمای فنی](amdesignpro/references/library.md)
 

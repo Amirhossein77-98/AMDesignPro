@@ -1,4 +1,6 @@
-# Liquid glass for the web · AMDesignPro 1.3
+# Liquid glass for the web · AMDesignPro 1.4
+
+Optional study. For everyday controls use the [matte product defaults](product-glass.md). The trailing switch thumb uses ordinary transforms and needs no shader.
 
 Open the [glass studio](../assets/system/glass.html) or the [full gallery](../assets/system/index.html). The studio runs offline. The WebGL 2 renderer is optional. All art is generated locally. A chosen PNG, JPEG or WebP is decoded on the device. The example does not store or upload the file.
 
