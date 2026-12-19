@@ -15,8 +15,8 @@ header button{border:0;border-radius:50%;width:48px;height:48px;display:grid;pla
 svg{display:block}
 h1{font-size:1.5rem;margin:0}
 small,p{color:var(--am-muted);margin:0}
-fieldset{position:relative;isolation:isolate;border:none;margin:1.5rem 0 1rem;padding:0;border-radius:36px;display:grid;grid-template-columns:repeat(3,1fr);min-inline-size:0}
-fieldset:before{content:"";position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/3);border-radius:30px;background:var(--am-mint);box-shadow:inset 0 0 0 2px var(--am-action);z-index:-1;transform:translateX(var(--x,0%));transition:transform var(--am-shift) var(--am-settle)}
+fieldset{touch-action:pan-y;user-select:none;position:relative;isolation:isolate;border:none;margin:1.5rem 0 1rem;padding:0;border-radius:36px;display:grid;grid-template-columns:repeat(3,1fr);min-inline-size:0}
+fieldset:before{content:"";position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/3);border-radius:30px;background:var(--am-mint);box-shadow:inset 0 0 0 2px var(--am-action);z-index:-1;transform:translateX(var(--x,0%)) scale(var(--w,1),var(--h,1))}
 label{position:relative;text-align:center;cursor:pointer;padding:.85rem 0;overflow-wrap:anywhere}
 label:has(:checked){font-weight:800;text-decoration:underline;text-underline-offset:.25em}
 label:has(:focus-visible){outline:3px solid var(--am-focus);border-radius:30px;outline-offset:3px}
@@ -85,6 +85,7 @@ footer button svg{flex-shrink:0}
 <span>سنجاق گزارش</span></button></footer>
 </section>
 </main>
+<script src="system/core.js"></script>
 <script>
 const $ = selector => document.querySelector(selector)
 const reports = [['۲ ساعت','۴','۳'],['۱۴ ساعت','۲۸','۱۹'],['۶۱ ساعت','۱۲۲','۸۶']]
@@ -95,9 +96,20 @@ function paintPin(){
   $('#pin').setAttribute('aria-pressed',String(active))
   $('footer p').textContent = active ? 'سنجاق شد' : 'داده‌های نمونه'
 }
+const track=$('fieldset')
+const motion=AMDesignPro.bind(track,3,()=>period,i=>{
+  const radio=document.querySelectorAll('input')[i]
+  radio.checked=true
+  radio.focus({preventScroll:true})
+  render()
+},(x,v,p)=>{
+  track.style.setProperty('--x',-100*x+'%')
+  track.style.setProperty('--w',1+Math.min(.42,Math.abs(v)*.034))
+  track.style.setProperty('--h',1+p*.12-Math.min(.12,Math.abs(v)*.012))
+})
 function render(){
   period = [...document.querySelectorAll('input')].findIndex(el => el.checked)
-  $('fieldset').style.setProperty('--x', -100*period+'%')
+  motion.select(period)
   ;['#hours','#sessions','#tasks'].forEach((key,i)=>$(key).textContent=reports[period][i])
   paintPin()
 }

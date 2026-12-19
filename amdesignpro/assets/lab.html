@@ -19,9 +19,9 @@ nav button{flex:1 1 auto;border:0}
 nav [aria-pressed=true]{text-decoration:underline;background:var(--am-lilac)}
 section.am-panel{margin-block:16px;box-shadow:var(--am-shadow);padding:clamp(14px,4vw,26px)}
 #switch{background:transparent;display:flex;align-items:center;gap:12px;padding:6px;border:0}
-.track{position:relative;width:72px;height:36px;border-radius:36px;background:var(--am-muted);flex:none}
+.track{touch-action:pan-y;user-select:none;position:relative;width:72px;height:36px;border-radius:36px;background:var(--am-muted);flex:none}
 [aria-checked=true] .track{background:var(--am-action)}
-.disc{position:absolute;inset-block-start:4px;inset-inline-start:4px;border-radius:100%;width:28px;height:28px;background:var(--am-paper);transition:transform 210ms var(--am-settle)}
+.disc{position:absolute;inset-block-start:4px;inset-inline-start:4px;border-radius:100%;width:28px;height:28px;background:var(--am-paper);transition:none}
 .disc:last-child{transition-duration:320ms}
 [aria-checked=true] .disc{transform:translateX(-36px)}
 .file{margin-block:18px;padding:14px;border-radius:16px;background:var(--am-lilac)}
@@ -77,6 +77,7 @@ progress{width:100%;display:block;accent-color:var(--am-action);height:14px;marg
 </section>
 <p>برای مقایسه، حالت کاهش حرکت را فعال کنید و دوباره امتحان کنید. تنظیمات فقط در همین صفحه اعمال می‌شوند.</p>
 </main>
+<script src="system/core.js"></script>
 <script>
 const $ = id => document.getElementById(id)
 const settings = { dark:['theme','dark','light'], still:['still','true','false'], solid:['glass','off','on'] }
@@ -89,10 +90,19 @@ for (const id of Object.keys(settings)){
   $(id).onclick=()=>setOption(id,$(id).getAttribute('aria-pressed')!=='true')
 }
 setOption('dark',matchMedia('(prefers-color-scheme: dark)').matches)
-$('switch').onclick=()=>{
-  const active=$('switch').getAttribute('aria-checked')!=='true'
-  $('switch').setAttribute('aria-checked',String(active))
+const index=()=>Number($('switch').getAttribute('aria-checked')==='true')
+const change=active=>{
+  $('switch').setAttribute('aria-checked',String(!!active))
   $('value').textContent=active?'روشن':'خاموش'
+}
+const motion=AMDesignPro.bind(document.querySelector('.track'),2,index,change,(x,v,p)=>{
+  const [tail,thumb]=document.querySelectorAll('.disc')
+  tail.style.transform='translateX('+(-36*x+Math.max(-14,Math.min(14,v*2)))+'px)'
+  thumb.style.transform='translateX('+(-36*x)+'px) scale('+(1+.14*p+Math.min(.3,Math.abs(v)*.05))+','+(1+.14*p)+')'
+},true)
+$('switch').onclick=()=>{
+  change(1-index())
+  motion.select(index())
 }
 // Manual events make the slow and error states reproducible offline.
 const phases={

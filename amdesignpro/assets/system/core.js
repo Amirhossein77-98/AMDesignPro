@@ -115,6 +115,13 @@
     render()
     return select
   }
+  function bind(track,count,index,commit,paint,switchMode=false){
+    const life=new AbortController()
+    const {signal}=life
+    const on=(node,type,fn)=>node.addEventListener(type,fn,{signal})
+    const select=scrub({host:track,on,signal},track,count,index,commit,paint,switchMode)
+    return {select,dispose:()=>life.abort()}
+  }
   let uid = 0
   function define(name, template, init) {
     class Widget extends HTMLElement {
@@ -144,5 +151,5 @@
     }
     customElements.define('am-'+name,Widget)
   }
-  window.AMDesignPro = Object.freeze({define,reduced,spring,scrub,clamp,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()
