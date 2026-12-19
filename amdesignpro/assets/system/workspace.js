@@ -54,6 +54,11 @@
    trigger.setAttribute('aria-haspopup','dialog')
    trigger.setAttribute('aria-expanded','false')
    on(trigger,'click',show)
+   on(box,'close',()=>{
+     if(!box.open&&opened){
+       opened=false;trigger.setAttribute('aria-expanded','false');motion.hold(0)
+     }
+   })
    on($('.aw-close'),'click',close)
    on(box,'cancel',e=>{e.preventDefault();close()})
    on(box,'click',e=>{
@@ -170,7 +175,7 @@
      $('span[role]').textContent=''
    }
    function resume(){
-     if(!paused||box.hidden||box.matches(':hover,:focus-within')||document.hidden)return
+     if(!paused||box.hidden||box.matches(':focus-within')||(matchMedia('(hover:hover)').matches&&box.matches(':hover'))||document.hidden)return
      paused=false
      start=performance.now()
      clearTimeout(timer)
@@ -201,7 +206,7 @@
    })
    on(undo,'click',()=>{hide();emit('action',{})})
    on($('.aw-close'),'click',hide)
-   on(box,'pointerenter',pause);on(box,'pointerleave',resume)
+   on(box,'pointerenter',e=>{if(e.pointerType==='mouse')pause()});on(box,'pointerleave',resume)
    on(box,'focusin',pause);on(box,'focusout',()=>queueMicrotask(resume))
    on(document,'visibilitychange',()=>document.hidden?pause():resume())
    on(document,'keydown',e=>{if(e.key==='Escape'&&!box.hidden)hide()})
@@ -227,8 +232,10 @@
      menu.hidden=true
      if(restore)trigger.focus({preventScroll:true})
    }
+   let anchor
    function open(point){
      if(!menu.hidden)close(false)
+     anchor=trigger.getBoundingClientRect()
      menu.hidden=false
      menu.showPopover?.()
      trigger.setAttribute('aria-expanded','true')
@@ -239,6 +246,7 @@
      Object.assign(menu.style,{left:left+'px',top:top+'px',transformOrigin:(x-left)+'px '+(y-top)+'px'})
      items[0].focus({preventScroll:true})
      animate(menu,[{opacity:0,transform:'scale(.72,.5)'},{opacity:1,transform:'scale(1.015)',offset:.76},{transform:'none'}],320)
+     items.forEach((item,i)=>animate(item,[{opacity:0,transform:'translateY(10px)'},{opacity:0,offset:Math.min(.38,i*.08)},{opacity:1,transform:'none'}],320))
    }
    on(trigger,'click',()=>menu.hidden?open():close())
    on(trigger,'contextmenu',e=>{e.preventDefault();open(e.clientX||e.clientY?e:null)})
@@ -254,7 +262,11 @@
    on(document,'pointerdown',e=>{if(!host.contains(e.target))close(false)})
    on(document,'focusin',e=>{if(!host.contains(e.target))close(false)})
    on(window,'resize',()=>close(false))
-   on(window,'scroll',()=>close(false))
+   on(window,'scroll',()=>{
+     if(menu.hidden)return
+     const r=trigger.getBoundingClientRect()
+     if(Math.abs(r.top-anchor.top)>1||Math.abs(r.left-anchor.left)>1)close(false)
+   })
    on(signal,'abort',()=>close(false))
  })
  // A civil day is an integer UTC day. Today follows the user's local calendar.
@@ -268,8 +280,8 @@
  function startOf(y,m){
    const approx=Date.UTC(y+621,2,22)/dayMs
    const [year,month,date]=parts(approx)
-   const jan=year===y&&month===1?approx-date+1:approx+3-parts(approx+3)[2]+1
-   return jan+Math.min(m-1,6)*31+Math.max(0,m-7)*30
+   const first=year===y&&month===1?approx-date+1:approx+3-parts(approx+3)[2]+1
+   return first+Math.min(m-1,6)*31+Math.max(0,m-7)*30
  }
  function parse(value){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return

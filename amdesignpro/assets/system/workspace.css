@@ -102,6 +102,6 @@ am-date-picker[tile] .aw-launch svg{display:none}
 .am .aw-columns button{padding:0 3px;min-width:0;display:grid;grid-template-rows:114px auto;border-radius:14px;grid-template-columns:100%;font:var(--am-type-caption)}
 .aw-columns i{display:block;align-self:end;border-radius:18px;background:var(--am-lilac);width:100%;height:calc(100% * var(--size));transition:height var(--am-reveal) var(--am-settle),background-color var(--am-confirm)}
 .aw-columns [aria-pressed=true] i{background:var(--am-action)}
-.aw-columns.masked i{transition:none}
+.aw-columns.masked i,.aw-columns.masked:before{transition:none}
 .aw-columns:before{content:'';position:absolute;inset-inline:0;top:calc(114px - 1.14 * var(--mean,0) * 1px);border-top:2px dashed var(--am-good);pointer-events:none;z-index:1;opacity:0;transition:opacity var(--am-confirm),top var(--am-reveal) var(--am-settle)}
 .aw-columns.average:before{opacity:.8}

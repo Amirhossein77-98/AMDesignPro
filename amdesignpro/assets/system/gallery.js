@@ -45,8 +45,12 @@
    card.dataset.keywords=[title,'am-'+name,aliases[name]].join(' ')
    const preview=element('div')
    preview.className='preview'
-   const snippet='<am-'+name+attrs+'></am-'+name+'>'
-   preview.innerHTML=snippet
+   const tag='<am-'+name+attrs+'></am-'+name+'>'
+   preview.innerHTML=tag
+   const sample=name==='data-table'?
+     ".setRows([{id:1,cells:['مدار','آرزو',64]},{id:2,cells:['سپیده','مریم',39]}])":
+     name==='chart'?'.setSeries([28,43,24,58,72,55,31],[120,90,175,64,92,146,85])':''
+   const snippet=sample?tag+"\n<script>\n  const widget = document.currentScript.previousElementSibling\n  customElements.whenDefined('am-"+name+"').then(() => widget"+sample+")\n</script>":tag
    const info=element('div')
    info.className='info'
    const heading=element('h2',title)
