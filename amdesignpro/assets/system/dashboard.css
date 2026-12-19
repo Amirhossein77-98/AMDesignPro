@@ -38,7 +38,7 @@ a,.link{color:var(--am-action)}
 .primary,.primary:hover{background:var(--am-action);color:var(--am-on-action);padding-inline:20px;box-shadow:0 5px 15px -8px #472dce}
 .layout{display:grid;grid-template-columns:minmax(0, .84fr) minmax(0,1.16fr);gap:20px;align-items:start;grid-template-areas:"wallet chart" "budget ledger"}
 .wallet{grid-area:wallet;isolation:isolate;overflow:hidden;position:relative;color:white;min-height:318px;align-self:stretch;background:#34239d}
-.wallet [data-plane]{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.wallet [data-plane],.previous-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .wallet,.card{border-radius:27px;box-shadow:0 8px 27px -22px #25155040}
 .wallet-content{display:flex;flex-direction:column;height:100%;padding:24px clamp(20px,2.15vw,34px) 26px;justify-content:center}
 .wallet-top{justify-content:start;font-weight:600;gap:6px}
@@ -79,6 +79,13 @@ a,.link{color:var(--am-action)}
 .ring{width:110px;height:110px;position:relative;isolation:isolate;background:conic-gradient(from 12deg,var(--purple) 0,var(--tone,#aa86ff) var(--angle),var(--soft) var(--angle));border-radius:50%;display:grid;place-items:center}
 .ring:before{content:'';position:absolute;inset:12px;background:var(--am-paper);border-radius:50%;z-index:-1}
 .ring strong{font-size:1.28rem}
+@property --angle{syntax:'<angle>';inherits:false;initial-value:0deg}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) .ring{transition:--angle 430ms var(--am-settle)}
+}
+.entry:focus-visible,button:focus-visible{scroll-margin-block:120px}
+.am .wallet [data-optics] button:focus-visible,.am .wallet am-segments label:has(:focus-visible){outline-color:white}
+body[data-theme=dark] .symbol.food,body[data-theme=dark] .symbol.other{color:#ffbe88}
 .limits{border-top:1px solid var(--hair);padding-top:18px}
 .limits .row{flex-wrap:wrap;gap:6px}
 .am .limits am-switch button{padding-inline:0;gap:12px}

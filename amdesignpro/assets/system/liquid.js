@@ -93,7 +93,10 @@
      if(!area.width||!area.height||!bounds.width||!bounds.height)return
      v.layout={w:area.width,h:area.height,ox:area.left-bounds.left,oy:area.top-bounds.top,
        width:bounds.width,height:bounds.height,rtl:track.matches(':dir(rtl)')}
-     if(v.own)paintRail(v,area.width,area.height)
+     if(v.own){
+       const railKey=[area.width,area.height,devicePixelRatio,host.hasAttribute('checked'),host.closest('.am')?.dataset.theme].join('/')
+       if(v.railKey!==railKey){paintRail(v,area.width,area.height);v.railKey=railKey}
+     }
      v.dirty=false
    }
    const {w,h,ox,oy,width,height,rtl}=v.layout
@@ -179,6 +182,12 @@
    canvas.dataset.revision=String(Number(canvas.dataset.revision||0)+1)
    canvas.dispatchEvent(new Event('am-redraw'))
  }
+ // Remeasure art-relative offsets after the product changes its layout.
+ function realign(){
+   for(const view of members.values()){
+     if(!view.own){view.dirty=true;schedule(view)}
+   }
+ }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
  for(const media of [opaque,forced])media.addEventListener('change',refresh)
  // Keep author-provided links/buttons intact. The host owns routing and aria-current.
@@ -208,7 +217,7 @@
    }
    disconnectedCallback(){this.controller?.abort()}
  })
- window.AMLiquid=Object.freeze({attach,pose,refresh,redraw,
+ window.AMLiquid=Object.freeze({attach,pose,refresh,redraw,realign,
    stats:()=>({controls:members.size,contexts:engine?.ready?1:0,frames:engine?.frames||0,
       textures:engine?.textures?.size||0,uploads:engine?.uploads||0})})
 })()

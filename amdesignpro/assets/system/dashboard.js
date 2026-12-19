@@ -28,7 +28,6 @@
  let undo=null
  const sheet=$('#sheet'),panel=$('#panel')
  const cash=n=>masked?'••••••':num(n)
- const wallet=$('.wallet')
  const monthName=()=>months[month]+' ۱۴۰۵'
  const txt=(el,value)=>$(el).textContent=value
  const option=(select,text,value)=>select.add(new Option(text,value))
@@ -62,7 +61,20 @@
  function show(name){
    panel.replaceChildren()
    txt('#title',name)
-   if(!sheet.open){sheet.showModal();AMMotion.enter(sheet)}
+   if(!sheet.open){
+     const start=document.activeElement.getBoundingClientRect()
+     sheet.showModal()
+     requestAnimationFrame(()=>{
+       if(!sheet.open||AMDesignPro.reduced(sheet))return
+       const end=sheet.getBoundingClientRect()
+       const x=(start.left+start.width/2-end.left-end.width/2)*.27
+       const y=(start.top+start.height/2-end.top-end.height/2)*.27
+       AMMotion.play(sheet,[
+         {opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.84)',borderRadius:'52px'},
+         {opacity:1,transform:'translate(0,0) scale(1)',borderRadius:'28px'}
+       ],'expand','settle')
+     })
+   }
  }
  $('#close').onclick=()=>sheet.close()
  function updateAlerts(){
@@ -136,9 +148,18 @@
        for(const [x,y] of pts)svg+='<circle cx="'+x+'" cy="'+y+'" r="4" stroke="'+color+'" stroke-width="2" fill="var(--am-paper)"/>'
      }
    })
-   $('#curve').innerHTML=svg
+   const chart=$('#curve')
+   const current=[...chart.querySelectorAll('path[vector-effect]')].map(p=>getComputedStyle(p).d)
+   chart.innerHTML=svg
+   if(!masked&&!bars&&current.length===2&&CSS.supports('d','path("M0 0L1 1")')&&!AMDesignPro.reduced(chart)){
+     chart.querySelectorAll('path[vector-effect]').forEach((line,k)=>{
+       const prior=current[k]
+       const next=getComputedStyle(line).d
+       if(prior&&next&&prior!==next)AMMotion.play(line,[{d:prior},{d:next}],'expand')
+     })
+   }
    txt('#chartAlt','جمع درآمد و هزینه در بازه‌های زمانی ماه. هر برچسب انتهای یک بازه است.')
-   AMMotion.play($('#curve'),[{opacity:.35,transform:'scaleY(.92)'},{opacity:1,transform:'none'}])
+   if(!current.length||bars)AMMotion.play(chart,[{opacity:.35,transform:'scaleY(.92)'},{opacity:1,transform:'none'}])
  }
  function ledger(){
    const full=page==='history'
@@ -193,7 +214,7 @@
    txt('#expense',cash(data.expense))
    walletArt(account)
    updateBudget();curve();ledger();insights()
-   AMLiquid.refresh()
+   AMLiquid.realign()
  }
  function go(next){
    page=next;render()

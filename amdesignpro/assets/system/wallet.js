@@ -45,6 +45,23 @@
    AMLiquid.redraw(canvas)
  }
  new ResizeObserver(paint).observe(canvas)
- window.walletArt=a=>{scope=a;paint()}
+ // Crossfade two fixed planes. The live refractive layer samples its destination
+ // immediately, without uploading the intermediate artwork on every frame.
+ let fade
+ window.walletArt=a=>{
+   if(scope!==a&&last&&!AMDesignPro.reduced(canvas)){
+     fade?.remove()
+     const old=document.createElement('canvas')
+     old.width=canvas.width;old.height=canvas.height
+     old.getContext('2d').drawImage(canvas,0,0)
+     old.className='previous-art'
+     old.setAttribute('aria-hidden','true')
+     canvas.after(old)
+     fade=old
+     const animation=old.animate([{opacity:1},{opacity:0}],{duration:350,easing:'cubic-bezier(.22,.65,.27,1)',fill:'forwards'})
+     animation.finished.then(()=>old.remove(),()=>old.remove()).finally(()=>{if(fade===old)fade=null})
+   }
+   scope=a;paint()
+ }
  paint()
 })()
