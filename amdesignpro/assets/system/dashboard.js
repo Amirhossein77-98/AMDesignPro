@@ -270,25 +270,25 @@
    txt('#result',num(rows.length)+' نتیجه')
    const parent=$('#entries')
    const update=()=>{
-   const prior=new Map([...parent.children].map(el=>[el.dataset.id,el]))
-   if(!prior.size)parent.replaceChildren()
-   let i=0
-   if(!rows.length)parent.textContent=full&&(query||filter)?'نتیجه‌ای پیدا نشد. عبارت یا فیلتر را تغییر دهید.':'در این بازه تراکنشی ندارید.'
-   for(const t of rows){
-     const id=String(t.id)
-     const btn=prior.get(id)||document.createElement('button')
-     prior.delete(id)
-     btn.dataset.id=id
-     btn.className='entry'
-     btn.innerHTML='<span class="symbol '+t.c+'">'+icon(t.c)+'</span><span><b></b><small></small></span><span class="amount">'+(t.c==='in'?'+':'−')+cash(t.n)+'</span>'+icon('left')
-     btn.querySelector('b').textContent=t.title
-     btn.querySelector('small').textContent=num(t.d)+' '+months[t.m]+' · '+accounts[t.a]
-     if(t.c==='in')btn.querySelector('.amount').classList.add('in')
-     btn.onclick=()=>details(t)
-     const next=parent.children[i++]
-     if(next!==btn)parent.insertBefore(btn,next||null)
-   }
-   prior.forEach(btn=>btn.remove())
+     const prior=new Map([...parent.children].map(el=>[el.dataset.id,el]))
+     if(!prior.size)parent.replaceChildren()
+     let i=0
+     if(!rows.length)parent.textContent=full&&(query||filter)?'نتیجه‌ای پیدا نشد. عبارت یا فیلتر را تغییر دهید.':'در این بازه تراکنشی ندارید.'
+     for(const t of rows){
+       const id=String(t.id)
+       const btn=prior.get(id)||document.createElement('button')
+       prior.delete(id)
+       btn.dataset.id=id
+       btn.className='entry'
+       btn.innerHTML='<span class="symbol '+t.c+'">'+icon(t.c)+'</span><span><b></b><small></small></span><span class="amount">'+(t.c==='in'?'+':'−')+cash(t.n)+'</span>'+icon('left')
+       btn.querySelector('b').textContent=t.title
+       btn.querySelector('small').textContent=num(t.d)+' '+months[t.m]+' · '+accounts[t.a]
+       if(t.c==='in')btn.querySelector('.amount').classList.add('in')
+       btn.onclick=()=>details(t)
+       const next=parent.children[i++]
+       if(next!==btn)parent.insertBefore(btn,next||null)
+     }
+     prior.forEach(btn=>btn.remove())
    }
    if(route||!parent.childNodes.length)update()
    else AMDesignPro.flow(parent,update,{resize:true})

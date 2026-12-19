@@ -169,11 +169,11 @@
    category=i
    const cards=[...$('grid').children]
    AMDesignPro.flow($('grid'),()=>{
-   for(const node of nav.children)node.setAttribute('aria-pressed',String(b===node))
-   for(const card of cards)card.hidden=(!!i&&Number(card.dataset.group)!==i)||!normalize(card.dataset.keywords).includes(term)
-   const count=cards.filter(card=>!card.hidden).length
-   $('matches').textContent=AMDesignPro.number(count)+' نمونه'
-   document.querySelector('.empty-catalog').hidden=count!==0
+     for(const node of nav.children)node.setAttribute('aria-pressed',String(b===node))
+     for(const card of cards)card.hidden=(!!i&&Number(card.dataset.group)!==i)||!normalize(card.dataset.keywords).includes(term)
+     const count=cards.filter(card=>!card.hidden).length
+     $('matches').textContent=AMDesignPro.number(count)+' نمونه'
+     document.querySelector('.empty-catalog').hidden=count!==0
    })
  }
  groups.forEach((label,i)=>{

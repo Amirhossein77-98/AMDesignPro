@@ -83,40 +83,40 @@ function paint(){
  const list=orders.filter(item=>item.age<=[Infinity,6,0][period]&&(!filter||item.status===filter)&&
   (item.name.includes(query)||item.id.includes(query.toUpperCase())))
  AMDesignPro.flow($('rows'),()=>{
- const previous=new Map([...$('rows').children].map(node=>[node.dataset.id,node]))
- let index=0
- const n=AMDesignPro.number
- $('total').textContent=n(list.length)
- $('waiting').textContent=n(list.filter(x=>x.status==='در حال بررسی').length)
- $('sum').textContent=n(list.reduce((s,x)=>s+x.amount,0))
- $('count').textContent=(filter?filter+' · ':'')+(list.length?n(list.length)+' نتیجه':'نتیجه‌ای پیدا نشد. بازه یا فیلتر را تغییر دهید.')
- for(const order of list){
-  const row=previous.get(order.id)||document.createElement('div')
-  previous.delete(order.id)
-  row.className='row'
-  if(!row.firstChild)row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
-  const get=s=>row.querySelector(s)
-  get('bdi').textContent=order.id
-  get('small').textContent=order.name+(pinned.has(order.id)?' · سنجاق شده':'')
-  row.dataset.id=order.id
-  get('span').textContent=order.status
-  get('strong').textContent=n(order.amount)+' تومان'
-  get('button').setAttribute('aria-label','جزئیات '+order.id)
-  get('button').onclick=()=>{
-   active=order
-   opener=get('button')
-   $('title').textContent=order.id
-   $('person').textContent=order.name
-   $('price').textContent=n(order.amount)+' تومان'
-   $('state').textContent=order.status
-   $('pin').textContent=pinned.has(order.id)?'برداشتن سنجاق':'سنجاق سفارش'
-   dialog.showModal()
+   const previous=new Map([...$('rows').children].map(node=>[node.dataset.id,node]))
+   let index=0
+   const n=AMDesignPro.number
+   $('total').textContent=n(list.length)
+   $('waiting').textContent=n(list.filter(x=>x.status==='در حال بررسی').length)
+   $('sum').textContent=n(list.reduce((s,x)=>s+x.amount,0))
+   $('count').textContent=(filter?filter+' · ':'')+(list.length?n(list.length)+' نتیجه':'نتیجه‌ای پیدا نشد. بازه یا فیلتر را تغییر دهید.')
+   for(const order of list){
+    const row=previous.get(order.id)||document.createElement('div')
+    previous.delete(order.id)
+    row.className='row'
+    if(!row.firstChild)row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
+    const get=s=>row.querySelector(s)
+    get('bdi').textContent=order.id
+    get('small').textContent=order.name+(pinned.has(order.id)?' · سنجاق شده':'')
+    row.dataset.id=order.id
+    get('span').textContent=order.status
+    get('strong').textContent=n(order.amount)+' تومان'
+    get('button').setAttribute('aria-label','جزئیات '+order.id)
+    get('button').onclick=()=>{
+     active=order
+     opener=get('button')
+     $('title').textContent=order.id
+     $('person').textContent=order.name
+     $('price').textContent=n(order.amount)+' تومان'
+     $('state').textContent=order.status
+     $('pin').textContent=pinned.has(order.id)?'برداشتن سنجاق':'سنجاق سفارش'
+     dialog.showModal()
 
-  }
-  const next=$('rows').children[index++]
-  if(next!==row)$('rows').insertBefore(row,next||null)
- }
- previous.forEach(node=>node.remove())
+    }
+    const next=$('rows').children[index++]
+    if(next!==row)$('rows').insertBefore(row,next||null)
+   }
+   previous.forEach(node=>node.remove())
  },{resize:true})
 }
 document.querySelector('am-search').addEventListener('am-query',e=>{
