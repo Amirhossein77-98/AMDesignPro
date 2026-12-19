@@ -49,7 +49,7 @@
    vec2 p=origin+uv*extent;
    float d=shape(p);
    float aa=max(.5,fwidth(d)*.65);
-   float shadow=.29*exp(-max(0.,shape(p-vec2(0.,5.)))*.17);
+   float shadow=.29*exp(-max(0.,shape(p-vec2(0.,5.)))*.21);
    if(d>aa){color=vec4(.04,.026,.13,shadow);return;}
    float e=.58;
    vec2 dx=vec2(e,0.),dy=dx.yx;
@@ -152,7 +152,7 @@
      this.width=Math.ceil(width)
      this.height=Math.ceil(height)
      const ratio=Math.min(devicePixelRatio,scale,Math.sqrt(240000/(this.width*this.height)))
-     const w=Math.max(1,Math.round(this.width*ratio)),h=Math.max(1,Math.round(this.height*ratio))
+     const w=Math.max(1,Math.floor(this.width*ratio)),h=Math.max(1,Math.floor(this.height*ratio))
      if(c.width!==w||c.height!==h){c.width=w;c.height=h}
      c.style.width=this.width+'px'
      c.style.height=this.height+'px'

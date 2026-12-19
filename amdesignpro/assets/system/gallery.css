@@ -65,3 +65,4 @@ article:has(details[open]){align-self:start}
  .hero{grid-template-columns:100%}
  .hero .copy{padding:22px}
 }
+#optics{margin-bottom:24px}

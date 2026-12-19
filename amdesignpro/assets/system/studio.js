@@ -103,7 +103,13 @@
    let lens,mode=0,kind='coral',photo,photoVersion=0,width=0,height=0,r=0
    let visible=false,dirty=true,raf=0,drag,turned=false,choice=1,round=true,compare=false
    let px=.52,py=.5,pressure=0,corner=1,stretch=0,velocity=0
-   const disabled=()=>root.dataset.glass==='off'||reducedGlass.matches||matchMedia('(forced-colors: active)').matches
+   const contrast=matchMedia('(forced-colors: active)')
+   const disabled=()=>root.dataset.glass==='off'||reducedGlass.matches||contrast.matches
+   let adaptive=false,slowFrames=0,lastDraw=0,recover
+   function returnToFull(){
+     slowFrames=0;lastDraw=0
+     if(adaptive&&active()){adaptive=false;layout();invalidate()}
+   }
    const active=()=>visible&&!document.hidden&&!signal.aborted
    const targets=()=>mode===1?(.5+(choice-1)*unit()/width):mode===2?.5+(turned?1:-1)*unit()*.54/width:.52
    const unit=()=>Math.min(94,width*.24)
@@ -154,13 +160,15 @@
      dock.style.width=(u*3)+'px'
      toggle.style.width=(u*2)+'px'
      toggle.style.height=(u*.92)+'px'
-     const span=(mode===3?5.7:3.15)*r+42
-     lens?.size(span,span,1.65)
+     // Includes the peak spring deformation and the penumbra. Never resize per pointer event.
+     const bounds=[[2.56,2.22],[2.96,2.22],[2.56,2.22],[5.36,5.02]][mode]
+     lens?.size(bounds[0]*r+32,bounds[1]*r+38,adaptive?.84:1.65)
    }
-   function render(){
+   function render(time){
      raf=0
      if(!active()||!width||!height)return
      const off=disabled()
+     host.toggleAttribute('data-opaque',off)
      if(dirty){
        const s=Math.min(2,Math.sqrt(1350000/(width*height)))
        source.width=Math.round(width*s);source.height=Math.round(height*s)
@@ -168,10 +176,10 @@
        dirty=false
        lens?.upload()
      }
-     if(!off&&!compare&&!lens){
+     if(!off&&!compare&&!lens && window.AMGlass){
        lens=new AMGlass.Lens(canvas,source,signal,state=>{
          host.dataset.renderer=state
-         invalidate()
+         if(lens)invalidate()
        })
        layout()
      }
@@ -195,7 +203,20 @@
        ior:ior.valueAsNumber/100,depth:depth.valueAsNumber*radius/86,
        gap:radius*.24,dispersion:prism.checked?.008:0,softness:frost.valueAsNumber/10,
        tiltX:dx*.27,tiltY:p*.035}
-     if(glOn)lens.draw(frame)
+     if(glOn){
+       const interval=time-lastDraw
+       lastDraw=time
+       // Avoid allocation thrash on single long frames. Step down once per busy burst.
+       if(interval>90)slowFrames=0
+       else if(interval>24)slowFrames++
+       else slowFrames=Math.max(0,slowFrames-1)
+       if(!adaptive&&slowFrames>=4){adaptive=true;layout()}
+       if(adaptive){
+         clearTimeout(recover)
+         recover=setTimeout(returnToFull,220)
+       }
+       lens.draw(frame)
+     }
      for(const el of [handle,placeholder]){
        el.style.width=rx*2+'px';el.style.height=ry*2+'px'
        el.style.transform='translate3d('+(x-rx)+'px,'+(y-ry)+'px,0)'
@@ -206,6 +227,7 @@
        b.firstChild.style.transform='scale('+(1+a*.17)+')'
      })
    }
+   if(location.pathname.endsWith('/glass.html'))$('.ag-title a').hidden=true
    function updateSize(){
      const w=stage.clientWidth,h=stage.clientHeight
      if(!w||!h||w===width&&h===height)return
@@ -241,12 +263,13 @@
    on(stage,'pointerdown',e=>{
      if(e.button!==0||!e.isPrimary||drag)return
      const target=e.target.closest('button')
-     if(!target)return
+     if(!target||compare)return
      swallow=false
      const rect=stage.getBoundingClientRect()
      const local=(e.clientX-rect.left)/width
      const anchor=mode===1&&Math.abs(local-px)*width>unit()*.6?local:px
      drag={id:e.pointerId,x:e.clientX,y:e.clientY,px,py,anchor,move:false,last:e.clientX,time:e.timeStamp,v:0}
+     if(mode===0||mode===3)target.setPointerCapture(e.pointerId)
      axisX.hold(px);axisY.hold(py);force.to(1)
    })
    on(stage,'pointermove',e=>{
@@ -314,6 +337,8 @@
    for(const el of [ior,depth,frost,prism])on(el,'input',settings)
    on($('.ag-compare'),'click',()=>{
      compare=!compare
+     stage.inert=compare
+     host.toggleAttribute('data-original',compare)
      $('.ag-compare').setAttribute('aria-pressed',String(compare))
      invalidate()
    })
@@ -351,9 +376,10 @@
    const mo=new MutationObserver(invalidate)
    mo.observe(root,{attributes:true,attributeFilter:['data-glass','data-still']})
    on(reducedGlass,'change',invalidate)
+   on(contrast,'change',invalidate)
    on(document,'visibilitychange',invalidate)
    on(signal,'abort',()=>{
-     cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();photo?.close()
+     clearTimeout(recover);cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();photo?.close()
      delete host.stats
    })
    host.stats=()=>({frames:lens?.frames||0,uploads:lens?.uploads||0,pixels:canvas.width*canvas.height,visible})
