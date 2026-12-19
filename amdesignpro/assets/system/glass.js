@@ -124,20 +124,43 @@
        for(const key of 'plane origin extent center halfSize satellite tilt radius bead ior depth gap dispersion softness'.split(' ')){
          this.uniform[key]=gl.getUniformLocation(program,key)
        }
-       this.tex=gl.createTexture()
-       gl.bindTexture(gl.TEXTURE_2D,this.tex)
-       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
-       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
-       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
-       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+       this.textures=new Map()
        this.ready=true
-       this.upload()
+       if(this.source)this.use(this.source)
        this.notify('webgl2')
      }catch(error){
        console.warn('AMGlass initialization failed',error)
        this.destroy()
        this.notify('fallback')
      }
+   }
+   // Share a program between controls. Each backing plane is uploaded only on change.
+   use(source,revision=0){
+     if(!this.ready)return
+     const gl=this.gl
+     let entry=this.textures.get(source)
+     if(!entry){
+       entry={texture:gl.createTexture(),revision:null}
+       this.textures.set(source,entry)
+       gl.bindTexture(gl.TEXTURE_2D,entry.texture)
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+     }
+     this.tex=entry.texture
+     this.source=source
+     gl.bindTexture(gl.TEXTURE_2D,this.tex)
+     if(entry.revision!==revision){
+       this.upload()
+       entry.revision=revision
+     }
+   }
+   release(source){
+     const entry=this.textures?.get(source)
+     if(entry)this.gl.deleteTexture(entry.texture)
+     this.textures?.delete(source)
+     if(this.source===source)this.source=this.tex=null
    }
    upload(){
      if(!this.ready)return
@@ -184,7 +207,7 @@
    }
    destroy(){
      this.ready=false
-     if(this.tex)this.gl.deleteTexture(this.tex)
+     if(this.textures)for(const source of this.textures.keys())this.release(source)
      if(this.program)this.gl.deleteProgram(this.program)
      this.tex=this.program=null
    }

@@ -6,6 +6,7 @@
    const {host,$,on,emit}=ctx
    $('.ad-label').textContent=host.getAttribute('label')||'یادآوری'
    const button=$('button'), track=$('.ad-track')
+   const [tail,thumb]=track.querySelectorAll('i')
    const index=()=>Number(host.hasAttribute('checked'))
    function set(i){
      host.toggleAttribute('checked',!!i)
@@ -14,23 +15,32 @@
    }
    button.setAttribute('aria-checked',String(!!index()))
    const select=scrub(ctx,track,2,index,set,(x,v,press)=>{
+     window.AMLiquid?.pose(host,{x,speed:v,press})
      const dir=track.matches(':dir(rtl)')?-1:1
      const stretch=clamp(Math.abs(v)/6)
      track.style.setProperty('--fill',clamp(x)*100+'%')
      const lead=dir*x*30
      const lag=dir*clamp(v*1.9,-12,12)
-     track.firstElementChild.style.transform='translateX('+(lead-lag)+'px) scale('+(1+press*.1)+','+(1-stretch*.2)+')'
-     track.lastElementChild.style.transform='translateX('+lead+'px) scale('+(1+stretch*.38+press*.16)+','+(1-stretch*.13+press*.16)+')'
+     tail.style.transform='translateX('+(lead-lag)+'px) scale('+(1+press*.1)+','+(1-stretch*.2)+')'
+     thumb.style.transform='translateX('+lead+'px) scale('+(1+stretch*.38+press*.16)+','+(1-stretch*.13+press*.16)+')'
    },true)
    on(button,'click',()=>{set(1-index());select(index())})
  })
  define('slider',`<label class="ad-stack"><span></span>
- <input type="range" min="0" max="100" step="1"></label><output></output>`,({host,$,on,emit})=>{
+ <span class="ad-slider-bed"><input type="range" min="0" max="100" step="1"></span></label><output></output>`,({host,$,on,emit})=>{
    $('span').textContent=host.getAttribute('label')||'شدت نور'
    const input=$('input')
    input.value=host.getAttribute('value')||'62'
+   let pressure=0
+   const force=AMDesignPro.spring(host,host.life.signal,t=>{
+     pressure=t
+     window.AMLiquid?.pose(host,{x:input.valueAsNumber/100,press:pressure})
+   })
+   on(input,'pointerdown',()=>force.to(1))
+   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])on(input,event,()=>force.to(0))
    function paint(){
      const value=input.valueAsNumber
+     window.AMLiquid?.pose(host,{x:value/100,press:pressure})
      $('output').textContent=number(value)+'٪'
      input.style.setProperty('--level',value+'%')
      input.setAttribute('aria-valuetext',$('output').textContent)
@@ -51,6 +61,7 @@
      radios[i].focus({preventScroll:true})
      radios[i].dispatchEvent(new Event('change',{bubbles:true}))
    },(x,v,press)=>{
+     window.AMLiquid?.pose(host,{x,speed:v,press,count:options.length})
      const dir=group.matches(':dir(rtl)')?-1:1
      group.style.setProperty('--position',dir*(x-clamp(v*.012,-.16,.16))*100+'%')
      group.style.setProperty('--wide',1+clamp(Math.abs(v)*.037,0,.52)+press*.035)
@@ -71,6 +82,27 @@
        emit('change',{index,text})
      })
    })
+ })
+ define('action','<button class="ad-soft"><span></span></button>',({host,$,on,signal,emit})=>{
+   const button=$('button')
+   $('span').textContent=host.getAttribute('label')||'انتخاب'
+   let x=0,y=.5,press=0
+   const paint=()=>window.AMLiquid?.pose(host,{x,y,press})
+   const horizontal=AMDesignPro.spring(host,signal,n=>{x=n;paint()})
+   const vertical=AMDesignPro.spring(host,signal,n=>{y=n;paint()},.5)
+   const weight=AMDesignPro.spring(host,signal,n=>{press=n;paint()})
+   on(button,'pointermove',e=>{
+     if(reduced(host))return
+     const b=button.getBoundingClientRect()
+     horizontal.to(2*(e.clientX-b.left)/b.width-1)
+     vertical.to((e.clientY-b.top)/b.height)
+   })
+   on(button,'pointerdown',()=>weight.to(1))
+   on(button,'pointerup',()=>weight.to(0))
+   for(const event of ['pointerleave','pointercancel','blur'])on(button,event,()=>{
+     horizontal.to(0);vertical.to(.5);weight.to(0)
+   })
+   on(button,'click',()=>emit('action',{label:$('span').textContent}))
  })
  define('search',`<div class="ad-stack">
  <div class="ad-row"><input class="ad-input" type="search" placeholder="جست‌وجو…" aria-label="جست‌وجو">

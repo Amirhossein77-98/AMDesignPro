@@ -7,7 +7,7 @@
 .am am-switch.amd button:active{transform:none}
 am-slider.amd {position:relative;text-align:start}
 am-slider.amd output {position:absolute;top:0;inset-inline-end:0}
-am-slider.amd label span {padding-inline-end:4rem}
+am-slider.amd label > span:first-child {padding-inline-end:4rem}
 am-slider.amd input {appearance:none;width:100%;margin:0;height:46px;cursor:pointer;background:linear-gradient(to right,var(--am-action) var(--level),var(--am-lilac) var(--level)) center/100% 12px no-repeat;border-radius:16px}
 am-slider.amd:dir(rtl) input {background-image:linear-gradient(to left,var(--am-action) var(--level),var(--am-lilac) var(--level))}
 am-slider.amd input::-webkit-slider-thumb {appearance:none;width:38px;height:30px;border-radius:30px;background:var(--am-frost);border:2px solid var(--am-action);box-shadow:var(--am-shadow);transition:transform var(--am-shift) var(--am-spring)}

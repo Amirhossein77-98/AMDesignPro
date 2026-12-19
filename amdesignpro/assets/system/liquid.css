@@ -1,0 +1,23 @@
+.amd .ad-optical,.amd .ad-rail{display:none;position:absolute;left:0;top:0;pointer-events:none}
+.am [data-optics] .ad-rail{display:block;z-index:-2;width:100%;height:100%;border-radius:inherit}
+.am [data-optics] .ad-optical{display:block;z-index:-1;max-width:none}
+.am am-segments[data-optics] fieldset>div,
+.am am-switch[data-optics] .ad-track,
+.am am-action[data-optics] button{background:transparent!important;isolation:isolate;position:relative}
+.am am-segments[data-optics] fieldset>div:before,.am am-switch[data-optics] .ad-track i{display:none}
+.am [data-optics] .ad-track:after,.am am-action[data-optics] button:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 1px #fff7}
+.am am-switch[data-optics] .ad-track:before{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff6;transform:translateX(calc(var(--fill)*1.07))}
+.am am-switch[data-optics]:dir(rtl) .ad-track:before{transform:translateX(calc(30px - var(--fill)*1.07))}
+.am am-slider .ad-slider-bed{position:relative;display:block;padding:0;isolation:isolate;line-height:0;direction:inherit}
+.am am-slider[data-optics] .ad-rail{height:12px;top:17px;border-radius:20px}
+.am am-slider[data-optics] input{background:transparent}
+.am am-slider[data-optics] input::-webkit-slider-thumb{background:#fff2;box-shadow:none;border:1px solid #a79cf57a}
+.am am-slider[data-optics] input::-moz-range-thumb{background:#fff2;box-shadow:none;border:1px solid #a79cf57a}
+.am am-slider[data-optics] input:active::-webkit-slider-thumb{transform:none}
+.am am-action.amd{display:inline-block}
+.am am-action[data-optics] button{border:0}
+.am am-action[data-optics] button:active{transform:none}
+.am am-segments[data-optics] label:has(:checked){font-weight:800}
+.am [data-liquid-scene] am-segments[data-optics] fieldset>div{background:rgba(10,10,54,.25)!important;box-shadow:inset 0 1px 1px #fff4}
+.am [data-liquid-scene] [data-optics] button.ad-soft,.am [data-liquid-scene] am-segments[data-optics] label{color:white;text-shadow:0 1px 4px #171037}
+.am [data-liquid-scene] am-action[data-optics] button{background:#2013472b!important}
