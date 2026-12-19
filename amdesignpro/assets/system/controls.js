@@ -27,7 +27,7 @@
    on(button,'click',()=>{set(1-index());select(index())})
  })
  define('slider',`<label class="ad-stack"><span></span>
- <span class="ad-slider-bed"><input type="range" min="0" max="100" step="1"></span></label><output></output>`,({host,$,on,emit})=>{
+ <span class="ad-slider-bed"><span class="ad-readout" aria-hidden="true"></span><input type="range" min="0" max="100" step="1"></span></label><output></output>`,({host,$,on,emit})=>{
    $('span').textContent=host.getAttribute('label')||'شدت نور'
    const input=$('input')
    input.value=host.getAttribute('value')||'62'
@@ -41,7 +41,7 @@
    function paint(){
      const value=input.valueAsNumber
      window.AMLiquid?.pose(host,{x:value/100,press:pressure})
-     $('output').textContent=number(value)+'٪'
+     $('.ad-readout').textContent=$('output').textContent=number(value)+'٪'
      host.style.setProperty('--level',value+'%')
      input.setAttribute('aria-valuetext',$('output').textContent)
    }
@@ -63,6 +63,11 @@
    },(x,v,press)=>{
      window.AMLiquid?.pose(host,{x,speed:v,press,count:options.length})
      const dir=group.matches(':dir(rtl)')?-1:1
+     const near=Math.max(0,Math.min(options.length-1,Math.round(x)))
+     if(radios.length&&group.dataset.nearest!==String(near)){
+       group.dataset.nearest=String(near)
+       radios.forEach((radio,i)=>radio.parentElement.classList.toggle('ad-near',i===near))
+     }
      group.style.setProperty('--position',dir*(x-clamp(v*.005,-.05,.05))*100+'%')
      group.style.setProperty('--wide',1+clamp(Math.abs(v)*.012,0,.12)+press*.035)
      group.style.setProperty('--tall',1-clamp(Math.abs(v)*.005,0,.04)+press*.035)
@@ -73,6 +78,7 @@
      const label=document.createElement('label')
      const radio=document.createElement('input')
      radio.type='radio';radio.name=key;radio.value=text;radio.defaultChecked=index===0
+     label.classList.toggle('ad-near',index===0)
      radios.push(radio)
      label.append(radio,text)
      group.append(label)

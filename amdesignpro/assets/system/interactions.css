@@ -50,3 +50,54 @@
  .am .amd :is(.ad-eye,.ad-clear):hover,.am am-search.amd .ad-options button:hover{background:var(--am-lilac);color:var(--am-action)}
 }
 @media(forced-colors:active){.am .amd .ad-field:focus-within{outline:2px solid Highlight}}
+
+/* Local feedback stays on the part that changes. */
+.am am-slider .ad-readout{
+ position:absolute;top:0;inset-inline-start:clamp(0px,calc(var(--level) - 2rem),calc(100% - 4rem));
+ width:4rem;z-index:2;text-align:center;pointer-events:none;background:var(--am-ink);color:var(--am-paper);
+ padding:6px;border-radius:24px;font:var(--am-type-control);opacity:0;transform:translateY(-65%) scale(.8);
+ transition:opacity var(--am-press),transform var(--am-shift) var(--am-spring)
+}
+.am am-slider .ad-slider-bed:has(input:active) .ad-readout{opacity:1;transform:translateY(-100%)}
+.am am-slider output{color:var(--am-action);font-weight:700}
+.am am-slider:has(input:active) output{opacity:0}
+.am am-switch .ad-track i:last-child:after{
+ content:"";position:absolute;inset:8px;border-radius:50%;background:#5d41c3;
+ clip-path:polygon(0 52%,14% 38%,39% 63%,85% 10%,100% 24%,40% 93%);opacity:0;
+ transform:rotate(-30deg) scale(.5);transition:opacity var(--am-press),transform var(--am-expand) var(--am-spring)
+}
+.am am-switch [aria-checked=true] .ad-track i:last-child:after{opacity:1;transform:none}
+.am am-segments:not([data-optics]) label{transition:color var(--am-press)}
+.am am-segments:not([data-optics]) fieldset>div{box-shadow:inset 0 0 0 1px var(--ad-halo)}
+.am am-segments:not([data-optics]) div:before{clip-path:inset(3px round 24px)}
+.am am-theme svg{transition:transform var(--am-reveal) var(--am-spring)}
+.am am-theme [aria-pressed=true] svg{transform:rotate(180deg)}
+.am am-zip .ad-page{transform:translateY(var(--page-shift));transition:transform var(--am-confirm) linear}
+.am am-zip .ad-flap{transform-origin:5px 55px;transform:rotate(var(--flap-turn));transition:transform var(--am-confirm) linear}
+.am am-zip .ad-drop,.am am-upload .ad-liquid{border-radius:26px}
+.am am-zip .ad-drop{border:1px solid var(--am-rim);background:var(--ad-grain) 0 0/72px 72px var(--ad-surface);backdrop-filter:var(--ad-blur)}
+.am :is(am-zip,am-upload)[data-state=done] [role=status]{color:var(--am-good)}
+.am :is(am-zip,am-upload)[data-state=failed] [role=status]{color:var(--am-error)}
+.am am-stack .ad-art,.am am-stack .ad-pile svg{border-radius:24px}
+.am am-stack dialog{border-radius:32px}
+.am am-lens .ad-recenter{font:var(--am-type-caption);min-height:44px;background:var(--am-paper)}
+.am am-lens .ad-lens:active{outline:2px solid #ffffffd9;outline-offset:-2px}
+.am :is(am-studio .ag-modes,am-studio .ag-themes) button{transition:transform var(--am-shift) var(--am-spring),background-color var(--am-confirm),color var(--am-confirm)}
+.am am-studio .ag-themes button[aria-pressed=true]{outline:2px solid var(--am-action);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) :is(am-zip,am-upload)[data-state=done] [role=status],
+ .am:not([data-still=true]) am-studio .ag-modes [aria-pressed=true]{animation:ad-appear var(--am-expand) var(--am-spring)}
+ .am:not([data-still=true]) am-action:not([data-optics]) button span:before{transition:transform var(--am-shift) var(--am-spring)}
+ .am:not([data-still=true]) am-action:not([data-optics]) button:active span:before{transform:translate(-2px,2px)}
+ .am:not([data-still=true]) #pay button:active span:before{transform:translate(2px,-2px)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) am-stack .ad-pile:hover:before{transform:translateX(-7px) rotate(-14deg)}
+ .am:not([data-still=true]) am-studio .ag-themes button:hover{transform:translateY(-3px)}
+ .am:not([data-still=true]) am-action:not([data-optics]) button:hover span:before{transform:translate(-2px,2px)}
+ .am:not([data-still=true]) #pay button:hover span:before{transform:translate(2px,-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .am #panel input:not([type=checkbox]),.am .amd .ad-readout{transition:none}
+}
+.am[data-still=true] #panel input:not([type=checkbox]){transition:none}

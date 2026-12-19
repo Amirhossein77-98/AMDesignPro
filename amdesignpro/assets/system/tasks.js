@@ -6,8 +6,8 @@
  <path d="M19 38h34v18H19z" fill="var(--am-action)" rx="5"/>
  <path d="M36 52V41m-5 5 5-5 5 5" stroke="var(--am-on-action)" fill="none" stroke-width="2"/></svg>`
  const folder=`<svg width="96" height="80" viewBox="0 0 96 80" aria-hidden="true">
- <path d="M4 66V17q0-9 8-9h22l9 9h41q8 0 8 8v41q0 7-8 7H12q-8 0-8-7" fill="#e99132"/>
- <rect x="11" y="21" width="74" height="38" rx="5" fill="#fffaed"/>
+ <path class="ad-flap" d="M4 66V17q0-9 8-9h22l9 9h41q8 0 8 8v41q0 7-8 7H12q-8 0-8-7" fill="#e99132"/>
+ <rect class="ad-page" x="11" y="21" width="74" height="38" rx="5" fill="#fffaed"/>
  <rect x="3" y="27" width="90" height="48" rx="9" fill="#ffc25a"/>
  <path d="M48 27v48" stroke="#774116" stroke-width="8" stroke-dasharray="2 2"/>
  <g class="ad-zip"><rect x="41" y="27" width="14" height="11" rx="3" fill="#45322a"/><rect x="45" y="32" width="6" height="11" rx="3" fill="#ffede0"/></g></svg>`
@@ -63,8 +63,17 @@
        if(restore&&stop.hidden)main.focus()
      }
      function progress(value){
+       if(zip&&value!==null){
+         const fraction=AMDesignPro.clamp((backwards?100-value:value)/100)
+         host.style.setProperty('--page-shift',(-6*(1-fraction))+'px')
+         host.style.setProperty('--flap-turn',(-5*(1-fraction))+'deg')
+       }
        if(zip&&window.AMFeedback)AMFeedback.meter(bar,value)
-       if(value===null){bar.removeAttribute('value');return}
+       if(value===null){
+         bar.removeAttribute('value')
+         if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?100:-100)+'%)'
+         return
+       }
        bar.value=Math.max(0,Math.min(100,value))
        if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?1:-1)*(100-bar.value)+'%)'
        if(zip)$('.ad-zip').style.transform='translateY('+((backwards?100-bar.value:bar.value)*.30)+'px)'

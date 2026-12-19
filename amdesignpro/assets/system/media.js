@@ -19,8 +19,25 @@
  <label class="ad-stack">موقعیت عدسی<input type="range" dir="ltr" value="55" aria-label="موقعیت افقی عدسی"></label><label class="ad-vertical">موقعیت عمودی عدسی<input type="range" dir="ltr" value="50"></label>`,({host,$,on,emit,signal})=>{
    const scene=$('.ad-scene'), lens=$('.ad-lens'), range=$('input')
    const vertical=$(".ad-vertical input")
-   on(vertical,"input",()=>{y=vertical.valueAsNumber/100;draw()})
-   let x=.55,y=.5,grab
+   const reset=document.createElement('button')
+   let x=.55,y=.5,grab,origin
+   const home=AMDesignPro.spring(host,signal,t=>{
+     if(!origin)return
+     x=origin.x+(.5-origin.x)*t
+     y=origin.y+(.5-origin.y)*t
+     range.value=x*100;vertical.value=y*100
+     draw()
+   })
+   const interrupt=()=>{origin=null;home.hold(0)}
+   reset.className='ad-soft ad-recenter'
+   reset.textContent='بازگشت به مرکز'
+   host.append(reset)
+   on(reset,'click',()=>{
+     if(grab)return
+     origin={x,y}
+     home.hold(0);home.to(1)
+   })
+   on(vertical,"input",()=>{interrupt();y=vertical.valueAsNumber/100;draw()})
    function draw(){
      const w=scene.clientWidth,h=scene.clientHeight,r=lens.offsetWidth/2
      if(!w)return
@@ -33,9 +50,10 @@
    const resize=new ResizeObserver(draw)
    resize.observe(scene)
    on(signal,'abort',()=>resize.disconnect())
-   on(range,'input',()=>{x=range.valueAsNumber/100;draw()})
+   on(range,'input',()=>{interrupt();x=range.valueAsNumber/100;draw()})
    on(lens,'pointerdown',e=>{
      if(grab||e.button!==0)return
+     interrupt()
      lens.setPointerCapture(e.pointerId)
      grab={px:e.clientX,py:e.clientY,x,y,id:e.pointerId}
    })
@@ -108,7 +126,31 @@
    on(art,'pointercancel',()=>release(false))
    on(dialog,'close',()=>release(false))
    on(prev,'click',()=>move(-1));on(next,'click',()=>move(1))
-   on(close,'click',()=>dialog.close())
+   let leaving=false
+   function dismiss(){
+     if(leaving)return
+     release(false)
+     const a=open.getBoundingClientRect(),b=dialog.getBoundingClientRect()
+     const dx=a.left-b.left+(a.width-b.width)/2,dy=a.top-b.top+(a.height-b.height)/2
+     const exit=animate(dialog,[{opacity:1,transform:'none'},
+       {opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(1,a.width/b.width)+')'}],260)
+     if(!exit)return dialog.close()
+     leaving=true
+     dialog.inert=true
+     const done=()=>{
+       leaving=false;dialog.inert=false
+       if(dialog.open)dialog.close()
+     }
+     exit.finished.then(done,done)
+   }
+   on(close,'click',dismiss)
+   on(dialog,'cancel',e=>{e.preventDefault();dismiss()})
+   on(dialog,'keydown',e=>{
+     if(!leaving&&!captured&&['ArrowLeft','ArrowRight'].includes(e.key)){
+       e.preventDefault()
+       move((e.key==='ArrowLeft'?1:-1)*(host.matches(':dir(rtl)')?1:-1))
+     }
+   })
    on(dialog,'close',()=>{if(host.isConnected)open.focus()})
    on(signal,'abort',()=>dialog.close())
    $('span').textContent=titles[0]
