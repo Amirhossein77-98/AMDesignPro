@@ -27,3 +27,10 @@ am-dock.amd{position:relative;padding-block-start:100px}
 .am am-icons.amd button:nth-child(4){background:linear-gradient(150deg,#49d6b3,#117065)}
 .amd .moving{transform-origin:32px 32px}
 .amd button:nth-child(2) .moving{transform-origin:19px 19px}
+
+am-lens.amd{position:relative}
+am-lens.amd .ad-scene{margin-inline-end:38px}
+am-lens.amd .ad-vertical{position:absolute;inset-inline-end:0;top:0;writing-mode:vertical-rl;font-size:0;width:36px;height:70%;margin:0}
+am-lens.amd .ad-vertical input{writing-mode:vertical-lr;height:100%;width:36px}
+.amd .ad-presence{transform-origin:bottom left}
+.amd dialog{max-height:90dvh;overflow:auto}

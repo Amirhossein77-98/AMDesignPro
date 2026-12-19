@@ -13,7 +13,7 @@
   ['search',4,'جست‌وجو و فیلتر','نام یا بخشی از نام را بنویسید. از دکمهٔ کنار کادر نوع پرونده را انتخاب کنید.',' filters="تصویر|سند"','am-query → query, filter'],
   ['switch',2,'کلید مایع','چند بار پشت سر هم وضعیت را عوض کنید. مسیر حرکت برمی‌گردد.',' label="اعلان روزانه"','am-change → checked'],
   ['slider',2,'لغزندهٔ نور','دستگیره را بکشید یا از کلیدهای جهت استفاده کنید.',' label="شدت نور" value="64"','am-input → value'],
-  ['theme',2,'تغییر تم از نقطهٔ لمس','کلید بالای صفحه را بزنید. در مرورگرهای سازگار، رنگ از همان نقطه پخش می‌شود.',' reveal','am-change → theme']
+  ['theme',2,'تغییر تم از نقطهٔ لمس','کلید را بزنید. در مرورگرهای سازگار، رنگ از همان نقطه پخش می‌شود.',' reveal','am-change → theme']
  ]
  const root=document.body
  if(matchMedia('(prefers-color-scheme: dark)').matches)root.dataset.theme='dark'
@@ -35,12 +35,7 @@
    const preview=element('div')
    preview.className='preview'
    const snippet='<am-'+name+attrs+'></am-'+name+'>'
-   if(name==='theme'){
-     const btn=element('button','نمایش تغییر تم')
-     btn.className='am-cta'
-     btn.onclick=()=>document.querySelector('header am-theme button').click()
-     preview.append(btn)
-   } else preview.innerHTML=snippet
+   preview.innerHTML=snippet
    const info=element('div')
    info.className='info'
    const heading=element('h2',title)

@@ -52,3 +52,8 @@ footer{padding:32px 0;font:var(--am-type-control)}
 }
 @media(max-width:450px){header{justify-content:center;gap:16px}.brand{width:100%;justify-content:center}.tools{justify-content:center}#categories{justify-content:center}}
 @media(forced-colors:active){button{border:1px solid ButtonText}button[aria-pressed=true]{text-decoration:underline}}
+
+#grid{align-items:stretch}
+article{display:grid;grid-template-rows:1fr auto}
+article:has(details[open]){align-self:start}
+@media(max-width:450px){#categories{gap:2px}#categories button{padding-inline:8px;font-size:.81rem}}

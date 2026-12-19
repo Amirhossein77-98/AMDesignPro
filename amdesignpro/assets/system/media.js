@@ -16,8 +16,10 @@
   </svg>`.replaceAll('sky',id+'sky').replaceAll('ridge',id+'ridge')
  }
  define('lens',`<div class="ad-scene">`+landscape('__id__a')+`<div class="ad-lens">`+landscape('__id__b')+`</div></div>
- <label class="ad-stack">موقعیت عدسی<input type="range" dir="ltr" value="55" aria-label="موقعیت افقی عدسی"></label>`,({host,$,on,emit,signal})=>{
+ <label class="ad-stack">موقعیت عدسی<input type="range" dir="ltr" value="55" aria-label="موقعیت افقی عدسی"></label><label class="ad-vertical">موقعیت عمودی عدسی<input type="range" dir="ltr" value="50"></label>`,({host,$,on,emit,signal})=>{
    const scene=$('.ad-scene'), lens=$('.ad-lens'), range=$('input')
+   const vertical=$(".ad-vertical input")
+   on(vertical,"input",()=>{y=vertical.valueAsNumber/100;draw()})
    let x=.55,y=.5,grab
    function draw(){
      const w=scene.clientWidth,h=scene.clientHeight,r=lens.offsetWidth/2
@@ -42,12 +44,12 @@
      if(grab?.id!==e.pointerId)return
      x=clamp(grab.x+(e.clientX-grab.px)/Math.max(1,scene.clientWidth-lens.offsetWidth))
      y=clamp(grab.y+(e.clientY-grab.py)/Math.max(1,scene.clientHeight-lens.offsetHeight))
-     range.value=x*100
+     vertical.value=y*100;range.value=x*100
      draw()
    })
    on(lens,'pointerup',()=>{grab=null})
    function cancel(){
-     if(grab){x=grab.x;y=grab.y;range.value=x*100;draw();grab=null}
+     if(grab){x=grab.x;y=grab.y;vertical.value=y*100;range.value=x*100;draw();grab=null}
    }
    on(lens,'lostpointercapture',cancel)
    on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
@@ -77,7 +79,7 @@
    on(close,'click',()=>dialog.close())
    on(dialog,'close',()=>{if(host.isConnected)open.focus()})
    on(signal,'abort',()=>dialog.close())
-   move(0)
+   $('span').textContent=titles[0]
  })
  define('dock',`<div class="ad-presence" hidden id="__id__"><strong>وضعیت من</strong></div>
  <div class="ad-row am-chrome"><span role="status"></span>
@@ -86,7 +88,10 @@
    const names=['در دسترس','مشغول','آفلاین'],colors=['var(--am-good)','var(--am-error)','var(--am-muted)']
    function show(open){
      menu.hidden=!open;button.setAttribute('aria-expanded',String(open))
-     if(open)menu.querySelector('[aria-pressed=true]').focus()
+     if(open){
+       menu.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+       animate(menu,[{opacity:0,transform:'translateY(100px) scale(.9)'},{opacity:1,transform:'translateY(94px)'}],180)
+     }
    }
    function select(i){
      $('span').textContent=names[i]

@@ -86,6 +86,12 @@
    if(!root)return
    let dark=root.dataset.theme==='dark', effect
    const sync=()=>button.setAttribute('aria-pressed',String(dark))
+   const observer=new MutationObserver(()=>{
+     dark=root.dataset.theme==='dark'
+     sync()
+   })
+   observer.observe(root,{attributes:true,attributeFilter:['data-theme']})
+   on(signal,'abort',()=>observer.disconnect())
    sync()
    on(signal,'abort',()=>effect?.skipTransition())
    on(button,'click',()=>{
