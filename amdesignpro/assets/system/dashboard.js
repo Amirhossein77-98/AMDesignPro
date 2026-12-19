@@ -58,25 +58,52 @@
    render();persist()
    $('#heading').focus()
  }
+ let anchor,closing=false
+ function folded(){
+   const box=sheet.getBoundingClientRect()
+   const x=(anchor.left+anchor.width/2-box.left-box.width/2)*.23
+   const y=(anchor.top+anchor.height/2-box.top-box.height/2)*.23
+   return {opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.89)',borderRadius:'44px'}
+ }
  function show(name){
+   const inside=sheet.open
+   const oldHeight=inside?sheet.offsetHeight:0
    panel.replaceChildren()
    txt('#title',name)
-   if(!sheet.open){
-     const start=document.activeElement.getBoundingClientRect()
+   if(!inside){
+     anchor=document.activeElement.getBoundingClientRect()
      sheet.showModal()
-     requestAnimationFrame(()=>{
-       if(!sheet.open||AMDesignPro.reduced(sheet))return
-       const end=sheet.getBoundingClientRect()
-       const x=(start.left+start.width/2-end.left-end.width/2)*.27
-       const y=(start.top+start.height/2-end.top-end.height/2)*.27
-       AMMotion.play(sheet,[
-         {opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.84)',borderRadius:'52px'},
-         {opacity:1,transform:'translate(0,0) scale(1)',borderRadius:'28px'}
-       ],'expand','settle')
-     })
    }
+   // Wait for the caller to populate the form, before the next paint.
+   queueMicrotask(()=>{
+     if(!sheet.open||closing||AMDesignPro.reduced(sheet))return
+     if(inside){
+       const height=sheet.offsetHeight
+       AMMotion.play(sheet,[{height:oldHeight+'px'},{height:height+'px'}],'shift')
+       AMMotion.play(panel,[{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'none'}])
+     }else{
+       AMMotion.play(sheet,[folded(),{opacity:1,transform:'scale(1.008)',offset:.78},
+         {opacity:1,transform:'none',borderRadius:'32px'}],'expand')
+     }
+   })
  }
- $('#close').onclick=()=>sheet.close()
+ function dismissSheet(){
+   if(closing||!sheet.open)return
+   closing=true
+   sheet.inert=true
+   sheet.classList.add('closing')
+   const style=getComputedStyle(sheet)
+   const exit=AMMotion.play(sheet,[{opacity:style.opacity,transform:style.transform},folded()],'confirm')
+   const finish=()=>{
+     sheet.close()
+     sheet.classList.remove('closing')
+     sheet.inert=closing=false
+   }
+   if(exit)exit.finished.then(finish,finish)
+   else finish()
+ }
+ sheet.oncancel=e=>{e.preventDefault();dismissSheet()}
+ $('#close').onclick=dismissSheet
  function updateAlerts(){
    const share=data.expense/data.budget*100
    const high=state.notify&&share>=state.threshold
@@ -217,9 +244,15 @@
    AMLiquid.realign()
  }
  function go(next){
+   const prior=new Map(all('.layout .card:not([hidden])').map(el=>[el,el.getBoundingClientRect()]))
    page=next;render()
    window.scrollTo(0,0)
-   for(const card of all('.layout .card:not([hidden])'))AMMotion.enter(card)
+   for(const card of all('.layout .card:not([hidden])')){
+     if(!prior.has(card)){AMMotion.enter(card);continue}
+     const from=prior.get(card),to=card.getBoundingClientRect()
+     const dx=from.left-to.left,dy=from.top-to.top
+     if(dx||dy)AMMotion.play(card,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],'expand')
+   }
  }
  all('nav button').forEach(el=>el.onclick=()=>go(el.dataset.page))
  $('#all').onclick=()=>go('history')
@@ -286,7 +319,7 @@
        $('am-search input').value=''
        $('am-search .ad-options [aria-pressed=true]')?.click()
      }
-     sheet.close();render();persist()
+     dismissSheet();render();persist()
      notify(existing?'تغییرات ثبت شد':'تراکنش ثبت شد',()=>state.entries=before)
      AMMotion.enter($('.funds'))
    }
@@ -301,7 +334,7 @@
    $('#panel .danger').onclick=()=>{
      const before=state.entries.slice()
      state.entries=state.entries.filter(o=>o.id!==t.id)
-     sheet.close();render();persist()
+     dismissSheet();render();persist()
      notify('تراکنش حذف شد',()=>state.entries=before)
    }
  }
@@ -323,7 +356,7 @@
      if(!values.every(valid)){txt('#panel small','مبلغ صحیح مثبت تا ۱۲ رقم وارد کنید.');return}
      const old={...state.budgets}
      fields.forEach((a,i)=>state.budgets[key(a)]=values[i])
-     sheet.close();render();persist()
+     dismissSheet();render();persist()
      notify('بودجه به‌روز شد',()=>state.budgets=old)
    }
  }

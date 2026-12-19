@@ -182,6 +182,22 @@
     }
     customElements.define('am-'+name,Widget)
   }
+  // Reveal an in-flow panel. Read its current height before interrupting a reversal.
+  function disclose(trigger,panel,open){
+    const start=panel.hidden?0:panel.getBoundingClientRect().height
+    const opacity=panel.hidden?0:getComputedStyle(panel).opacity
+    panel.getAnimations().forEach(a=>a.cancel())
+    trigger.setAttribute('aria-expanded',String(open))
+    panel.inert=!open
+    panel.hidden=false
+    if(reduced(trigger)||!panel.animate){panel.hidden=!open;return}
+    const end=open?panel.getBoundingClientRect().height:0
+    const motion=panel.animate([
+      {height:start+'px',opacity,overflow:'clip',transform:'translateY('+(start?0:-6)+'px)'},
+      {height:end+'px',opacity:open?1:0,overflow:'clip',transform:'translateY('+(open?0:-6)+'px)'}
+    ],{duration:open?290:175,easing:'cubic-bezier(.22,.78,.18,1)'})
+    motion.onfinish=()=>{if(panel.inert)panel.hidden=true}
+  }
   let effect
   function revealTheme(button,apply){
      const host=button
@@ -210,5 +226,5 @@
      })
      return transition
   }
-  window.AMDesignPro = Object.freeze({revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()

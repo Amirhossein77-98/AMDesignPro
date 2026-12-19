@@ -18,8 +18,7 @@
  const root=document.body
  if(matchMedia('(prefers-color-scheme: dark)').matches)root.dataset.theme='dark'
  $('settings').onclick=()=>{
-   $('prefs').hidden=!$('prefs').hidden
-   $('settings').setAttribute('aria-expanded',String(!$('prefs').hidden))
+   AMDesignPro.disclose($('settings'),$('prefs'),$('settings').getAttribute('aria-expanded')!=='true')
  }
  AMMenu.enhance($('palette'))
  $('palette').onchange=e=>root.dataset.brand=e.target.value

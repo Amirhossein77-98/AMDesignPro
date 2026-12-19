@@ -86,6 +86,8 @@
  define('action','<button class="ad-soft"><span></span></button>',({host,$,on,signal,emit})=>{
    const button=$('button')
    $('span').textContent=host.getAttribute('label')||'انتخاب'
+   on(button,'click',()=>emit('action',{label:$('span').textContent}))
+   if(!host.hasAttribute('liquid'))return
    let x=0,y=.5,press=0
    const paint=()=>window.AMLiquid?.pose(host,{x,y,press})
    const horizontal=AMDesignPro.spring(host,signal,n=>{x=n;paint()})
@@ -102,13 +104,12 @@
    for(const event of ['pointerleave','pointercancel','blur'])on(button,event,()=>{
      horizontal.to(0);vertical.to(.5);weight.to(0)
    })
-   on(button,'click',()=>emit('action',{label:$('span').textContent}))
  })
  define('search',`<div class="ad-stack">
  <div class="ad-row"><input class="ad-input" type="search" placeholder="جست‌وجو…" aria-label="جست‌وجو">
  <button class="ad-fill" aria-label="فیلترها" aria-controls="__id__" aria-expanded="false">
  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h9m4 0h7M2 17h3m4 0h13"/><circle cx="13" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg></button></div>
- <div id="__id__" class="ad-row ad-options" hidden></div></div>`,({host,$,on,emit,animate})=>{
+ <div id="__id__" class="ad-row ad-options" hidden></div></div>`,({host,$,on,emit})=>{
    const menu=$('.ad-options'),trigger=$('button'),input=$('input')
    let filter='',prior=''
    const publish=()=>{
@@ -119,23 +120,9 @@
      emit('query',{query:value,filter})
    }
    function toggle(open){
-     menu.hidden=!open
-     trigger.setAttribute('aria-expanded',String(open))
-     if(open){
-       const from=trigger.getBoundingClientRect()
-       const positions=Array.from(menu.children,el=>[el,el.getBoundingClientRect()])
-       for(const [el,to] of positions){
-         const x=from.left-to.left+(from.width-to.width)/2
-         const y=from.top-to.top+(from.height-to.height)/2
-         animate(el,[
-           {transform:'translate('+x+'px,'+y+'px) scale(.35)',opacity:0},
-           {transform:'translate('+x*.2+'px,'+y*.06+'px) scale(.94,1.05)',opacity:.92,offset:.62},
-           {transform:'none',opacity:1}
-         ],Math.min(370,265+Math.abs(x)*.36))
-       }
-     }
+     AMDesignPro.disclose(trigger,menu,open)
    }
-   on(trigger,'click',()=>toggle(menu.hidden))
+   on(trigger,'click',()=>toggle(trigger.getAttribute('aria-expanded')!=='true'))
    on(host,'keydown',e=>{
      if(e.key==='Escape'&&!menu.hidden){
        e.preventDefault();e.stopPropagation();toggle(false);trigger.focus()

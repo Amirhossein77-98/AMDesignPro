@@ -176,3 +176,13 @@ dialog form,#panel{display:grid;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 @media(prefers-reduced-transparency:reduce){.am am-nav.amd{backdrop-filter:none;background:var(--am-paper)}}
+
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) dialog[open]::backdrop{animation:shade-in 230ms ease-out}
+ body:not([data-still=true]) dialog.closing::backdrop{animation:shade-out var(--am-confirm) ease-in forwards}
+ body:not([data-still=true]) nav [aria-current] svg{animation:nav-lift .38s var(--am-settle)}
+}
+@keyframes shade-in{from{opacity:0}}
+@keyframes shade-out{to{opacity:0}}
+@keyframes nav-lift{40%{transform:translateY(-2px) scale(1.08)}}
+body[data-still=true] button:active{transform:none}
