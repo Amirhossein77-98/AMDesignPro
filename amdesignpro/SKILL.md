@@ -23,6 +23,26 @@ Make the workspace calm enough for hours of reading. Give the object under the u
 
 Mix modes by region. Keep a checkout form quiet inside a playful shop. Skip decorative delay in repeated actions. If a brand already defines colors, borrow its hues. If glass hurts contrast, solidify the surface. If motion is unavailable, keep the same spatial order, silhouette and text result.
 
+## Select examples before building
+
+Choose the closest example for the current task. Read the relevant section and use it to make specific decisions. Avoid loading unrelated chapters. Translate the reasoning to the target product and use the user's actual language.
+
+| When the request involves | Open | Apply |
+| --- | --- | --- |
+| A complete product screen | [Four worked briefs](references/worked-examples.md) | §1 order/refund search, §2 household budget, §3 goals, §4 multi-service admin |
+| Visual polish, color, glass or illustrations | [Art direction](references/art-direction.md) | A for dense work, B for a personal overview, C for media, D for comparison |
+| A specific animation or gesture | [Motion cookbook](references/motion-cookbook.md) | §1 liquid switch, §2 upload, §3 avatar, §4 theme, §5 vector icon, §6 shared image |
+| A runnable interaction model | [Offline interaction lab](assets/lab.html) | Try the switch, failure at 71%, retry, cancellation and confirmation. Manual events are for demonstration only. |
+| An overview or period selector | [Focus garden](assets/demo.html) | Inspect the moving indicator and reversible local pin state |
+
+### Translate a vague request into an implementable one
+
+When asked to “make it glassy”, identify what moves over what. For example, a list scrolls behind a sticky filter row. Start with an opaque list, one rimmed filter surface and a solid selected marker. Test the longest label as a dark row passes underneath. If the list never moves under the filter row, use a tonal background.
+
+When asked to “add delightful animations”, choose a meaningful transition. For example, after the server accepts an upload, the progress icon becomes a check in 180ms and the same control names the result. If the transfer is complete but validation is pending, keep a visible checking state. Reduced motion shows the same result immediately.
+
+When reviewing a screen, name the observed issue, its effect, the proposed visual change and a concrete verification step. When implementing, make the change and test it. Avoid presenting the design checklist as a substitute for the requested artifact.
+
 ## Recognizable choices
 
 - Give content the largest uninterrupted plane. Reserve frost for navigation crossing that plane, refraction for a small active object, and capsules for short choices. Use soft rectangles for work.

@@ -18,6 +18,15 @@ For assistants with file access, attach the folder or unpack it in your workspac
 - [Verification](amdesignpro/references/verification.md) includes adverse cases and practice briefs.
 - [CSS](amdesignpro/assets/am.css) and the [demo](amdesignpro/assets/demo.html) work together offline. The demo uses frost, a moving marker and inline SVG. It does not simulate physical lens refraction.
 
+## Extended examples
+
+- [Four worked briefs](amdesignpro/references/worked-examples.md) cover a support desk, budget, focus tracker and admin workspace.
+- [Art direction](amdesignpro/references/art-direction.md) shows how surfaces, illustration and motion change with the task.
+- [Motion cookbook](amdesignpro/references/motion-cookbook.md) includes timelines, implementation sketches and adverse cases. Code fragments need integration with the host app.
+- [Interaction lab](amdesignpro/assets/lab.html) is a second standalone page with a switch and a manually driven upload simulation.
+
+**تمرین فارسی** — در آزمایشگاه، انتقال را شروع کنید و به ۷۱٪ برسانید. خطا را شبیه‌سازی کنید و دوباره تلاش کنید. پس از تکمیل انتقال، پیش از تأیید سرور نباید تیک موفقیت ببینید. همین کار را با کاهش حرکت امتحان کنید.
+
 ## Customize and check
 
 Map semantic colors to your product, preserve contrast pairs, and choose the lightest rendering technique that conveys the state. Demo values are fictional. No fonts or third-party libraries are bundled. Native implementations should translate the behavior to platform primitives.

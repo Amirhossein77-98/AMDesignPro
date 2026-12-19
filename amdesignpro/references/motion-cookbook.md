@@ -25,7 +25,7 @@ function bridge(a, b, y, r) {
 }
 ~~~
 
-This stylized shape cuts off at the threshold. For a clean detachment fade the bridge over the final 0.4r or avoid reaching the cutoff. Keep filters local. For a small preference control, the offline lab uses overlapping discs with a connecting strip instead of per-frame path generation. At rest there is only one visible thumb.
+This stylized shape cuts off at the threshold. For a clean detachment fade the bridge over the final 0.4r or avoid reaching the cutoff. Keep filters local. For a small preference control, the offline lab uses two closely timed overlapping discs instead of per-frame path generation. At rest there is only one visible thumb.
 
 **Failure test.** Triple-click during travel. The final visual position, switch state and text must agree. Disable motion and keep both state cues.
 
