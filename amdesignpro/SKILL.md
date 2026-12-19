@@ -11,12 +11,12 @@ Make the workspace calm enough for hours of reading. Give the object under the u
 
 For component implementation read the relevant contract in [Library API](references/library.md). For a screen, compare its interaction to the [order desk](assets/system/orders.html). When the stack already has accessible primitives, translate the roles and states into those primitives. For plain web projects use the custom elements directly if appropriate. Load required CSS and scripts, wire real state, remove demo flags, and test the complete flow. Never copy gallery fixture values or substitute a timer for actual work.
 
-- Browse [the interactive landscape and 13 web components](assets/system/index.html). Their templates and event handlers are in controls.js, tasks.js and media.js beside the gallery.
+- Browse [the interactive landscape and 21 web components](assets/system/index.html). Their templates and event handlers are in controls.js, tasks.js, media.js and workspace.js beside the gallery.
 - Use [portable tokens](assets/system/tokens.json) to map brand, type, spacing and timing. The CSS entry point is [system.css](assets/system/system.css).
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Signature interaction rules · 1.6
+### Signature interaction rules · 1.7
 
 Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality. Start at the touched object, preserve its identity, follow the hand during a drag, accept a reversal and settle at the new state. Give the return path equal care. Keep buttons stable and readable throughout. Avoid decorative droplets, glass beads, repeated lens highlights and generic crossfades.
 
@@ -24,6 +24,8 @@ Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality.
 - **Surfaces.** Use paper for data and forms. Reserve [frost with fine crystalline grain](assets/system/frost.css) for floating menus, moving chrome and a small number of surfaces over art. Use continuous rounded corners, a restrained rim and generous inner radii. Provide solid and reduced-motion modes.
 - **Feedback.** Keep native checks, a rounded square, a short pressure response and a check that lands with the value. Tie [rounded meters](references/library.md) to actual progress. Preserve both ends at intermediate values and allow reversal from the current visual position. Let people inspect useful values by touch and keyboard. The budget arc toggles spent and remaining. A task bar never implies scrubbing unless the task supports it.
 - **Texture.** Prefer very fine, faint stationary grain and visible diffused color. Compare a dark sheet and a pale menu at 100% size. If the grain reads as individual specks before the content, lower contrast and tile size. Keep meaningful changes in the foreground, with restrained frosted pills for actions.
+- **Workspace.** Use the [workspace guide](references/workspace.md) for the table, Jalali date picker, modal, sidebar, tabs, toast, context menu and interactive chart. Keep row identity through sorting. Treat calendar days as civil dates. Use the presence dock as a motion reference for origin, stagger and return. Keep focus and Escape behavior consistent across layers.
+- **Values.** On concealment replace the source immediately. Animate the incoming representation only, including text alternatives and tooltips. Keep passwords out of snapshots and clones. Describe masking as visual privacy. Give chart points a keyboard path and an explicit selected state. Use the same data for labels, motion and summaries.
 - **Inputs.** Start from am-field for ordinary text and the native form controls inside Madar for amounts. Preserve a visible label, caret and selection. Keep help, errors and limits outside the editable line. Avoid shifting the value on focus. Never emit a password as a custom event.
 - **Search.** Keep query and filter independent. Preserve a visible removable filter when the panel collapses. Handle composition, a clear affordance, keyboard traversal, cancellation and no results. See [the runnable gallery](assets/system/index.html) and [contracts](references/library.md).
 - **Icons.** Animate one meaningful detail, such as the hinge of a door, the cards in a wallet or three message dots in sequence. A tap triggers the command immediately. Keep the hit area stable and avoid hover-only actions.

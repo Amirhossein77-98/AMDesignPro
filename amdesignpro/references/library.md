@@ -1,4 +1,4 @@
-# AMDesignPro 1.6 — web component contracts
+# AMDesignPro 1.7 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,11 +25,13 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Shared controls in 1.6
+## Shared controls in 1.7
 
 Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
 
-### Inputs and discovery
+#For eight additional product controls, see [Workspace API and recipes](workspace.md). Load workspace.js after core.js. Table and chart snippets in the gallery include data setup.
+
+## Inputs and discovery
 
 Load core.js and controls.js after the markup, plus tasks.js for am-password. Keep system.css with its imports, including [interactions.css](../assets/system/interactions.css). The controls use light DOM. Set initial attributes before connection. For later changes, update the native input and dispatch input. Read the native form's FormData when submitting.
 
@@ -104,7 +106,7 @@ Use the tide element as a reference for a **single shared position**. It drives 
 <script src="./assets/system/tide.js"></script>
 ~~~
 
-Use system.css as above. The gallery also has 13 individually documented examples underneath the lead scene. The original lab and garden now require system/core.js alongside their CSS.
+Use system.css as above. The gallery also has 21 individually documented examples underneath the lead scene. The original lab and garden now require system/core.js alongside their CSS.
 
 ### Adapting the gesture
 
@@ -148,7 +150,7 @@ The renderer runs immediately on setup. Supply existing nodes before calling bin
 | tasks.js · am-zip | filename without extension, optional demo | Alternates compress and extract only after successful completion. Adapter owns actual bytes, output identity and download. |
 | media.js · am-icons | none | am-action with index and label for six SVG actions. Wire to actual product commands or extract a single icon. |
 | media.js · am-lens | none | Scroll-safe outside the lens. Drag with a grab offset, adjust horizontal and vertical ranges or cancel drag with Escape. Uses two aligned SVGs with 1.65× magnification. |
-| media.js · am-stack | none | Opens a native modal with previous, next and close controls. Escape closes and restores the opener. The three views are color studies of one original drawing. |
+| media.js · am-stack | none | Opens a native modal with previous, next and close controls. Escape closes and restores the opener. Three scenes share an original landscape. Two layers hand over the foreground, with independent bird and sun motion. |
 | media.js · am-dock | none | am-change with index and text for local presence. Escape returns focus, outside press dismisses. Server persistence is separate. |
 
 For media components, edit the local illustration factory and labels in media.js to supply new artwork. Keep generated SVG IDs unique. Do not interpolate untrusted markup. The icon collection, lens and stack are reference components with built-in graphics. They are not general-purpose image loaders.

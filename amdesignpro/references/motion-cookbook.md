@@ -97,7 +97,7 @@ Use a disclosure plus normal radio controls for simple preferences. Adopt full m
 
 **Use for** a deliberate local theme change. Skip on initial page load and automatic system theme changes. Prefer a plain swap for frequent operations, large documents or reduced motion.
 
-The canonical implementation is [revealTheme in core.js](../assets/system/core.js), paired with the snapshot rules in [am.css](../assets/am.css). Load both. Use the gallery's 96-vertex outline and 590ms progression for both directions. Only the new snapshot is clipped. The old snapshot stays stationary. No blur passes over the text.
+The canonical implementation is [revealTheme in core.js](../assets/system/core.js), paired with the snapshot rules in [am.css](../assets/am.css). Load both. Use the gallery's 96-vertex outline and 590ms progression for both directions. The incoming shape and the inverse outgoing contour separate briefly to expose a fine chromatic edge. The wave direction changes with the destination. When inverse clipping is unavailable only the incoming snapshot is clipped. No blur passes over the text.
 
 ~~~js
 const control = document.querySelector('#mode')
