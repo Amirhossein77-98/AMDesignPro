@@ -75,6 +75,9 @@
    }
    $('.actions [data-do=bell]').classList.toggle('lit',!!due().length)
    const pct=Math.round(won()*100/db.goal)
+   const goal=$('.goal'),previous=goal._pct
+   if(goal._total===won()&&goal._target===db.goal)return
+   goal._total=won();goal._target=db.goal;goal._pct=pct
    $('.goal').innerHTML=`<span>${icon('goal')} هدف فروش</span><strong>${n(pct)}٪</strong>
      <svg class="stitch" viewBox="0 0 170 75" aria-hidden="true">
        <path d="M-4 58C63 73 91 10 48 17S32 80 102 47Q124 35 151 13" stroke="#b8a9ff" fill="none" stroke-dasharray="4 5" stroke-width="2.5" stroke-linecap="round"/>
@@ -82,6 +85,12 @@
        <path d="M102 10h40m-40 44h40" stroke="#ffd2a7" stroke-width="8" stroke-linecap="round"/>
        <path d="m105 17 34 4-34 3 34 4-34 3 34 4-34 3 34 4-34 3" fill="none" stroke="#b63353" stroke-width="2"/></g>
      </svg><i><b style="width:${Math.min(100,pct)}%"></b></i><small>${n(won())} از ${money(db.goal)}</small>`
+   if(previous!=null&&previous!==pct){
+     const direction=pct>previous?1:-1
+     cue($('.stitch',goal),[{rotate:'0deg'},{rotate:direction*13+'deg',translate:'0 -5px'},{rotate:'0deg',translate:'0 0'}],'reveal')
+     cue($('strong',goal),[{scale:'.86'},{scale:'1.14'},{scale:'1'}],'reveal')
+     cue($('b',goal),[{scale:(Math.min(previous,100)/Math.max(1,Math.min(pct,100)))+' 1'},{scale:'1 1'}],'reveal')
+   }
  }
  function routes(next){
    if(!pages[next])return
@@ -165,24 +174,49 @@
    if(svg===ink?.svg&&dest.every((x,i)=>x===ink.dest[i]))return
    ink?.controller.abort()
    const controller=new AbortController()
-   const draw=t=>{
-     weights=dest.map((v,i)=>old[i]+(v-old[i])*t)
+   let bend=0,slot=-1
+   const paint=()=>{
      paths.forEach((path,i)=>{
        const f=(i-9.5)/9.5
        let d='M0 '+(44+f*9)
        weights.forEach((weight,k)=>{
          const x=250*k,sign=k%2?-1:1
-         const y=43+sign*(f*(8+22*weight)+Math.sin(f*3.14)*6)
+         const y=43+(k===slot?bend*(1-f*f*.55):0)+sign*(f*(8+22*weight)+Math.sin(f*3.14)*6)
          d+=' C'+(x+58)+' '+(42-sign*(f*25+17))+' '+(x+78)+' '+y+' '+(x+125)+' '+y
          d+=' S'+(x+205)+' '+(45+sign*(f*36+19))+' '+(x+250)+' '+(44-sign*f*9)
        })
        path.setAttribute('d',d)
      })
    }
-   const motion=AMDesignPro.spring(svg,controller.signal,draw,0,16,.82)
-   ink={controller,svg,dest}
-   draw(0);motion.to(1)
+   const motion=AMDesignPro.spring(svg,controller.signal,t=>{
+     weights=dest.map((v,i)=>old[i]+(v-old[i])*t)
+     paint()
+   },0,16,.82)
+   const thread=AMDesignPro.spring(svg,controller.signal,v=>{bend=v;paint()},0,22,.58)
+   const pluck=(index,force=125)=>{
+     if(reduced(svg))return
+     slot=3-index
+     thread.to(0,force)
+   }
+   ink={controller,svg,dest,pluck}
+   paint();motion.to(1)
+   svg.onpointermove=e=>{
+     if(reduced(svg))return
+     const rect=svg.getBoundingClientRect()
+     const next=Math.min(3,Math.max(0,Math.floor(4*(e.clientX-rect.left)/rect.width)))
+     if(next!==slot)pluck(3-next,175)
+     thread.to(15*((e.clientY-rect.top)/rect.height-.5))
+   }
+   svg.onpointerleave=()=>thread.to(0)
  }
+ // Pluck the corresponding bundle once when crossing a column boundary.
+ $('#pages').addEventListener('pointerover',event=>{
+   const lane=event.target.closest('.lane,.stage,[data-do^="inspect:"]')
+   if(!lane||lane.contains(event.relatedTarget))return
+   const index=lane.matches('.lane')?lane.dataset.lane:lane.matches('.stage')?
+     all('.stage').indexOf(lane):lane.dataset.do.split(':')[1]
+   ink?.pluck(+index)
+ })
  function board(data){
    const root=$('#board')
    const fresh=!$('.lanes',root)
@@ -445,6 +479,7 @@
    })
    const el=all('.ticket').find(el=>el.dataset.key===k)
    if(!el)return
+   if(page==='board'&&mode==='board'&&index<4)ink?.pluck(index,260)
    cue($('.symbol',el),[{rotate:'-16deg',scale:'.78'},{rotate:'6deg',scale:'1.18'},{rotate:'0deg',scale:'1'}],'reveal')
    if(index===3){
      cue($('.sealed',el),[{opacity:0,scale:'2.4',rotate:'-18deg'},{opacity:1,scale:'.88',rotate:'4deg',offset:.67},{opacity:1,scale:'1',rotate:'0deg'}],'reveal')
@@ -622,6 +657,7 @@
    if(lane!==drag.lane){
      drag.lane?.classList.remove('drop')
      lane?.classList.add('drop');drag.lane=lane
+     if(lane)ink?.pluck(+lane.dataset.lane,220)
    }
  })
  window.addEventListener('pointerup',e=>{if(drag?.pointer===e.pointerId)cancelDrag(drag.lane?Number(drag.lane.dataset.lane):null)})

@@ -45,10 +45,10 @@ aside button:hover{background:#ffffff13}
 nav [aria-current],nav [aria-current]:hover{color:white;background:#6451e3;box-shadow:inset 0 1px #ffffff29}
 .goal{position:relative;text-align:start;display:block;margin-top:auto;flex:none;border:1px solid #ffffff15;background:#302b50;padding:13px 12px 16px;border-radius:24px}
 .goal span{color:#e6dfff}
-.goal strong{font-size:1.42rem;position:absolute;right:16px;top:42px}
-.stitch{width:76%;margin:12px auto 8px 0;display:block}
+.goal strong{font-size:1.3rem;display:block;margin-top:6px;overflow-wrap:anywhere}
+.stitch{width:72%;margin:-19px auto 8px 0;display:block}
 .goal i,.barLine i{display:block;background:#ffffff21;height:7px;border-radius:12px;overflow:hidden}
-.goal b,.barLine b{display:block;background:#b79fff;height:100%;border-radius:12px}
+.goal b,.barLine b{transform-origin:right;display:block;background:#b79fff;height:100%;border-radius:12px}
 .goal small{margin-top:9px;font-size:.74rem}
 .profile{border-top:1px solid #ffffff21;border-radius:0;margin-top:18px;padding:16px 3px 0;text-align:start}
 .profile .face{width:39px;height:39px}
