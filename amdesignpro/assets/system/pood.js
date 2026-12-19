@@ -8,6 +8,11 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
  const action=(cmd,label,symbol='',cls='',attrs='')=>`<button type="button" data-do="${cmd}" class="${cls}" ${attrs}>${symbol?icon(symbol):''}${esc(label)}</button>`
  const round=(cmd,title,sym)=>action(cmd,'',sym,'round',`title="${title}" aria-label="${title}"`)
+ // Embroidery is decorative. Stage labels and numbers remain the source of truth.
+ const flowers=[8,12,6,10,5].map((count,j)=>{
+   const petals=Array.from({length:count},(_,i)=>`<ellipse cx="40" cy="23" rx="${[10,5,13,8,12][j]}" ry="20" transform="rotate(${360*i/count} 40 40)"/>`).join('')
+   return `<svg class="bloom" viewBox="0 0 80 80" aria-hidden="true"><g>${petals}</g><circle cx="40" cy="40" r="9"/><circle cx="40" cy="40" r="4"/></svg>`
+ })
  const pages={board:'مسیر فروش',people:'مشتریان',tasks:'پیگیری‌ها',reports:'گزارش فروش',lost:'فرصت‌های از دست رفته'}
  const money=v=>n(v)+' میلیون تومان'
  const lookup=(list,key)=>list.find(x=>x.id===key)
@@ -44,7 +49,7 @@
    render()
    refreshDetail()
    alertUser(text,()=>{
-     db={...before,dark:db.dark,still:db.still}
+     db={...before,dark:db.dark,still:db.still,dye:db.dye}
      persist();render();refreshDetail();alertUser('تغییر واگرد شد')
    })
  }
@@ -52,6 +57,7 @@
    db.events.unshift({deal:k,text,kind,day:today()})
  }
  function settings(){
+   document.body.dataset.dye=['iris','lagoon','berry'].includes(db.dye)?db.dye:'iris'
    document.body.dataset.theme=db.dark?'dark':'light'
    document.body.dataset.still=String(db.still)
    $('.actions').innerHTML=round('theme',db.dark?'تم روشن':'تم تیره',db.dark?'sun':'moon')+
@@ -67,6 +73,21 @@
  $('#pages').innerHTML=Object.keys(pages).map(k=>`<section id="${k}" hidden></section>`).join('')
  $('.today').innerHTML=icon('calendar',18)+date(today(),true)
  function navigation(){
+   const nav=$('nav'),active=$('nav [aria-current]')
+   if(active?.dataset.do!=='route:'+page){
+     let shuttle=$('.shuttle',nav)
+     if(!shuttle){
+       shuttle=document.createElement('i')
+       shuttle.className='shuttle'
+       nav.append(shuttle)
+     }
+     const old=shuttle.getBoundingClientRect()
+     shuttle.getAnimations().forEach(a=>a.cancel())
+     const current=$('[data-do="route:'+page+'"]')
+     current.prepend(shuttle)
+     const next=shuttle.getBoundingClientRect()
+     if(active)cue(shuttle,[{transform:'translate('+(old.left-next.left)+'px,'+(old.top-next.top)+'px)'},{transform:'none'}],'reveal')
+   }
    for(const item of all('nav button')){
      const key=item.dataset.do.split(':')[1]
      if(page===key)item.setAttribute('aria-current','page')
@@ -95,6 +116,7 @@
  function routes(next){
    if(!pages[next])return
    const old=page
+   document.body.dataset.page=next
    page=next
    clearSearch()
    if(page==='people')owner=-1
@@ -154,7 +176,7 @@
  }
  function cardHTML(d,next){
    const c=client(d)
-   return `<div class="cardtop">${mark(c.logo)}<strong>${esc(c.company)}</strong>${round('options:'+d.id,'عملیات '+esc(c.company),'more')}</div>
+   return `<div class="cardtop">${mark(c.logo)}<strong>${esc(c.company)}</strong><span class="stitches" aria-hidden="true">${[0,1,2,3].map(j=>'<i class="'+(j<=d.stage?'dyed':'')+'"></i>').join('')}</span>${round('options:'+d.id,'عملیات '+esc(c.company),'more')}</div>
      <button class="openCard" data-do="deal:${d.id}"><span>${esc(d.title)}</span><b>${n(d.value)} <small>میلیون تومان</small></b></button>
      <div class="cardfoot">${avatars(d.owner)}${d.stage===3?'<span class="sealed">'+icon('check',15)+' برنده</span>':badge(next)||'<span class="noTask">بدون پیگیری</span>'}
      ${round('advance:'+d.id,d.stage===3?'نمایش قرارداد':'انتقال به '+stages[d.stage+1],d.stage===3?'note':'arrow')}</div>`
@@ -220,7 +242,7 @@
  function board(data){
    const root=$('#board')
    const fresh=!$('.lanes',root)
-   if(fresh)root.innerHTML=`<div class="stageHeads">${stages.slice(0,4).map((s,i)=>`<div class="stage s${i}"><button data-do="lane:${i}"><i></i>${s}<small></small></button>${round('newDeal:'+i,'افزودن در '+s,'plus')}<span></span></div>`).join('')}</div>
+   if(fresh)root.innerHTML=`<div class="stageHeads">${stages.slice(0,4).map((s,i)=>`<div class="stage s${i}">${flowers[i]}<button data-do="lane:${i}"><i></i>${s}<small></small></button>${round('newDeal:'+i,'افزودن در '+s,'plus')}<span></span></div>`).join('')}</div>
      ${warp()}<div class="lanes">${colors.map((c,i)=>`<section class="lane s${i}" data-lane="${i}" aria-label="${stages[i]}"></section>`).join('')}</div>`
    root.dataset.mobile=mobileLane
    const grouped=colors.map((_,i)=>data.filter(d=>d.stage===i))
@@ -304,9 +326,11 @@
  function panel(kind,k,draft){
    detail=[kind,k]
    const area=$('.panel',drawer)
+   drawer.dataset.kind=kind
+   drawer.className='s'+(kind==='deal'?deal(k).stage:({client:2,bell:1,settings:0})[kind]??0)
    const d=deal(k),c=kind==='client'?lookup(db.customers,k):d&&client(d)
    const title={deal:'پروندهٔ فرصت',client:'پروندهٔ مشتری',bell:'پیگیری‌های تا امروز',settings:'تنظیمات پود'}[kind]
-   const head=`<div class="row"><h2 id="panelTitle">${title}</h2>${round('close','بستن','close')}</div>`
+   const head=`<div class="row panelHead"><h2 id="panelTitle">${title}</h2>${round('close','بستن','close')}</div>`
    let body=''
    if(kind==='deal'){
      const history=db.events.filter(e=>e.deal===k)
@@ -327,12 +351,14 @@
        ${db.deals.filter(r=>r.client===k).map(r=>`<button class="related" data-do="deal:${r.id}"><span>${esc(r.title)}<small>${money(r.value)}</small></span>${stageTag(r)}</button>`).join('')||'<small>هنوز فرصتی ثبت نشده است.</small>'}`
    }else if(kind==='bell')body=due().map(taskLine).join('')||blank('پیگیری عقب‌افتاده ندارید')
    else body=`<div class="identity">${face(0)} <span>${team[0]}<small>استودیو فرم · مدیر فروش</small></span></div>
+    <fieldset class="dyes"><legend>رنگ زمینه و شیشه</legend>${['iris','lagoon','berry'].map((s,i)=>action('dye:'+s,['زنبق','دریا','تمشک'][i],document.body.dataset.dye===s?'check':'','',`aria-pressed="${document.body.dataset.dye===s}"`)).join('')}</fieldset>
     <am-switch id="dark" label="تم تیره" ${db.dark?'checked':''}></am-switch>
     <am-switch id="still" label="کاهش حرکت" ${db.still?'checked':''}></am-switch>
     <div class="setting">${action('goal','تنظیم هدف فروش','goal')}${action('export','خروجی فرصت‌ها','export')}${action('reset','بازنشانی داده‌های آزمایشی','undo')}</div>
     <p>این نسخهٔ نمایشی روی همین مرورگر ذخیره می‌شود. فقط اطلاعات ساختگی وارد کنید.</p>`
    const y=drawer.scrollTop
    area.innerHTML=head+body
+   $('.identity',area)?.insertAdjacentHTML('beforeend',flowers[Number(drawer.className.slice(1))])
    if(!drawer.open)show(drawer)
    else{
      drawer.scrollTop=y
@@ -487,6 +513,7 @@
  }
  function popup(anchor,html){
    if(pop.matches(':popover-open'))pop.hidePopover()
+   pop.className=anchor.closest('.lane')?.classList[1]||'s0'
    pop.innerHTML=html
    pop.showPopover()
    const b=anchor.getBoundingClientRect()
@@ -522,6 +549,15 @@
    if(pop.contains(btn))pop.hidePopover()
    switch(act){
      case 'route': routes(k);break
+     case 'dye':
+       db.dye=k;settings();persist()
+       all('.dyes button').forEach(b=>{
+         b.setAttribute('aria-pressed',String(b===btn))
+         $('svg',b)?.remove()
+       })
+       btn.insertAdjacentHTML('afterbegin',icon('check'))
+       cue($('svg',btn),[{scale:'.45',rotate:'-40deg'},{scale:'1.2',rotate:'6deg'},{scale:'1',rotate:'0deg'}])
+       break
      case 'theme': theme(btn);break
      case 'collapse':btn.setAttribute('aria-expanded',String(!document.body.classList.toggle('compact')));break
      case 'clear':owner=-1;clearSearch();render();break
@@ -574,7 +610,7 @@
        break
      }
      case 'reset':confirmChange('بازنشانی داده‌ها','همهٔ تغییرات محلی با داده‌های نمونه جایگزین شوند؟',()=>{
-       db={...Pood.fixture(),dark:db.dark,still:db.still}
+       db={...Pood.fixture(),dark:db.dark,still:db.still,dye:db.dye}
        owner=-1;taskScope='open';clearSearch()
      });break
    }
