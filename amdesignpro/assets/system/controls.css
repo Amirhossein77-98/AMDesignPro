@@ -25,7 +25,6 @@ am-segments.amd input{position:absolute;opacity:0;inset:0;width:100%;height:100%
 .am am-search.amd .ad-options button{background:var(--am-canvas);padding-inline:10px}
 .am am-search.amd .ad-options [aria-pressed=true]{background:var(--am-mint);text-decoration:underline}
 .amd .ad-filtered:after{content:"";width:7px;height:7px;border-radius:100%;background:currentColor}
-html.ad-reveal::view-transition-old(root),html.ad-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(forced-colors:active){
  am-slider.amd input{appearance:auto}
  .amd .ad-track{outline:1px solid ButtonText}

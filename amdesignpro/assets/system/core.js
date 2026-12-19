@@ -182,5 +182,33 @@
     }
     customElements.define('am-'+name,Widget)
   }
-  window.AMDesignPro = Object.freeze({define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  let effect
+  function revealTheme(button,apply){
+     const host=button
+     effect?.skipTransition()
+     if(reduced(host)||!document.startViewTransition)return apply()
+     const box=button.getBoundingClientRect(), x=box.left+box.width/2, y=box.top+box.height/2
+     const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))
+     const html=document.documentElement
+     html.classList.add('ad-reveal')
+     const transition=document.startViewTransition(apply)
+     effect=transition
+     transition.ready.then(()=>{
+       if(effect!==transition||reduced(host))return
+       // Keep identical vertex counts so the snapshot interpolates as a single contour.
+       const contour=t=>'polygon('+Array.from({length:96},(_,i)=>{
+         const a=i*Math.PI/48
+         const wave=.14*Math.sin(5*a+4*t)+.06*Math.cos(9*a-2*t)+.034*Math.sin(17*a+7*t)
+         const r=radius*1.04*t*(1+wave*Math.sin(Math.PI*t))
+         return (x+r*Math.cos(a)).toFixed(1)+'px '+(y+r*Math.sin(a)).toFixed(1)+'px'
+       }).join(',')+')'
+       html.animate({clipPath:[0,.13,.29,.5,.74,1].map(contour)},
+        {duration:590,easing:'cubic-bezier(.35,.1,.16,1)',pseudoElement:'::view-transition-new(root)'})
+     }).catch(()=>{})
+     transition.finished.finally(()=>{
+       if(effect===transition){html.classList.remove('ad-reveal');effect=null}
+     })
+     return transition
+  }
+  window.AMDesignPro = Object.freeze({revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()

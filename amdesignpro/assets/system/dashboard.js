@@ -243,8 +243,7 @@
  }
  $('#mode').onclick=()=>{
    state.theme=state.theme==='light'?'dark':'light'
-   if(document.startViewTransition&&!AMDesignPro.reduced(document.body))document.startViewTransition(theme)
-   else theme()
+   AMDesignPro.revealTheme($('#mode'),theme)
    persist()
  }
 

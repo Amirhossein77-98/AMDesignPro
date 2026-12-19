@@ -46,3 +46,5 @@
   .am :focus-visible {outline-color:Highlight}
   .am .am-cta {border-color:ButtonText}
 }
+
+html.ad-reveal::view-transition-old(root),html.ad-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}

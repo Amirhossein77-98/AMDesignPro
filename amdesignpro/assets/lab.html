@@ -87,7 +87,8 @@ function setOption(id,on){
   $(id).setAttribute('aria-pressed',String(on))
 }
 for (const id of Object.keys(settings)){
-  $(id).onclick=()=>setOption(id,$(id).getAttribute('aria-pressed')!=='true')
+  const apply=()=>setOption(id,$(id).getAttribute('aria-pressed')!=='true')
+  $(id).onclick=id==='dark'?()=>AMDesignPro.revealTheme($(id),apply):apply
 }
 setOption('dark',matchMedia('(prefers-color-scheme: dark)').matches)
 const index=()=>Number($('switch').getAttribute('aria-checked')==='true')

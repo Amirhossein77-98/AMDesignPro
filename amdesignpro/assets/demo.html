@@ -123,7 +123,7 @@ function setTheme(dark){
   document.body.dataset.theme=dark?'dark':'light'
   $('#theme').setAttribute('aria-pressed',String(dark))
 }
-$('#theme').onclick=()=>setTheme(document.body.dataset.theme!=='dark')
+$('#theme').onclick=()=>AMDesignPro.revealTheme($('#theme'),()=>setTheme(document.body.dataset.theme!=='dark'))
 setTheme(matchMedia('(prefers-color-scheme: dark)').matches)
 render()
 </script>
