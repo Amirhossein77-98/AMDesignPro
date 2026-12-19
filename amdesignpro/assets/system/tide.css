@@ -1,0 +1,18 @@
+.am am-tide.amd{display:block;container-type:inline-size;width:100%;user-select:none}
+.tide-scene{position:relative;border-radius:30px;overflow:hidden;background:#48365c;isolation:isolate}
+.tide-world{width:100%;height:clamp(288px,44cqi,400px)}
+.tide-caption{position:absolute;inset-block-start:22px;inset-inline-start:24px;color:white;text-shadow:0 2px 8px #19133566;display:grid}
+.tide-caption span{font:600 10px/1.5 monospace;letter-spacing:2px}
+.tide-caption strong{font-size:1.6rem}
+.tide-strip{position:absolute;bottom:24px;inset-inline:0;margin:auto;width:min(88%,376px);display:flex;isolation:isolate;touch-action:pan-y;border-radius:64px;padding-block:5px;background:linear-gradient(135deg,#ffffff30,#ffffff0b),#21163748;backdrop-filter:blur(14px) saturate(145%);box-shadow:inset 0 1px 1px #ffffffad,inset 0 -1px 1px #ffffff45,0 14px 24px #120c342c}
+.am .tide-strip button{width:25%;height:56px;padding:0;color:#fff;cursor:grab}
+.am .tide-strip button:focus-visible{outline:2px solid white;outline-offset:-5px}
+.am .tide-strip button:active{cursor:grabbing;transform:none}
+.tide-strip button[aria-pressed=true]:after{content:"";position:absolute;width:5px;height:5px;border-radius:100%;background:white;bottom:10px}
+.tide-glass{position:absolute;inset-block:4px;inset-inline-start:0;width:25%;z-index:-1;pointer-events:none}
+.tide-glass i{position:absolute;inset:0 4px;border-radius:100px;overflow:hidden;background:linear-gradient(150deg,#ffffff6b,#ffffff16 41%,#ffffff05 55%,#ffffff37);box-shadow:inset 1px 2px 2px #ffffffc2,inset -1px -2px 2px #ffffff80,inset 0 0 9px #d1beff77,0 3px 12px #120e3c44}
+.tide-glass i:before{content:"";position:absolute;width:70%;height:60%;left:10%;top:8%;border-radius:90%;background:linear-gradient(175deg,#fff6,transparent 48%);transform:rotate(-12deg)}
+.am[data-glass=off] .tide-strip{backdrop-filter:none;background:#241b44}
+.am[data-glass=off] .tide-glass i{background:#57478b;box-shadow:inset 0 0 0 2px white}
+@media(prefers-reduced-transparency:reduce){.tide-strip{backdrop-filter:none;background:#241b44}.tide-glass i{background:#57478b}}
+@media(forced-colors:active){.tide-strip button[aria-pressed=true]{border:2px solid Highlight}}

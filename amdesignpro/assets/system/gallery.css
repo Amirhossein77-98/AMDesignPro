@@ -57,3 +57,11 @@ footer{padding:32px 0;font:var(--am-type-control)}
 article{display:grid;grid-template-rows:1fr auto}
 article:has(details[open]){align-self:start}
 @media(max-width:450px){#categories{gap:2px}#categories button{padding-inline:8px;font-size:.81rem}}
+.hero{display:grid;grid-template-columns:44% 56%;align-items:center;gap:0}
+.copy{max-width:100%;padding:28px clamp(22px,3vw,40px)}
+.hero am-tide{padding:8px}
+.hero h1{font-size:clamp(2rem,3.95vw,3.6rem)}
+@media(max-width:780px){
+ .hero{grid-template-columns:100%}
+ .hero .copy{padding:22px}
+}
