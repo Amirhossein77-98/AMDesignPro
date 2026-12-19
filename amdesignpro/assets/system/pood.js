@@ -668,4 +668,3 @@
  settings()
  routes('board')
 })()
-

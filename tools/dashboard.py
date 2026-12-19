@@ -1,4 +1,4 @@
-"""Bundle Madar's local CSS and JS into one portable no-network HTML file."""
+"""Bundle Madar or Pood's local CSS and JS into one portable no-network HTML file."""
 import json
 import re
 import sys
@@ -17,7 +17,8 @@ def script(match):
     assert '</script' not in text.lower()
     return '<script>\n'+text+'\n</script>'
 
-page = (root/'dashboard.html').read_text(encoding='utf8')
+source = 'pood.html' if '--pood' in sys.argv[2:] else 'dashboard.html'
+page = (root/source).read_text(encoding='utf8')
 version = json.loads((root / 'tokens.json').read_text(encoding='utf8'))['version']
 page = page.replace('<a href="index.html">کتابخانهٔ AMDesignPro</a>', f'<small>AMDesignPro · {version}</small>')
 page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>\n'+css(m[1])+'\n</style>', page)
