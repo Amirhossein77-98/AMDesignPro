@@ -24,7 +24,35 @@
      const demo=host.hasAttribute('demo')
      if(!zip&&host.getAttribute('accept'))file.accept=host.getAttribute('accept')
      const name=host.getAttribute('filename')||'Brand-kit'
+     // The file falls into the same capsule that reports the operation.
+     // Its fill follows bytes, while the confirmation morph follows acceptance.
+     const payload=zone.querySelector('svg')
+     const liquid=document.createElement('div')
+     liquid.className='ad-liquid'
+     liquid.setAttribute('aria-hidden','true')
+     liquid.innerHTML=`<div class="ad-ink"></div>
+       <svg viewBox="0 0 48 48" width="48" height="48"><path d="M11 25 20 34 38 15" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>`
+     if(!zip)zone.prepend(liquid)
+     const ink=liquid.firstElementChild
+     const shape=AMDesignPro.spring(host,signal,(x,v)=>{
+       const t=AMDesignPro.clamp(x)
+       liquid.style.transform='scale('+(1-.64*x)+','+(1+.09*Math.sin(t*Math.PI))+')'
+       liquid.lastElementChild.style.transform='translate(-50%,-50%) scaleX('+1/(1-.64*x)+')'
+       liquid.querySelector('path').style.strokeDashoffset=String(1-AMDesignPro.clamp((t-.52)*2.1))
+       payload.style.opacity=String(1-t)
+       $('bdi').style.opacity=String(1-t)
+     },0,16,.78)
+     const drop=AMDesignPro.spring(host,signal,(x,v)=>{
+       if(!zip){
+         payload.style.transform='translateY('+((x-1)*-18)+'px) rotate('+((x-1)*9)+'deg) scale('+(1-.38*x)+')'
+         liquid.style.borderRadius=(20+30*x)+'px'
+       }
+     },0,18,.66)
      function paint(phase,message,button){
+       if(!zip){
+         shape.to(phase==='done'?1:0)
+         drop.to(phase==='ready'?0:1)
+       }
        state=phase
        host.dataset.state=phase
        status.textContent=message
@@ -37,6 +65,7 @@
      function progress(value){
        if(value===null){bar.removeAttribute('value');return}
        bar.value=Math.max(0,Math.min(100,value))
+       if(!zip)ink.style.transform='scaleX('+bar.value/100+')'
        if(zip)$('.ad-zip').style.transform='translateY('+((backwards?100-bar.value:bar.value)*.30)+'px)'
      }
      function reset(){
@@ -102,8 +131,8 @@
      on(signal,'abort',()=>active?.abort())
      if(!zip){
        on(file,'change',()=>{choose(file.files[0]);file.value=''})
-       on(zone,'dragover',e=>{e.preventDefault();if(!active)zone.classList.add('ad-over')})
-       on(zone,'dragleave',()=>zone.classList.remove('ad-over'))
+       on(zone,'dragover',e=>{e.preventDefault();if(!active){zone.classList.add('ad-over');drop.to(.55)}})
+       on(zone,'dragleave',()=>{zone.classList.remove('ad-over');if(!active)drop.to(state==='ready'?0:1)})
        on(zone,'drop',e=>{e.preventDefault();zone.classList.remove('ad-over');choose(e.dataTransfer.files[0])})
      }
      reset()
