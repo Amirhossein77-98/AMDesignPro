@@ -1,0 +1,347 @@
+(() => {
+ const {accounts,months,categories,num,read,valid,state,save,report,signed,initial}=Madar
+ const $=s=>document.querySelector(s)
+ const all=s=>[...document.querySelectorAll(s)]
+ const paths={
+  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+  swap:'M4 7h16l-4-4M20 17H4l4 4',
+  target:'M22 12a10 10 0 1 1-10-10v10Zm-6-10a8 8 0 0 1 6 6h-6Z',
+  chart:'M3 3v18h18M7 15l4-5 4 2 5-7',
+  moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+  tune:'M3 7h5m5 0h8M3 17h9m5 0h4M13 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  calendar:'M3 5h18v16H3ZM7 3v5m10-5v5M3 11h18M7 15h2m3 0h2',
+  plus:'M12 5v14M5 12h14', close:'M6 6l12 12M6 18 18 6',
+  eye:'M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  bars:'M4 20v-7m8 7V4m8 16V9',
+  save:'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
+  food:'M2 4h3l3 12h11l3-9H6M10 20h.1m7 0h.1',
+  in:'M5 19 19 5M6 5h13v13',
+  shop:'M4 8h16l1 13H3ZM8 11V6a4 4 0 1 1 8 0v5',
+  trip:'M3 11l3-7h12l3 7v8H3ZM3 11h18M5 19v2m14-2v2M6 15h2m8 0h2',
+  other:'M3 5h18v14H3ZM3 10h18',
+  left:'M15 5l-7 7 7 7'
+ }
+ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+ all('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
+ const titles={home:'نمای کلی مالی',history:'تراکنش‌ها',plan:'مدیریت بودجه',report:'گزارش ماهانه'}
+ let page='home',month=2,account=0,masked=false,bars=false,query='',filter='',data
+ let undo=null
+ const sheet=$('#sheet'),panel=$('#panel')
+ const cash=n=>masked?'••••••':num(n)
+ const wallet=$('.wallet')
+ const monthName=()=>months[month]+' ۱۴۰۵'
+ const txt=(el,value)=>$(el).textContent=value
+ const option=(select,text,value)=>select.add(new Option(text,value))
+ months.forEach((name,i)=>option($('#month'),name+' ۱۴۰۵',i))
+ $('#month').value=month
+ const theme=()=>{
+   document.body.dataset.theme=state.theme
+   document.body.dataset.glass=state.glass?'on':'off'
+   document.body.dataset.still=String(state.still)
+   $('#mode').setAttribute('aria-pressed',String(state.theme==='dark'))
+ }
+ theme()
+ function persist(){
+   if(!save())$('#summary').textContent='ذخیره در مرورگر در دسترس نیست. تغییرات در این صفحه می‌مانند.'
+ }
+ function notify(label,revert){
+   undo=revert
+   txt('.toast span',label)
+   $('#undo').hidden=!undo
+   $('.toast').hidden=false
+   AMMotion.enter($('.toast'))
+ }
+ $('#dismiss').onclick=()=>{$('.toast').hidden=true;undo=null}
+ $('#undo').onclick=()=>{
+   if(!undo)return
+   undo()
+   $('#dismiss').click()
+   render();persist()
+   $('#heading').focus()
+ }
+ function show(name){
+   panel.replaceChildren()
+   txt('#title',name)
+   if(!sheet.open){sheet.showModal();AMMotion.enter(sheet)}
+ }
+ $('#close').onclick=()=>sheet.close()
+ function updateAlerts(){
+   const share=data.expense/data.budget*100
+   const high=state.notify&&share>=state.threshold
+   txt('#alert',!state.notify?'خاموش':high?'عبور از آستانه':'در محدوده')
+   $('#alert').classList.toggle('high',high)
+ }
+ const alertSwitch=$('am-switch'),slider=$('am-slider')
+ // Set initial state without firing a user-facing analytics event.
+ function syncPreferences(){
+   slider.querySelector('input').value=state.threshold
+   slider.querySelector('input').dispatchEvent(new Event('input'))
+   if(alertSwitch.hasAttribute('checked')!==state.notify)alertSwitch.querySelector('button').click()
+ }
+ syncPreferences()
+ slider.addEventListener('am-input',e=>{state.threshold=e.detail.value;updateAlerts()})
+ slider.addEventListener('change',persist)
+ alertSwitch.addEventListener('am-change',e=>{state.notify=e.detail.checked;updateAlerts();persist()})
+ function updateBudget(){
+   const share=data.expense/data.budget*100
+   const diff=data.budget-data.expense
+   txt('#ratio',masked?'••':num(Math.round(share))+'٪')
+   $('.ring').style.setProperty('--angle',masked?'0deg':Math.min(360,share*3.6)+'deg')
+   $('.ring').style.setProperty('--tone',diff<0?'#ff715c':'#ac91ff')
+   txt('#remainingLabel',diff<0?'بیشتر از بودجه':'ماندهٔ بودجه')
+   txt('#remaining',cash(Math.abs(diff))+' تومان')
+   txt('#cap','از '+cash(data.budget)+' تومان')
+   updateAlerts()
+ }
+ function curve(){
+   const points=[1,5,10,15,20,25,30]
+   const series=[[],[]]
+   let prev=0
+   const axis=$('.axis'),tip=$('#tip')
+   axis.replaceChildren();tip.hidden=true
+   points.forEach((day,i)=>{
+     const rows=data.entries.filter(t=>t.d>prev&&t.d<=day)
+     const label=prev+1===day?num(day):num(prev+1)+' تا '+num(day)
+     prev=day
+     const values=[true,false].map((income,k)=>{
+       const v=rows.filter(t=>(t.c==='in')===income).reduce((s,t)=>s+t.n,0)
+       series[k].push(v)
+       return v
+     })
+     const b=document.createElement('button')
+     const desc=label+' '+months[month]+'، درآمد '+cash(values[0])+'، هزینه '+cash(values[1])+' تومان'
+     b.setAttribute('aria-label',desc)
+     b.textContent=num(day)
+     b.onclick=b.onfocus=b.onpointerenter=()=>{
+       tip.hidden=false;tip.textContent=desc
+       tip.style.left=Math.min(72,Math.max(28,100*i/6))+'%'
+     }
+     b.onblur=b.onpointerleave=()=>tip.hidden=true
+     b.onkeydown=e=>{if(e.key==='Escape')tip.hidden=true}
+     axis.append(b)
+   })
+   const max=Math.max(1,...series.flat())
+   let svg=[10,50,90,130].map(y=>'<path d="M0 '+y+'h600" stroke="var(--hair)" stroke-dasharray="4 6"/>').join('')
+   if(!masked)series.forEach((values,j)=>{
+     const color=j?'var(--teal)':'var(--purple)'
+     const pts=values.map((v,i)=>[14+i*95,130-v/max*116])
+     const id='cash'+j
+     svg+='<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".22"/><stop offset="1" stop-color="'+color+'" stop-opacity=".01"/></linearGradient></defs>'
+     if(bars){
+       for(const [x,y] of pts)svg+='<rect x="'+(x+(j?2:-14))+'" y="'+y+'" rx="5" width="12" height="'+Math.max(2,130-y)+'" fill="'+color+'"/>'
+     }else{
+       let line='M'+pts[0].join(' ')
+       pts.slice(1).forEach(([x,y],i)=>{line+=' C'+(x-47)+' '+pts[i][1]+' '+(x-47)+' '+y+' '+x+' '+y})
+       svg+='<path d="'+line+' V130 H14Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="3" vector-effect="non-scaling-stroke"/>'
+       for(const [x,y] of pts)svg+='<circle cx="'+x+'" cy="'+y+'" r="4" stroke="'+color+'" stroke-width="2" fill="var(--am-paper)"/>'
+     }
+   })
+   $('#curve').innerHTML=svg
+   txt('#chartAlt','جمع درآمد و هزینه در بازه‌های زمانی ماه. هر برچسب انتهای یک بازه است.')
+   AMMotion.play($('#curve'),[{opacity:.35,transform:'scaleY(.92)'},{opacity:1,transform:'none'}])
+ }
+ function ledger(){
+   const full=page==='history'
+   const rows=full?data.entries.filter(t=>
+     (!filter||(filter==='درآمد')===(t.c==='in'))&&
+     [t.title,categories[t.c],accounts[t.a],t.id].some(s=>s.toLowerCase().includes(query))):data.entries.slice(0,4)
+   txt('#result',num(rows.length)+' نتیجه')
+   const parent=$('#entries')
+   parent.replaceChildren()
+   if(!rows.length)parent.textContent=full&&(query||filter)?'نتیجه‌ای پیدا نشد. عبارت یا فیلتر را تغییر دهید.':'در این بازه تراکنشی ندارید.'
+   for(const t of rows){
+     const btn=document.createElement('button')
+     btn.className='entry'
+     btn.innerHTML='<span class="symbol '+t.c+'">'+icon(t.c)+'</span><span><b></b><small></small></span><span class="amount">'+(t.c==='in'?'+':'−')+cash(t.n)+'</span>'+icon('left')
+     btn.querySelector('b').textContent=t.title
+     btn.querySelector('small').textContent=num(t.d)+' '+months[t.m]+' · '+accounts[t.a]
+     if(t.c==='in')btn.querySelector('.amount').classList.add('in')
+     btn.onclick=()=>details(t)
+     parent.append(btn)
+   }
+ }
+ function insights(){
+   const groups=$('#groups')
+   groups.replaceChildren()
+   if(!data.groups.length)groups.textContent='در این ماه هزینه‌ای ثبت نشده است.'
+   for(const g of data.groups){
+     const row=document.createElement('div')
+     row.className='group'
+     row.innerHTML='<div class="row"><b>'+categories[g.c]+'</b><span>'+cash(g.total)+' تومان</span></div><progress aria-label="'+categories[g.c]+'" max="'+data.expense+'" value="'+(masked?0:g.total)+'"></progress>'
+     groups.append(row)
+   }
+   $('#insight').innerHTML=[['درآمد ماه',cash(data.income)+' تومان'],['هزینهٔ ماه',cash(data.expense)+' تومان'],['خالص ماه',cash(data.income-data.expense)+' تومان'],['تعداد تراکنش',num(data.entries.length)],['بیشترین هزینه',categories[data.groups[0]?.c]||'ندارد']].map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ }
+ function render(){
+   data=report(month,account)
+   $('.layout').dataset.view=page
+   txt('#heading',titles[page])
+   txt('#summary',accounts[account]+(account?'':'ٔ حساب‌ها')+' · '+monthName())
+   for(const el of all('nav button')){
+     if(el.dataset.page===page)el.setAttribute('aria-current','page')
+     else el.removeAttribute('aria-current')
+   }
+   $('.ledger').hidden=!['home','history'].includes(page)
+   $('.cashflow').hidden=!['home','report'].includes(page)
+   $('.budget').hidden=page==='report'
+   $('.breakdown').hidden=$('.insight').hidden=!['report','plan'].includes(page)
+   $('#filters').hidden=page!=='history'
+   $('#all').hidden=page==='history'
+   txt('#ledgerTitle',page==='history'?'همهٔ تراکنش‌ها':'آخرین تراکنش‌ها')
+   txt('#balance',cash(data.balance))
+   txt('#income',cash(data.income))
+   txt('#expense',cash(data.expense))
+   walletArt(account)
+   updateBudget();curve();ledger();insights()
+   AMLiquid.refresh()
+ }
+ function go(next){
+   page=next;render()
+   window.scrollTo(0,0)
+   for(const card of all('.layout .card:not([hidden])'))AMMotion.enter(card)
+ }
+ all('nav button').forEach(el=>el.onclick=()=>go(el.dataset.page))
+ $('#all').onclick=()=>go('history')
+ $('#month').onchange=e=>{month=Number(e.target.value);render()}
+ $('#scope').addEventListener('am-change',e=>{
+   account=e.detail.index;render()
+   AMMotion.enter($('.funds'))
+ })
+ $('am-search').addEventListener('am-query',e=>{
+   query=e.detail.query.trim().toLowerCase()
+   filter=e.detail.filter
+   ledger()
+ })
+ $('#mask').onclick=()=>{
+   masked=!masked;$('#mask').setAttribute('aria-pressed',String(masked));render()
+ }
+ $('#chartMode').onclick=()=>{
+   bars=!bars
+   $('#chartMode').innerHTML=icon(bars?'chart':'bars')+(bars?'خطی':'ستونی')
+   curve()
+ }
+ $('#mode').onclick=()=>{
+   state.theme=state.theme==='light'?'dark':'light'
+   if(document.startViewTransition&&!AMDesignPro.reduced(document.body))document.startViewTransition(theme)
+   else theme()
+   persist()
+ }
+
+ function edit(kind='food',existing=null){
+   show(existing?'ویرایش تراکنش':'تراکنش جدید')
+   panel.innerHTML=`<form id="edit">
+    <label>عنوان<input name="title" required maxlength="70" autocomplete="off"></label>
+    <label>مبلغ به تومان<input name="amount" inputmode="numeric" autocomplete="off" required></label>
+    <div class="row"><label>دسته<select name="category"></select></label><label>حساب<select name="account"></select></label></div>
+    <div class="row"><label>روز<input name="day" inputmode="numeric" required maxlength="2"></label><label>ماه<select name="month"></select></label></div>
+    <span class="muted" role="alert"></span>
+    <button class="primary">ذخیرهٔ تراکنش</button></form>`
+   const form=$('#edit'),f=form.elements
+   Object.entries(categories).forEach(([k,v])=>option(f.category,v,k))
+   accounts.slice(1).forEach((a,i)=>option(f.account,a,i+1))
+   months.forEach((m,i)=>option(f.month,m+' ۱۴۰۵',i))
+   f.category.value=existing?.c||kind
+   f.account.value=existing?.a||account||1
+   f.title.value=existing?.title||''
+   f.amount.value=existing?num(existing.n):''
+   f.day.value=existing?.d||24
+   f.month.value=existing?.m??month
+   f.title.focus()
+   form.onsubmit=e=>{
+     e.preventDefault()
+     const t={id:existing?.id||'m'+Date.now(),n:read(f.amount.value),d:read(f.day.value),c:f.category.value,
+       title:f.title.value.trim(),a:Number(f.account.value),m:Number(f.month.value)}
+     if(!t.title||!valid(t.n)||!Number.isInteger(t.d)||t.d<1||t.d>30){
+       txt('#edit [role=alert]','عنوان، مبلغ صحیح مثبت تا ۱۲ رقم و روز ۱ تا ۳۰ را بررسی کنید.')
+       return
+     }
+     const before=state.entries.slice()
+     if(existing)state.entries[state.entries.indexOf(existing)]=t
+     else state.entries.push(t)
+     month=t.m;$('#month').value=month
+     if(account&&account!==t.a)$('#scope input').click()
+     query=filter=''
+     if(page==='history'){
+       $('am-search input').value=''
+       $('am-search .ad-options [aria-pressed=true]')?.click()
+     }
+     sheet.close();render();persist()
+     notify(existing?'تغییرات ثبت شد':'تراکنش ثبت شد',()=>state.entries=before)
+     AMMotion.enter($('.funds'))
+   }
+ }
+ function details(t){
+   show('جزئیات تراکنش')
+   panel.innerHTML='<h3></h3><p></p><small></small><div class="row"><button class="primary">ویرایش</button><button class="danger">حذف</button></div>'
+   txt('#panel h3',t.title)
+   txt('#panel p',cash(t.n)+' تومان · '+categories[t.c])
+   txt('#panel small',accounts[t.a]+' · '+num(t.d)+' '+months[t.m]+' ۱۴۰۵')
+   $('#panel .primary').onclick=()=>edit(t.c,t)
+   $('#panel .danger').onclick=()=>{
+     const before=state.entries.slice()
+     state.entries=state.entries.filter(o=>o.id!==t.id)
+     sheet.close();render();persist()
+     notify('تراکنش حذف شد',()=>state.entries=before)
+   }
+ }
+ $('#new').onclick=()=>edit()
+ $('#deposit').addEventListener('am-action',()=>edit('in'))
+ $('#pay').addEventListener('am-action',()=>edit('food'))
+ $('#adjust').onclick=()=>{
+   show('بودجهٔ '+monthName())
+   const form=document.createElement('form')
+   const fields=account?[account]:[1,2]
+   const key=a=>month+'-'+a
+   form.innerHTML=fields.map(a=>'<label>حساب '+accounts[a]+'، تومان<input inputmode="numeric" required name="cap'+a+'" value="'+num(report(month,a).budget)+'"></label>').join('')+
+     '<small role="alert"></small><button class="primary">ذخیرهٔ بودجه</button>'
+   panel.append(form)
+   form.querySelector('input').focus()
+   form.onsubmit=e=>{
+     e.preventDefault()
+     const values=fields.map(a=>read(form.elements['cap'+a].value))
+     if(!values.every(valid)){txt('#panel small','مبلغ صحیح مثبت تا ۱۲ رقم وارد کنید.');return}
+     const old={...state.budgets}
+     fields.forEach((a,i)=>state.budgets[key(a)]=values[i])
+     sheet.close();render();persist()
+     notify('بودجه به‌روز شد',()=>state.budgets=old)
+   }
+ }
+ $('#settings').onclick=()=>{
+   show('تنظیمات مدار')
+   panel.innerHTML=`<label class="pref"><input type="checkbox" id="glass">شیشهٔ مایع</label>
+   <label class="pref"><input type="checkbox" id="still">کاهش حرکت</label>
+   <small id="gpu"></small>
+   <small>داده‌ها آزمایشی هستند و در همین مرورگر می‌مانند. هشدارها فقط در داشبورد نمایش داده می‌شوند.</small>
+   <button class="danger" id="reset">بازیابی داده‌های نمونه</button>
+   <a href="glass.html">باز کردن استودیوی شیشه</a>`
+   const badge=()=>txt('#gpu',!state.glass?'نمای ساده':$('#scope').dataset.optics?'WebGL 2 · رندر مشترک فعال':'نمای ساده · بررسی دسترسی به WebGL')
+   badge()
+   for(const key of ['glass','still']){
+     const field=$('#'+key)
+     field.checked=state[key]
+     field.onchange=()=>{
+       state[key]=field.checked;theme();persist()
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{if($('#gpu'))badge()}))
+     }
+   }
+   $('#reset').onclick=()=>{
+     show('بازیابی داده‌های نمونه')
+     panel.innerHTML='<p>تراکنش‌ها، بودجه‌ها و تنظیمات محلی این نمونه پاک شوند؟</p><button class="danger">تأیید بازیابی</button>'
+     $('#panel button').onclick=()=>{
+       Object.assign(state,initial())
+       save();location.reload()
+     }
+   }
+ }
+ $('#export').onclick=()=>{
+   if(masked){notify('برای خروجی، نمایش مبالغ را فعال کنید.');return}
+   const quote=text=>'"'+String(text).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"'
+   const csv=[['روز','ماه','عنوان','حساب','دسته','تومان'].map(quote).join(','),
+     ...data.entries.map(t=>[t.d,quote(monthName()),quote(t.title),quote(accounts[t.a]),quote(categories[t.c]),signed(t)].join(','))]
+   const url=URL.createObjectURL(new Blob(['\ufeff'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'}))
+   const link=document.createElement('a')
+   link.href=url;link.download='madar-1405-'+(month+7)+'.csv';link.click()
+   setTimeout(()=>URL.revokeObjectURL(url),3000)
+ }
+ render()
+})()
