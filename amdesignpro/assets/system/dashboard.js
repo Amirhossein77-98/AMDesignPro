@@ -109,6 +109,9 @@
    const high=state.notify&&share>=state.threshold
    txt('#alert',!state.notify?'خاموش':high?'عبور از آستانه':'در محدوده')
    $('#alert').classList.toggle('high',high)
+   const mark=$('#threshold-mark')
+   mark.style.visibility=state.notify&&!masked&&ring.getAttribute('aria-pressed')==='false'?'visible':'hidden'
+   mark.style.transform='rotate('+state.threshold*3.6+'deg)'
  }
  const alertSwitch=$('am-switch'),slider=$('am-slider')
  // Set initial state without firing a user-facing analytics event.
@@ -121,12 +124,28 @@
  slider.addEventListener('am-input',e=>{state.threshold=e.detail.value;updateAlerts()})
  slider.addEventListener('change',persist)
  alertSwitch.addEventListener('am-change',e=>{state.notify=e.detail.checked;updateAlerts();persist()})
+ const ring=$('.ring')
+ ring.onclick=()=>{
+   ring.setAttribute('aria-pressed',String(ring.getAttribute('aria-pressed')!=='true'))
+   updateBudget()
+   AMMotion.enter(ring.querySelector('span'))
+ }
  function updateBudget(){
    const share=data.expense/data.budget*100
    const diff=data.budget-data.expense
-   txt('#ratio',masked?'••':num(Math.round(share))+'٪')
-   $('.ring').style.setProperty('--angle',masked?'0deg':Math.min(360,share*3.6)+'deg')
-   $('.ring').style.setProperty('--tone',diff<0?'#ff715c':'#ac91ff')
+   const remaining=ring.getAttribute('aria-pressed')==='true'
+   const value=remaining?Math.max(0,100-share):share
+   const label=remaining?'مانده':'مصرف'
+   const percent=masked?'••':num(Math.round(value))+'٪'
+   ring.disabled=masked
+   ring.classList.toggle('over',diff<0)
+   ring.setAttribute('aria-label',label+' بودجه '+percent+'، نمایش '+(remaining?'مصرف':'مانده'))
+   txt('#ratio',percent)
+   ring.classList.toggle('large',percent.length>4)
+   txt('#ratio-label',label)
+   const arc=$('#spent-arc')
+   arc.style.strokeDashoffset=String(masked?100:100-Math.min(100,value))
+   arc.style.visibility=masked||!value?'hidden':'visible'
    txt('#remainingLabel',diff<0?'بیشتر از بودجه':'ماندهٔ بودجه')
    txt('#remaining',cash(Math.abs(diff))+' تومان')
    txt('#cap','از '+cash(data.budget)+' تومان')
@@ -210,14 +229,37 @@
  }
  function insights(){
    const groups=$('#groups')
-   groups.replaceChildren()
+   const previous=new Map([...groups.children].map(row=>[row.dataset.key,row]))
    if(!data.groups.length)groups.textContent='در این ماه هزینه‌ای ثبت نشده است.'
-   for(const g of data.groups){
-     const row=document.createElement('div')
-     row.className='group'
-     row.innerHTML='<div class="row"><b>'+categories[g.c]+'</b><span>'+cash(g.total)+' تومان</span></div><progress aria-label="'+categories[g.c]+'" max="'+data.expense+'" value="'+(masked?0:g.total)+'"></progress>'
-     groups.append(row)
-   }
+   else if(!previous.size)groups.replaceChildren()
+   data.groups.forEach((g,i)=>{
+     const row=previous.get(g.c)||document.createElement('div')
+     previous.delete(g.c)
+     row.dataset.key=g.c
+     row.className=masked?'group masked':'group'
+     if(!row.firstChild)row.innerHTML='<button type="button" aria-pressed="false"><b></b><span></span></button><progress></progress>'
+     const button=row.querySelector('button'),bar=row.querySelector('progress')
+     const name=categories[g.c],amount=cash(g.total)+' تومان'
+     const share=num(Math.round(g.total/data.expense*100))+'٪'
+     button.querySelector('b').textContent=name
+     button.disabled=masked
+     const display=()=>{
+       const percent=button.getAttribute('aria-pressed')==='true'&&!masked
+       button.querySelector('span').textContent=percent?share+' از کل هزینه‌ها':amount
+       button.title=percent?'نمایش مبلغ':'نمایش سهم از کل هزینه‌ها'
+     }
+     button.onclick=()=>{
+       button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'))
+       display()
+       AMMotion.enter(button.querySelector('span'))
+     }
+     display()
+     bar.setAttribute('aria-label','سهم '+name)
+     bar.max=masked?1:data.expense
+     AMFeedback.meter(bar,masked?0:g.total)
+     if(groups.children[i]!==row)groups.insertBefore(row,groups.children[i]||null)
+   })
+   previous.forEach(row=>row.remove())
    $('#insight').innerHTML=[['درآمد ماه',cash(data.income)+' تومان'],['هزینهٔ ماه',cash(data.expense)+' تومان'],['خالص ماه',cash(data.income-data.expense)+' تومان'],['تعداد تراکنش',num(data.entries.length)],['بیشترین هزینه',categories[data.groups[0]?.c]||'ندارد']].map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')
  }
  function render(){
