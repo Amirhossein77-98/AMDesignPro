@@ -48,3 +48,5 @@
 }
 
 html.ad-reveal::view-transition-old(root),html.ad-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+html.ad-reveal::view-transition-image-pair(root){background:linear-gradient(115deg,#7ed8cb,#e1d9ff 38%,#ffa781 70%,#a78bfa)}

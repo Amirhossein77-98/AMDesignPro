@@ -159,10 +159,12 @@
  <small id="__id__" role="status"></small>`,({host,$,on,animate})=>{
    const input=$('input'),line=$('svg.ad-tension path'),hint=$('small'),eye=$('.ad-eye')
    function reveal(visible){
+     if((input.type==='text')===visible)return
      const start=input.selectionStart,end=input.selectionEnd
      input.type=visible?'text':'password'
      eye.setAttribute('aria-pressed',String(visible))
      input.setSelectionRange(start,end)
+     if(input.value)AMDesignPro.revealValue(input,!visible)
    }
    on(eye,'pointerdown',e=>{if(document.activeElement===input)e.preventDefault()})
    on(eye,'click',()=>reveal(input.type==='password'))

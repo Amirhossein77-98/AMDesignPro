@@ -212,19 +212,40 @@
      transition.ready.then(()=>{
        if(effect!==transition||reduced(host))return
        // Keep identical vertex counts so the snapshot interpolates as a single contour.
-       const contour=t=>'polygon('+Array.from({length:96},(_,i)=>{
+       const polarity=button.getAttribute('aria-pressed')==='true'?1:-1
+       const contour=(t,edge=false)=>{
+         const phase=polarity*t
+         const points=Array.from({length:96},(_,i)=>{
          const a=i*Math.PI/48
-         const wave=.14*Math.sin(5*a+4*t)+.06*Math.cos(9*a-2*t)+.034*Math.sin(17*a+7*t)
-         const r=radius*1.04*t*(1+wave*Math.sin(Math.PI*t))
+         const wave=.16*Math.sin(5*a+4*phase)+.07*Math.cos(9*a-3*phase)+.04*Math.sin(17*a+7*phase)+.014*Math.cos(31*a-8*phase)
+         const r=radius*1.04*t*(1+wave*Math.sin(Math.PI*t))+(edge?4*Math.sin(Math.PI*t):0)
          return (x+r*Math.cos(a)).toFixed(1)+'px '+(y+r*Math.sin(a)).toFixed(1)+'px'
-       }).join(',')+')'
-       html.animate({clipPath:[0,.13,.29,.5,.74,1].map(contour)},
-        {duration:590,easing:'cubic-bezier(.35,.1,.16,1)',pseudoElement:'::view-transition-new(root)'})
+         })
+         if(edge)return 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+points.join(',')+','+points[0]+')'
+         return 'polygon('+points.join(',')+')'
+       }
+       const frames=[0,.07,.14,.22,.32,.44,.59,.76,.9,1]
+       const sweep=old=>html.animate({clipPath:frames.map(t=>contour(t,old))},
+         {duration:590,easing:'cubic-bezier(.35,.1,.16,1)',pseudoElement:old?'::view-transition-old(root)':'::view-transition-new(root)'})
+       sweep(false)
+       if(CSS.supports('clip-path','polygon(evenodd,0 0,0 100%,100% 0)'))sweep(true)
      }).catch(()=>{})
      transition.finished.finally(()=>{
        if(effect===transition){html.classList.remove('ad-reveal');effect=null}
      })
      return transition
   }
-  window.AMDesignPro = Object.freeze({disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  // Replace first, then animate only the new content. Never snapshot the secret.
+  const swaps=new WeakMap()
+  function revealValue(node,hidden=false){
+    swaps.get(node)?.cancel()
+    if(!node.animate||reduced(node))return
+    const from=node.matches(':dir(rtl)')?'0 0 0 100%':'0 100% 0 0'
+    const motion=node.animate([
+      {clipPath:'inset('+from+' round 12px)',opacity:.3,transform:'translateY('+(hidden?-3:4)+'px)'},
+      {clipPath:'inset(0 0 0 0 round 0px)',opacity:1,transform:'none'}
+    ],{duration:hidden?180:320,easing:'cubic-bezier(.2,.85,.22,1)'})
+    swaps.set(node,motion)
+  }
+  window.AMDesignPro = Object.freeze({revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()
