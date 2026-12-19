@@ -108,12 +108,12 @@
      if(!first&&active===i)return
      active=i
      const update=()=>{
-     buttons.forEach((b,n)=>{
-       b.tabIndex=n===i?0:-1
-       b.setAttribute('aria-selected',String(n===i))
-       panels[n].hidden=n!==i
-     })
-     nav.style.setProperty('--slot',(host.matches(':dir(rtl)')?-1:1)*i*100+'%')
+       buttons.forEach((b,n)=>{
+         b.tabIndex=n===i?0:-1
+         b.setAttribute('aria-selected',String(n===i))
+         panels[n].hidden=n!==i
+       })
+       nav.style.setProperty('--slot',(host.matches(':dir(rtl)')?-1:1)*i*100+'%')
      }
      if(first)update()
      else{
@@ -379,20 +379,20 @@
      $('.aw-month button').disabled=first<=min
      $('.aw-month button:last-child').disabled=end>max
      const rebuild=()=>{
-     days.replaceChildren()
-     const current=today()
-     for(let n=first;n<end;n++){
-       const b=el('button',number(n-first+1))
-       if(n===first)b.style.gridColumnStart=String(weekday(n)+1)
-       b.dataset.date=key(n)
-       b.tabIndex=n===cursor?0:-1
-       b.disabled=n<min||n>max
-       b.setAttribute('aria-label',week[weekday(n)]+' '+dateText(n))
-       b.setAttribute('aria-pressed',String(n===cursor))
-       if(n===current)b.setAttribute('aria-current','date')
-       b.onclick=()=>draw(n,true)
-       days.append(b)
-     }
+       days.replaceChildren()
+       const current=today()
+       for(let n=first;n<end;n++){
+         const b=el('button',number(n-first+1))
+         if(n===first)b.style.gridColumnStart=String(weekday(n)+1)
+         b.dataset.date=key(n)
+         b.tabIndex=n===cursor?0:-1
+         b.disabled=n<min||n>max
+         b.setAttribute('aria-label',week[weekday(n)]+' '+dateText(n))
+         b.setAttribute('aria-pressed',String(n===cursor))
+         if(n===current)b.setAttribute('aria-current','date')
+         b.onclick=()=>draw(n,true)
+         days.append(b)
+       }
      }
      AMDesignPro.flow(days,rebuild,{items:()=>[],resize:true})
      if(focus)days.querySelector('[tabindex="0"]')?.focus({preventScroll:true})
@@ -465,6 +465,7 @@
      const pages=Math.max(1,Math.ceil(hits.length/limit))
      page=Math.min(pages-1,Math.max(0,page))
      visible=hits.slice(page*limit,(page+1)*limit)
+     const focused=body.contains(document.activeElement)?document.activeElement:null
      const prior=new Map([...body.rows].map(tr=>[tr.rowKey,tr]))
      visible.forEach((row,i)=>{
        const tr=prior.get(row.id)||el('tr')
@@ -495,6 +496,10 @@
        if(next!==tr)body.insertBefore(tr,next||null)
      })
      prior.forEach(tr=>tr.remove())
+     if(focused&&focused!==document.activeElement){
+       const target=focused.isConnected?focused:search
+       target.focus({preventScroll:true})
+     }
      if(!visible.length){
        const row=body.insertRow(),cell=row.insertCell()
        cell.colSpan=heads.filter(h=>!h.hidden).length+1;cell.textContent='نتیجه‌ای پیدا نشد'

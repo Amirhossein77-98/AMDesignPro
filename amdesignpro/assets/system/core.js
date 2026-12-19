@@ -166,10 +166,13 @@
         // Only static library-owned markup goes through the HTML parser.
         this.innerHTML = template.replaceAll('__id__','amd-'+(++uid))
         const $ = selector => this.querySelector(selector)
+        const effects=new WeakMap()
         const animate = (node,frames,duration=260) => {
           if (reduced(this) || !node.animate) return
-          node.getAnimations().forEach(a=>a.cancel())
-          return node.animate(frames,{duration,easing:'cubic-bezier(.2,.85,.22,1)'})
+          effects.get(node)?.cancel()
+          const next=node.animate(frames,{duration,easing:'cubic-bezier(.2,.85,.22,1)'})
+          effects.set(node,next)
+          return next
         }
         init({host:this,$,on,emit,signal,animate})
         window.AMLiquid?.attach(this,signal)
