@@ -201,10 +201,12 @@
   }
   function flow(root,change,{items=()=>root.children,resize=false,retire=false}={}){
     const active=!reduced(root)&&root.animate&&root.isConnected&&!document.hidden
+    // Use parent-local coordinates when an outer flow moves the parent too.
+    let base=retire&&root.getBoundingClientRect()
     const snapshot=node=>{
       const box=node.getBoundingClientRect()
       if(!box.width||!box.height)return
-      return {box,opacity:getComputedStyle(node).opacity}
+      return {box,left:box.left-(base?base.left:0),top:box.top-(base?base.top:0),opacity:getComputedStyle(node).opacity}
     }
     const before=new Map()
     const height=resize&&active?root.offsetHeight:0
@@ -216,9 +218,9 @@
     if(resize)stopFlight(root)
     change()
     if(!active)return
+    base=retire&&root.getBoundingClientRect()
     const after=Array.from(items(),node=>[node,snapshot(node)])
     const end=resize&&root.offsetHeight
-    const origin=retire&&root.getBoundingClientRect()
     if(resize&&height!==end){
       fly(root,[height,end].map(h=>({height:h+'px',overflow:'clip',boxSizing:'border-box'})),320)
     }
@@ -230,8 +232,8 @@
           const b=from.box
           node.inert=true
           node.setAttribute('data-retiring','')
-          node.style.setProperty('--retire-x',b.left-origin.left+'px')
-          node.style.setProperty('--retire-y',b.top-origin.top+'px')
+          node.style.setProperty('--retire-x',from.left+'px')
+          node.style.setProperty('--retire-y',from.top+'px')
           node.style.setProperty('--retire-w',b.width+'px')
           node.style.setProperty('--retire-h',b.height+'px')
           fly(node,[{opacity:from.opacity,translate:'0 0'},{opacity:0,translate:'0 -8px'}],155,()=>unpin(node))
@@ -240,7 +242,7 @@
       }
       const b=to.box
       if(!inView(b)&&!(from&&inView(from.box)))continue
-      const x=from?from.box.left-b.left:0,y=from?from.box.top-b.top:10
+      const x=from?from.left-to.left:0,y=from?from.top-to.top:10
       const shrink=retire&&from&&from.box.height>b.height+1
       const inset=from?Math.max(0,b.height-from.box.height):0
       if(!x&&!y&&!inset&&!shrink&&from?.opacity===to.opacity)continue

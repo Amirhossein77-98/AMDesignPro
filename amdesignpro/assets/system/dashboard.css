@@ -55,7 +55,7 @@ a,.link{color:var(--am-action)}
 .card{background:var(--am-paper);padding:19px clamp(18px,2vw,28px) 22px;border:1px solid var(--hair);min-width:0}
 .cashflow{grid-area:chart;align-self:stretch}
 .budget{grid-area:budget}
-.ledger{grid-area:ledger}
+.ledger{grid-area:ledger;position:relative}
 .breakdown{grid-area:breakdown}
 .insight{grid-area:insight}
 .numbers{margin:6px 0;gap:clamp(14px,3vw,48px);flex-wrap:wrap;align-items:flex-end}

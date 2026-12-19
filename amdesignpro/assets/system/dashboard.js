@@ -356,9 +356,12 @@
  }
  function go(next){
    if(next===page)return
+   const ledger=$('.ledger')
+   const switching=['home','history'].includes(page)&&['home','history'].includes(next)
+   const change=()=>{page=next;render(true)}
    AMDesignPro.flow($('.layout'),()=>{
-     page=next
-     render(true)
+     if(switching)AMDesignPro.flow(ledger,change,{retire:true})
+     else change()
    },{retire:true})
    if(window.scrollY>0)window.scrollTo({top:0,behavior:AMDesignPro.reduced(document.body)?'instant':'smooth'})
  }

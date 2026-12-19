@@ -127,7 +127,9 @@ const url=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/das
    }
   }
   // Exercise explicit optical surfaces in isolation, including idle behavior.
-  await p.setViewportSize({width:1366,height:930})
+  // The budget rail now follows the panorama and plot. Put all six
+  // optical targets inside the viewport for the shared-context assertion.
+  await p.setViewportSize({width:1366,height:1400})
   await p.addInitScript(()=>{
     const define=customElements.define.bind(customElements)
     customElements.define=(name,C)=>{
