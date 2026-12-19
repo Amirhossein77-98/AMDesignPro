@@ -54,7 +54,7 @@ footer{padding:32px 0;font:var(--am-type-control)}
 @media(forced-colors:active){button{border:1px solid ButtonText}button[aria-pressed=true]{text-decoration:underline}}
 
 #grid{align-items:stretch}
-article{display:grid;grid-template-rows:1fr auto}
+article{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
 article:has(details[open]){align-self:start}
 @media(max-width:450px){#categories{gap:2px}#categories button{padding-inline:8px;font-size:.81rem}}
 .hero{display:grid;grid-template-columns:44% 56%;align-items:center;gap:0}
@@ -90,3 +90,8 @@ article:has(details[open]){align-self:start}
  .am:not([data-still=true]) #categories button:active{transform:scale(.96)}
  .am:not([data-still=true]) details[open] pre{animation:ad-appear var(--am-shift) var(--am-settle)}
 }
+
+@media(min-width:760px){article[data-component=data-table]{grid-column:span 2}}
+article[data-component=data-table] .preview{background:linear-gradient(125deg,var(--am-mint),var(--am-lilac))}
+article[data-component=data-table] .info p{min-height:0}
+article[data-group="5"] .preview>output:empty{display:none}
