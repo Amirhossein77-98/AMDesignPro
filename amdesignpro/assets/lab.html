@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>آزمایشگاه تعامل | AMDesignPro</title>
 <link rel="stylesheet" href="am.css">
+<link rel="stylesheet" href="system/tokens.css">
+<link rel="stylesheet" href="system/feedback.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:1rem/1.85 Vazirmatn,Tahoma,sans-serif;min-height:100vh;background-image:radial-gradient(at 10% 5%,var(--am-lilac),transparent 55%),radial-gradient(at 90% 80%,var(--am-mint),transparent 60%)}
@@ -77,6 +79,7 @@ progress{width:100%;display:block;accent-color:var(--am-action);height:14px;marg
 </section>
 <p>برای مقایسه، حالت کاهش حرکت را فعال کنید و دوباره امتحان کنید. تنظیمات فقط در همین صفحه اعمال می‌شوند.</p>
 </main>
+<script src="system/feedback.js"></script>
 <script src="system/core.js"></script>
 <script>
 const $ = id => document.getElementById(id)
@@ -119,7 +122,7 @@ function show(state){
   const [value,message,action,next]=phases[state]
   const restore=['stop','fail'].includes(document.activeElement.id)
   $('task').dataset.state=state
-  if(value!==null) document.querySelector('progress').value=value
+  AMFeedback.meter(document.querySelector('progress'),value)
   $('status').textContent=message
   $('next').textContent=action
   $('next').onclick=()=>show(next)

@@ -28,8 +28,12 @@ am-password.amd input:focus-visible{outline-offset:2px}
 }
 .ad-liquid svg{position:absolute;left:50%;top:50%;color:var(--am-good)}
 .ad-liquid path{stroke-dasharray:1;stroke-dashoffset:1}
-.ad-ink{position:absolute;inset:0;background:var(--am-mint);transform:scaleX(0);transform-origin:left;border-radius:inherit}
-.amd:dir(rtl) .ad-ink{transform-origin:right}
+.ad-ink{position:absolute;inset:0;background:var(--am-mint);transform:translateX(-100%);border-radius:inherit}
+.amd:dir(rtl) .ad-ink{transform:translateX(100%)}
+.am am-zip .ad-meter{width:85%}
+.am am-zip .ad-meter:before{transition-duration:var(--am-confirm)}
+.am am-upload .ad-ink{transition:transform var(--am-confirm) var(--am-settle)}
+.am am-upload .ad-ink:after{content:"";position:absolute;inset:auto 0 0;height:5px;border-radius:12px;background:var(--am-good)}
 .am am-upload.amd .ad-drop>svg{flex:none;width:54px}
 .am am-upload.amd .ad-drop bdi{max-width:calc(100% - 64px);text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding-inline-end:10px}
 .am am-upload.amd .ad-over .ad-liquid{outline:2px solid var(--am-good)}

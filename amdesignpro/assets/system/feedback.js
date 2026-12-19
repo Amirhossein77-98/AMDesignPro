@@ -1,0 +1,18 @@
+// The native element owns the value. The wrapper only presents it.
+(() => {
+ function meter(bar,value){
+   let rail=bar.parentElement
+   if(!rail.classList.contains('ad-meter')){
+     rail=document.createElement('span')
+     rail.className='ad-meter'
+     bar.before(rail)
+     rail.append(bar)
+   }
+   if(value==null)bar.removeAttribute('value')
+   else bar.value=Math.min(bar.max,Math.max(0,value))
+   rail.toggleAttribute('data-busy',value==null)
+   rail.toggleAttribute('data-complete',bar.position===1)
+   rail.style.setProperty('--completed',Math.max(0,bar.position)*100+'%')
+ }
+ window.AMFeedback=Object.freeze({meter})
+})()

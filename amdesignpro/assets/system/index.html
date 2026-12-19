@@ -30,11 +30,20 @@
   </div>
   <am-tide></am-tide>
 </section>
+<section class="checklist" aria-labelledby="check-title">
+ <div><strong id="check-title">آماده‌سازی برای انتشار</strong>
+ <span id="check-percent" role="status"></span>
+ <progress max="3" value="1" aria-labelledby="check-title"></progress></div>
+ <label><input type="checkbox" checked> بازبینی متن</label>
+ <label><input type="checkbox"> تست موبایل</label>
+ <label><input type="checkbox"> تأیید نهایی</label>
+</section>
 <nav id="categories" aria-label="دسته‌های کتابخانه"></nav>
 <div id="grid"></div>
 <footer>AMDesignPro · 1.4 <a href="glass.html">استودیوی اختیاری شیشه</a> <a href="../../references/library.md">راهنمای توسعه</a></footer>
 </main>
 <script src="core.js"></script>
+<script src="feedback.js"></script>
 <script src="glass.js"></script>
 
 <script src="studio.js"></script>

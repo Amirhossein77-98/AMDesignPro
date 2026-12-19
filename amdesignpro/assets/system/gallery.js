@@ -90,6 +90,15 @@
      }
    }
  }
+ const list=document.querySelector('.checklist')
+ function checkProgress(){
+   const count=list.querySelectorAll(':checked').length
+   const progress=list.querySelector('progress')
+   AMFeedback.meter(progress,count)
+   $('check-percent').textContent=count===progress.max?'آمادهٔ انتشار':AMDesignPro.number(Math.round(count/progress.max*100))+'٪'
+ }
+ list.addEventListener('change',checkProgress)
+ checkProgress()
  const nav=$('categories')
  const animations=new Map()
  const boundary=()=>document.documentElement.clientHeight

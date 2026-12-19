@@ -63,9 +63,10 @@
        if(restore&&stop.hidden)main.focus()
      }
      function progress(value){
+       if(zip&&window.AMFeedback)AMFeedback.meter(bar,value)
        if(value===null){bar.removeAttribute('value');return}
        bar.value=Math.max(0,Math.min(100,value))
-       if(!zip)ink.style.transform='scaleX('+bar.value/100+')'
+       if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?1:-1)*(100-bar.value)+'%)'
        if(zip)$('.ad-zip').style.transform='translateY('+((backwards?100-bar.value:bar.value)*.30)+'px)'
      }
      function reset(){
