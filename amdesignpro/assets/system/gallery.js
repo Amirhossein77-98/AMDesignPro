@@ -69,6 +69,58 @@
    if(text)node.textContent=text
    return node
  }
+ // Illustrations belong to the demo, so importing a control never brings a scene with it.
+ const vignettes={
+  toast:`<rect x="39" y="54" width="104" height="43" rx="13" fill="#9260dd"/>
+   <g class="letter"><rect x="61" y="11" width="63" height="68" rx="10" fill="#fff9e7"/>
+   <path d="M74 29h22m-22 10h36m-36 10h29" stroke="#bd844c" stroke-width="4"/>
+   <circle cx="115" cy="15" r="6" fill="#fc7860"/></g>
+   <path d="M33 64Q31 56 40 56H68Q73 56 76 63C79 72 101 72 105 63Q108 56 113 56H141Q150 56 148 64L143 91Q141 101 130 101H51Q40 101 38 91Z" fill="#7243ca"/>
+   <path d="M76 85h29" stroke="#e9dfff" stroke-width="6"/>`,
+  'context-menu':`<path d="M34 90V30Q34 18 46 18H77L91 32H135Q147 32 147 44V88Z" fill="#d87829"/>
+   <rect class="folder-page" x="49" y="31" width="85" height="57" rx="9" fill="#fff7e7"/>
+   <g class="folder-lid"><rect x="30" y="45" width="121" height="54" rx="14" fill="#ffb949"/>
+   <path d="M48 58h28" stroke="#fff1b2" stroke-width="5"/></g>
+   <path class="pin-star" d="M138 10l6 14 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1Z" fill="#6741bb" stroke="#faf2ff" stroke-width="3"/>`,
+  switch:`<g class="ringing" stroke="currentColor" stroke-width="4" fill="none">
+   <path d="M49 31q-11 12-6 27m88-27q11 12 6 27M36 22Q20 40 29 65m115-43q16 18 7 43"/></g>
+   <g class="bell"><circle cx="90" cy="81" r="13" fill="#a7532a"/>
+   <path d="M90 16v12" stroke="#c87025" stroke-width="10"/>
+   <path d="M60 52a30 30 0 0 1 60 0c0 19 13 17 10 26q-1 5-10 5H60q-9 0-10-5c-3-9 10-7 10-26" fill="#ffb539"/>
+   <path d="M71 53q0-13 12-18" stroke="#fff4b8" stroke-width="6" fill="none"/>
+   <path d="M61 83h58" stroke="#ec832c" stroke-width="6"/></g>`,
+  modal:`<g class="publish"><rect x="45" y="17" width="78" height="82" rx="13" fill="#b798fa" transform="rotate(-12 84 58)"/>
+   <rect x="57" y="12" width="78" height="86" rx="14" fill="#fff"/>
+   <rect x="66" y="21" width="60" height="34" rx="9" fill="#f7d1ab"/>
+   <circle cx="110" cy="33" r="7" fill="#ef744d"/>
+   <path d="M66 46Q79 28 94 42T126 40V47Q126 55 118 55H74Q66 55 66 46" fill="#7259bf"/>
+   <path d="M71 68h40M71 79h21" stroke="#9682ca" stroke-width="5"/></g>
+   <circle cx="128" cy="80" r="22" fill="currentColor"/>
+   <path class="publish-arrow" d="M128 90V70m-8 8 8-8 8 8" stroke="var(--am-on-action)" stroke-width="4" fill="none"/>
+   <path class="publish-check" d="M118 80l7 7 13-14" stroke="var(--am-on-action)" stroke-width="4" fill="none"/>`,
+  theme:`<rect class="sky-window" x="10" y="12" width="160" height="86" rx="43" fill="#88ccff"/>
+   <g class="orbit"><circle cx="55" cy="52" r="25" fill="#fff49a"/><circle class="eclipse" cx="64" cy="45" r="23" fill="#44397b"/></g>
+   <path d="M22 83Q52 45 85 69T159 81Q146 99 125 99H53Q34 99 22 83" fill="#a989e2"/>
+   <path d="M33 93Q72 83 105 72T163 79Q151 99 125 99H53Z" fill="#684aa6"/>`
+ }
+ function illustrate(name,preview){
+   if(!vignettes[name])return
+   const art=element('div')
+   art.className='vignette'
+   art.setAttribute('aria-hidden','true')
+   art.innerHTML=`<svg viewBox="0 0 180 112" stroke-linecap="round">${vignettes[name]}</svg>`
+   preview.prepend(art)
+   const set=value=>art.classList.toggle('complete',value)
+   if(name==='toast'){
+     preview.addEventListener('am-show',()=>set(true))
+     preview.addEventListener('am-action',()=>set(false))
+   }
+   if(name==='modal'){
+     preview.addEventListener('am-confirm',()=>set(true))
+     preview.querySelector('.aw-launch').addEventListener('click',()=>set(false))
+   }
+   if(name==='context-menu')preview.addEventListener('am-action',e=>set(e.detail.index===1))
+ }
  for(const [name,group,title,tip,attrs,api] of entries){
    const card=element('article')
    card.dataset.group=group
@@ -172,15 +224,36 @@
      }
      if(name==='search'){
        const items=[['تابستان','تصویر'],['بودجه','سند'],['سفر','تصویر']]
+       out.className='hits'
+       const chips=items.map(([name,type])=>{
+         const chip=element('span',name)
+         chip.dataset.kind=type
+         out.append(chip)
+         return chip
+       })
+       const empty=element('span','نتیجه‌ای پیدا نشد')
+       out.append(empty)
        function results(query,filter){
-         out.textContent=items.filter(([n,t])=>(!filter||t===filter)&&n.includes(query.trim())).map(x=>x[0]).join(' · ')||'نتیجه‌ای پیدا نشد'
+         AMDesignPro.flow(out,()=>{
+           items.forEach(([n,t],i)=>chips[i].hidden=!!((filter&&t!==filter)||!n.includes(query.trim())))
+           empty.hidden=chips.some(chip=>!chip.hidden)
+         },{resize:true})
        }
        results('','')
        card.addEventListener('am-query',e=>results(e.detail.query,e.detail.filter))
      }
      if(name==='segments'){
-       out.textContent='امروز، ۳ جلسه'
-       card.addEventListener('am-change',e=>out.textContent=['امروز، ۳ جلسه','این هفته، ۱۲ جلسه','این ماه، ۴۸ جلسه'][e.detail.index])
+       const clusters=element('div')
+       clusters.className='meetings'
+       clusters.setAttribute('aria-hidden','true')
+       for(let i=0;i<48;i++)clusters.append(element('i'))
+       preview.prepend(clusters)
+       function schedule(index){
+         out.textContent=['امروز، ۳ جلسه','این هفته، ۱۲ جلسه','این ماه، ۴۸ جلسه'][index]
+         Array.from(clusters.children).forEach((dot,i)=>dot.classList.toggle('booked',i<[3,12,48][index]))
+       }
+       schedule(0)
+       card.addEventListener('am-change',e=>schedule(e.detail.index))
      }
      if(name==='switch'){
        out.textContent='خاموش'
@@ -188,9 +261,13 @@
      }
      if(name==='slider'){
        out.className='light'
-       card.addEventListener('am-input',e=>out.style.opacity=.1+e.detail.value*.009)
+       card.addEventListener('am-input',e=>{
+         out.style.opacity=.1+e.detail.value*.009
+         out.style.setProperty('--glow',.72+e.detail.value*.006)
+       })
      }
    }
+   illustrate(name,preview)
  }
  const list=document.querySelector('.checklist')
  function checkProgress(){
@@ -244,6 +321,10 @@
    box.focus()
  }
  document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&returnTo&&!$('tour').hidden&&!e.defaultPrevented&&!document.querySelector('dialog[open], [aria-expanded=true]')){
+     location.hash='catalog'
+     return
+   }
    if(!(e.metaKey||e.ctrlKey)||e.code!=='KeyK'||e.isComposing||document.querySelector('dialog[open]'))return
    e.preventDefault()
    if(!$('tour').hidden){
@@ -289,11 +370,20 @@
    tip.className='tour-tip'
    page.querySelector('.info').insertBefore(tip,page.querySelector('.example-actions'))
  }
+ // Anchor the live card to the previous location without snapshotting form values.
+ function enterCard(card,start){
+   const end=card.getBoundingClientRect()
+   const offset=axis=>Math.max(-120,Math.min(120,axis))
+   const x=start?offset(start.left+start.width/2-end.left-end.width/2):0
+   const y=start?offset(start.top+start.height/2-end.top-end.height/2):14
+   AMDesignPro.cue(card,[{translate:x+'px '+y+'px',scale:'.94',opacity:.45},{translate:'0 0',scale:'1',opacity:1}],'expand')
+ }
  function tour(){
    const name=location.hash.slice(5)
    const index=location.hash.startsWith('#try-')?order.indexOf(name):-1
    if(index<0){
      const leaving=!$('tour').hidden
+     const start=leaving&&$('grid').querySelector('article:not([hidden])')?.getBoundingClientRect()
      if(leaving){
        $('tour').hidden=true
        root.classList.remove('touring')
@@ -304,12 +394,14 @@
        returnTo=null
        target.focus({preventScroll:true})
        target.closest('article').scrollIntoView({block:'center'})
+       enterCard(target.closest('article'),start)
      }else if(location.hash==='#catalog')$('catalog').scrollIntoView()
      return
    }
    const current=pages.find(page=>page.dataset.component===name)
    if(!current)return
    const entering=$('tour').hidden
+   const start=entering&&returnTo&&current.getBoundingClientRect()
    $('tour').hidden=false
    $('up').hidden=true
    root.classList.add('touring')
@@ -323,7 +415,7 @@
    if(entering){
      swap()
      scrollTo({top:0,behavior:'instant'})
-     AMDesignPro.cue(current,[{translate:'0 14px',opacity:.35},{translate:'0 0',opacity:1}],'expand')
+     enterCard(current,start)
      if(returnTo)$('tour-next').focus({preventScroll:true})
    }
    else AMDesignPro.flow($('grid'),swap,{resize:true,retire:true})
