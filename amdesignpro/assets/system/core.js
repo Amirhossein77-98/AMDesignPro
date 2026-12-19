@@ -24,6 +24,7 @@
           return node.animate(frames,{duration,easing:'cubic-bezier(.2,.85,.22,1)'})
         }
         init({host:this,$,on,emit,signal,animate})
+        for(const button of this.querySelectorAll('button:not([type])'))button.type='button'
       }
       disconnectedCallback() {
         this.life?.abort()

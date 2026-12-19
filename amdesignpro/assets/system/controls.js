@@ -31,11 +31,12 @@
    const options=(host.getAttribute('options')||'روز|هفته|ماه').split('|')
    $('legend').textContent=host.getAttribute('label')||'بازهٔ زمانی'
    const key='period-'+crypto.getRandomValues(new Uint32Array(1))[0]
+   if(host.closest('form'))on(host.closest('form'),'reset',()=>group.style.setProperty('--position','0%'))
    group.style.setProperty('--count',options.length)
    options.forEach((text,index)=>{
      const label=document.createElement('label')
      const radio=document.createElement('input')
-     radio.type='radio';radio.name=key;radio.checked=index===0
+     radio.type='radio';radio.name=key;radio.value=text;radio.defaultChecked=index===0
      label.append(radio,text)
      group.append(label)
      on(radio,'change',()=>{

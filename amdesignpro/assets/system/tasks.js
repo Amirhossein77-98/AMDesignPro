@@ -22,7 +22,8 @@
      const zone=$('.ad-drop'),status=$('[role=status]')
      let active, selection, state='ready', backwards=false
      const demo=host.hasAttribute('demo')
-     const name=host.getAttribute('filename')||'Brand-kit.zip'
+     if(!zip&&host.getAttribute('accept'))file.accept=host.getAttribute('accept')
+     const name=host.getAttribute('filename')||'Brand-kit'
      function paint(phase,message,button){
        state=phase
        host.dataset.state=phase
@@ -59,7 +60,10 @@
          active=null
          if(ok){
            progress(100)
-           if(zip)backwards=!backwards
+           if(zip){
+             backwards=!backwards
+             $('bdi').textContent=backwards?name+'.zip':name
+           }
            paint('done',message||(zip?(backwards?'فشرده شد':'از حالت فشرده خارج شد'):'فایل ثبت شد'),zip?(backwards?'باز کردن':'فشرده‌سازی'):'انتخاب فایل دیگر')
          }else paint('failed',message||'عملیات تأیید نشد','تلاش دوباره')
        }
