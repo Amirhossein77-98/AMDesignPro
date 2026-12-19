@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمایشگاه تعامل | AMDesignPro</title>
+<link rel="stylesheet" href="am.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.85 Vazirmatn,Tahoma,sans-serif;min-height:100vh;background-image:radial-gradient(at 10% 5%,var(--am-lilac),transparent 55%),radial-gradient(at 90% 80%,var(--am-mint),transparent 60%)}
+main{max-width:48rem;margin:auto;padding:clamp(12px,4vw,32px);overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:1.55rem}h2{font-size:1.15rem}
+p,small{color:var(--am-muted)}
+header,.line,.controls,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+nav{padding:8px;border-radius:28px;margin:20px 0}
+a{color:inherit}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid var(--am-line);border-radius:24px;background:var(--am-paper);min-height:46px;min-width:46px;padding:6px 16px;max-width:100%;overflow-wrap:anywhere}
+nav button{flex:1 1 auto;border:0}
+nav [aria-pressed=true]{text-decoration:underline;background:var(--am-lilac)}
+section.am-panel{margin-block:16px;box-shadow:var(--am-shadow);padding:clamp(14px,4vw,26px)}
+#switch{background:transparent;display:flex;align-items:center;gap:12px;padding:6px;border:0}
+.track{position:relative;width:72px;height:36px;border-radius:36px;background:var(--am-muted);flex:none}
+[aria-checked=true] .track{background:var(--am-action)}
+.disc{position:absolute;inset-block-start:4px;inset-inline-start:4px;border-radius:100%;width:28px;height:28px;background:var(--am-paper);transition:transform 210ms var(--am-settle)}
+.disc:last-child{transition-duration:320ms}
+[aria-checked=true] .disc{transform:translateX(-36px)}
+.file{margin-block:18px;padding:14px;border-radius:16px;background:var(--am-lilac)}
+.file bdi{max-width:100%;font:600 .95rem/1.6 monospace}
+progress{width:100%;display:block;accent-color:var(--am-action);height:14px;margin-block:14px}
+#status{min-height:2em}
+#task[data-state=failed] #status{color:var(--am-error)}
+#task[data-state=done] .file{background:var(--am-mint)}
+#check{display:none}
+#task[data-state=done] #check{display:block}
+#check path{stroke-dasharray:1;animation:draw 180ms ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+[hidden]{display:none!important}
+#task .controls>*{flex:1 1 auto}
+.am[data-still=true] *{transition:none!important;animation:none!important}
+.am[data-still=true] button:active{transform:none!important}
+@media(prefers-reduced-motion:reduce){.disc,#check path{transition:none;animation:none}}
+@media(forced-colors:active){.track{border:1px solid ButtonText}.disc{background:ButtonText}}
+</style>
+<body class="am">
+<main>
+<header><div><small lang="en">AMDesignPro / 02</small><h1>آزمایشگاه تعامل</h1></div><a href="demo.html">باغچهٔ تمرکز</a></header>
+<nav class="am-chrome" aria-label="تنظیمات نمایش">
+<button id="dark" aria-pressed="false">تم تیره</button>
+<button id="still" aria-pressed="false">کاهش حرکت</button>
+<button id="solid" aria-pressed="false">سطح مات</button>
+</nav>
+<section class="am-panel">
+<div class="line">
+<h2 id="label">یادآوری روزانه</h2>
+<button id="switch" role="switch" aria-labelledby="label" aria-checked="false">
+<span class="track" aria-hidden="true"><span class="disc"></span><span class="disc"></span></span>
+<span id="value">خاموش</span>
+</button>
+</div>
+<p>چند بار سریع کلید را بزنید و مسیر برگشت را ببینید. این نمونه اعلان واقعی نمی‌فرستد.</p>
+</section>
+<section class="am-panel" id="task" data-state="ready">
+<h2>بارگذاری آزمایشی</h2>
+<p>خودتان رویدادهای سرور را شبیه‌سازی کنید. فایلی ارسال نمی‌شود.</p>
+<div class="file">
+<div class="line"><bdi dir="ltr">report-042.pdf</bdi>
+<svg id="check" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+<path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div>
+<progress max="100" value="0" aria-label="درصد انتقال فایل"></progress>
+<div id="status" role="status" aria-atomic="true"></div>
+</div>
+<div class="controls">
+<button class="am-cta" id="next"></button>
+<button id="fail" hidden>شبیه‌سازی خطا</button>
+<button id="stop" hidden>لغو</button>
+</div>
+</section>
+<p>برای مقایسه، حالت کاهش حرکت را فعال کنید و دوباره امتحان کنید. تنظیمات فقط در همین صفحه اعمال می‌شوند.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const settings = { dark:['theme','dark','light'], still:['still','true','false'], solid:['glass','off','on'] }
+function setOption(id,on){
+  const [key,yes,no] = settings[id]
+  document.body.dataset[key]=on ? yes : no
+  $(id).setAttribute('aria-pressed',String(on))
+}
+for (const id of Object.keys(settings)){
+  $(id).onclick=()=>setOption(id,$(id).getAttribute('aria-pressed')!=='true')
+}
+setOption('dark',matchMedia('(prefers-color-scheme: dark)').matches)
+$('switch').onclick=()=>{
+  const active=$('switch').getAttribute('aria-checked')!=='true'
+  $('switch').setAttribute('aria-checked',String(active))
+  $('value').textContent=active?'روشن':'خاموش'
+}
+// Manual events make the slow and error states reproducible offline.
+const phases={
+  ready:[0,'آمادهٔ انتقال','شروع بارگذاری','running'],
+  running:[27,'۲۷٪ منتقل شد','ادامه تا ۷۱٪','partial'],
+  partial:[71,'۷۱٪ منتقل شد','تکمیل انتقال','checking'],
+  checking:[100,'انتقال تمام شد. منتظر تأیید سرور هستیم.','تأیید سرور','done'],
+  done:[100,'فایل با موفقیت ثبت شد.','شروع نمونهٔ تازه','ready'],
+  failed:[null,'ارتباط قطع شد. ثبت فایل تأیید نشد.','تلاش دوباره','running'],
+  stopped:[0,'انتقال آزمایشی لغو شد.','شروع دوباره','running']
+}
+function show(state){
+  const [value,message,action,next]=phases[state]
+  const restore=['stop','fail'].includes(document.activeElement.id)
+  $('task').dataset.state=state
+  if(value!==null) document.querySelector('progress').value=value
+  $('status').textContent=message
+  $('next').textContent=action
+  $('next').onclick=()=>show(next)
+  $('fail').hidden=!['running','partial','checking'].includes(state)
+  $('stop').hidden=!['running','partial'].includes(state)
+  if(restore) $('next').focus()
+}
+$('fail').onclick=()=>show('failed')
+$('stop').onclick=()=>show('stopped')
+show('ready')
+</script>
+</body></html>
