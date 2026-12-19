@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سفارش‌های من | AMDesignPro</title>
+<link rel="stylesheet" href="system.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:var(--am-type-body)}
+main{width:min(94%,1060px);margin:auto;padding:20px 0 48px}
+a{color:inherit}
+header,.bar,.stats,.row,footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+.stats>div{flex:1 1 180px;border-radius:22px;padding:20px;background:var(--am-mint)}
+.stats>div:nth-child(2){background:var(--am-peach)}
+.stats>div:nth-child(3){background:var(--am-lilac)}
+.stats strong{display:block;font:var(--am-type-title);font-variant-numeric:tabular-nums}
+h1{font:var(--am-type-title)}
+h2{font:var(--am-type-section);margin:0}
+.bar{margin:20px 0;padding:16px;border-radius:22px}
+.bar>*{flex:1 1 300px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr auto;padding:16px 4px}
+.row+.row{border-top:1px solid color-mix(in srgb,var(--am-line) 40%,transparent)}
+button{font:var(--am-type-control);color:inherit;background:var(--am-canvas);border:1px solid var(--am-line);border-radius:28px;padding:8px 16px;min-height:46px;cursor:pointer;overflow-wrap:anywhere}
+.row small{display:block;color:var(--am-muted)}
+.row bdi{font:bold 1rem/1.6 monospace}
+dialog{width:min(94%,440px);background:var(--am-paper);color:var(--am-ink);border:0;border-radius:24px;max-height:88dvh;padding:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#17162988}
+#message{position:fixed;bottom:18px;inset-inline:16px;width:fit-content;max-width:90%;margin:auto;color:var(--am-paper);background:var(--am-ink);padding:14px 22px;border-radius:24px}
+#message:empty{display:none}
+#message button{margin:4px 12px;color:var(--am-ink)}
+#count{margin-bottom:12px}
+@media(max-width:780px){.row{grid-template-columns:1fr 1fr}.row button{justify-self:start}.row>*{overflow-wrap:anywhere;min-width:0}}
+@media(max-width:480px){.am .am-panel{padding:12px}.row{grid-template-columns:1fr}.stats>div{padding:14px}#message{position:static;width:100%;margin-block:12px}}
+</style>
+<body class="am" data-brand="orange">
+<main>
+<header><a href="index.html">بازگشت به کتابخانه</a><am-theme reveal></am-theme></header>
+<h1>سفارش‌های من</h1>
+<p>نمایش آزمایشی با داده‌های ساختگی. تغییرات فقط در این صفحه می‌مانند.</p>
+<section class="stats" aria-label="خلاصهٔ نتایج">
+<div>تعداد سفارش<strong id="total"></strong></div>
+<div>در حال بررسی<strong id="waiting"></strong></div>
+<div>جمع مبالغ به تومان<strong id="sum"></strong></div>
+</section>
+<div class="bar am-chrome">
+<am-search filters="در حال بررسی|پرداخت شد"></am-search>
+<am-segments label="بازهٔ ثبت سفارش" options="همه|هفته|امروز"></am-segments>
+</div>
+<div class="am-panel">
+<h2>فهرست سفارش‌ها</h2>
+<p id="count" role="status"></p>
+<div id="rows"></div>
+</div>
+<dialog aria-labelledby="title">
+<h2 id="title"></h2><p id="person"></p><p id="price"></p><p id="state"></p>
+<footer><button class="am-cta" id="pin"></button><button id="close" autofocus>بستن</button></footer>
+</dialog>
+<div id="message" role="status"></div>
+</main>
+<script src="core.js"></script><script src="controls.js"></script><script src="motion.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const orders=[
+ ['GD-000742','بهار زمانی',12500000,0,false],
+ ['GD-000741','آوا توسلی',880000,0,true],
+ ['GD-000740','رها امینی',1650000,3,true],
+ ['GD-000739','سام پارسا',2430000,6,false],
+ ['GD-000738','کیان روشن',760000,10,true]
+].map(([id,name,amount,age,paid])=>({id,name,amount,age,status:paid?'پرداخت شد':'در حال بررسی'}))
+const pinned=new Set()
+const dialog=document.querySelector('dialog')
+let query='',filter='',period=0,active,opener
+function paint(){
+ const list=orders.filter(item=>item.age<=[Infinity,6,0][period]&&(!filter||item.status===filter)&&
+  (item.name.includes(query)||item.id.includes(query.toUpperCase())))
+ $('rows').replaceChildren()
+ const n=AMDesignPro.number
+ $('total').textContent=n(list.length)
+ $('waiting').textContent=n(list.filter(x=>x.status==='در حال بررسی').length)
+ $('sum').textContent=n(list.reduce((s,x)=>s+x.amount,0))
+ $('count').textContent=(filter?filter+' · ':'')+(list.length?n(list.length)+' نتیجه':'نتیجه‌ای پیدا نشد. بازه یا فیلتر را تغییر دهید.')
+ for(const order of list){
+  const row=document.createElement('div')
+  row.className='row'
+  row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
+  const get=s=>row.querySelector(s)
+  get('bdi').textContent=order.id
+  get('small').textContent=order.name
+  get('span').textContent=order.status
+  get('strong').textContent=n(order.amount)+' تومان'
+  get('button').setAttribute('aria-label','جزئیات '+order.id)
+  get('button').onclick=()=>{
+   active=order
+   opener=get('button')
+   $('title').textContent=order.id
+   $('person').textContent=order.name
+   $('price').textContent=n(order.amount)+' تومان'
+   $('state').textContent=order.status
+   $('pin').textContent=pinned.has(order.id)?'برداشتن سنجاق':'سنجاق سفارش'
+   dialog.showModal()
+   AMMotion.enter(dialog)
+  }
+  $('rows').append(row)
+ }
+}
+document.querySelector('am-search').addEventListener('am-query',e=>{
+ query=e.detail.query.trim();filter=e.detail.filter;paint()
+})
+document.querySelector('am-segments').addEventListener('am-change',e=>{period=e.detail.index;paint()})
+$('close').onclick=()=>dialog.close()
+$('pin').onclick=()=>{
+ const id=active.id
+ const add=!pinned.has(id)
+ if(add)pinned.add(id)
+ else pinned.delete(id)
+ dialog.close()
+ $('message').textContent=id+(add?' سنجاق شد':' از سنجاق‌ها برداشته شد')
+ const undo=document.createElement('button')
+ undo.textContent='بازگردانی'
+ undo.onclick=()=>{
+   if(add)pinned.delete(id)
+   else pinned.add(id)
+   $('message').replaceChildren()
+   if(opener?.isConnected)opener.focus()
+   else document.querySelector('am-search input').focus()
+ }
+ $('message').append(undo)
+ AMMotion.enter($('message'))
+}
+paint()
+</script></body></html>
