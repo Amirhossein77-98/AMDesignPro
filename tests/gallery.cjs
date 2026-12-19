@@ -27,6 +27,12 @@ const path=require('node:path')
    }
   }
   await p.evaluate(()=>document.documentElement.style.fontSize='100%')
+  const checks=q('.checklist input')
+  await checks.nth(1).click()
+  await checks.nth(2).press('Space')
+  assert.equal(await q('.checklist progress').evaluate(bar=>bar.position),1)
+  await checks.first().click()
+  assert.equal(await q('.checklist progress').evaluate(bar=>bar.value),2)
   await click('#categories button:nth-child(2)')
   assert.equal(await q('article:visible').count(),3)
   await click('#categories button:first-child')
