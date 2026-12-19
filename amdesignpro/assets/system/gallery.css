@@ -88,7 +88,11 @@ article:has(details[open]){align-self:start}
 }
 @media(prefers-reduced-motion:no-preference){
  .am:not([data-still=true]) #categories button:active{transform:scale(.96)}
- .am:not([data-still=true]) details[open] pre{animation:ad-appear var(--am-shift) var(--am-settle)}
+ .am:not([data-still=true]) details::details-content{
+   interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
+   transition:block-size 320ms var(--am-settle),opacity 190ms,content-visibility 320ms allow-discrete
+ }
+ .am:not([data-still=true]) details[open]::details-content{block-size:auto;opacity:1}
 }
 
 @media(min-width:760px){article[data-component=data-table]{grid-column:span 2}}

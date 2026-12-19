@@ -106,16 +106,18 @@
    })
    function choose(i,first=false){
      if(!first&&active===i)return
-     const dir=(i>active?1:-1)*(host.matches(':dir(rtl)')?-1:1)
      active=i
+     const update=()=>{
      buttons.forEach((b,n)=>{
        b.tabIndex=n===i?0:-1
        b.setAttribute('aria-selected',String(n===i))
        panels[n].hidden=n!==i
      })
      nav.style.setProperty('--slot',(host.matches(':dir(rtl)')?-1:1)*i*100+'%')
-     if(!first){
-       animate(panels[i],[{transform:'translateX('+dir*16+'px)',opacity:.2},{transform:'none',opacity:1}])
+     }
+     if(first)update()
+     else{
+       AMDesignPro.flow($('.aw-panels'),update,{resize:true,retire:true})
        emit('change',{index:i,text:labels[i]})
      }
    }
@@ -151,9 +153,10 @@
    })
    function choose(i,init=false){
      buttons.forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
-     view.replaceChildren(el('strong',pages[i]),el('small',notes[i]||''))
-     if(!init){
-       animate(view,[{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}])
+     const update=()=>view.replaceChildren(el('strong',pages[i]),el('small',notes[i]||''))
+     if(init)update()
+     else{
+       AMDesignPro.flow(view,update)
        emit('change',{index:i,text:pages[i]})
      }
    }
@@ -237,19 +240,37 @@
      on(b,'click',()=>{close();emit('action',{index,text})})
      return b
    })
+   let motion,anchor
+   function move(open){
+     const style=getComputedStyle(menu)
+     const rest={opacity:1,transform:'none'}
+     const folded={opacity:0,transform:'translateY(-5px) scale(.94,.87)'}
+     const from=motion?{opacity:style.opacity,transform:style.transform}:open?folded:rest
+     motion?.cancel()
+     motion=null
+     const settle=()=>{
+       if(!open){
+         if(menu.hidePopover&&menu.matches(':popover-open'))menu.hidePopover()
+         menu.hidden=true
+       }
+     }
+     if(!menu.isConnected||AMDesignPro.reduced(host)||!menu.animate)return settle()
+     const next=menu.animate([from,open?rest:folded],{duration:open?265:145,easing:'cubic-bezier(.2,.78,.18,1)'})
+     motion=next
+     next.onfinish=()=>{if(motion===next){motion=null;settle()}}
+   }
    function close(restore=true){
-     if(menu.hidden)return
+     if(menu.hidden||menu.inert)return
      trigger.setAttribute('aria-expanded','false')
-     if(menu.hidePopover)menu.hidePopover()
-     menu.hidden=true
+     menu.inert=true
+     move(false)
      if(restore)trigger.focus({preventScroll:true})
    }
-   let anchor
    function open(point){
-     if(!menu.hidden)close(false)
+     menu.inert=false
      anchor=trigger.getBoundingClientRect()
      menu.hidden=false
-     menu.showPopover?.()
+     if(menu.showPopover&&!menu.matches(':popover-open'))menu.showPopover()
      trigger.setAttribute('aria-expanded','true')
      const r=trigger.getBoundingClientRect(),x=point?.clientX??r.left+r.width/2,y=point?.clientY??r.bottom
      const w=menu.offsetWidth,h=menu.offsetHeight
@@ -257,10 +278,9 @@
      const top=Math.max(8,Math.min(innerHeight-h-8,y+h+12<=innerHeight?y+5:(point?y:r.top)-h-5))
      Object.assign(menu.style,{left:left+'px',top:top+'px',transformOrigin:(x-left)+'px '+(y-top)+'px'})
      items[0].focus({preventScroll:true})
-     animate(menu,[{opacity:0,transform:'scale(.72,.5)'},{opacity:1,transform:'scale(1.015)',offset:.76},{transform:'none'}],320)
-     items.forEach((item,i)=>animate(item,[{opacity:0,transform:'translateY(10px)'},{opacity:0,offset:Math.min(.38,i*.08)},{opacity:1,transform:'none'}],320))
+     move(true)
    }
-   on(trigger,'click',()=>menu.hidden?open():close())
+   on(trigger,'click',()=>menu.hidden||menu.inert?open():close())
    on(trigger,'contextmenu',e=>{e.preventDefault();open(e.clientX||e.clientY?e:null)})
    on(trigger,'keydown',e=>{if(e.key==='ArrowDown'||e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();open()}})
    on(menu,'keydown',e=>{
@@ -358,6 +378,7 @@
      $('.aw-month b').textContent=months[m-1]+' '+String(y).replace(/\d/g,n=>number(n))
      $('.aw-month button').disabled=first<=min
      $('.aw-month button:last-child').disabled=end>max
+     const rebuild=()=>{
      days.replaceChildren()
      const current=today()
      for(let n=first;n<end;n++){
@@ -372,6 +393,8 @@
        b.onclick=()=>draw(n,true)
        days.append(b)
      }
+     }
+     AMDesignPro.flow(days,rebuild,{items:()=>[],resize:true})
      if(focus)days.querySelector('[tabindex="0"]')?.focus({preventScroll:true})
      if(previous!=null&&(previous<first||previous>=end)){
        animate(days,[{opacity:.25,transform:'translateX('+(previous<first?-16:16)+'px)'},{opacity:1,transform:'none'}])

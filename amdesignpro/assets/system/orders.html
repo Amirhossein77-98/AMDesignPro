@@ -32,6 +32,14 @@ dialog::backdrop{background:#17162988}
 #count{margin-bottom:12px}
 @media(max-width:780px){.row{grid-template-columns:1fr 1fr}.row button{justify-self:start}.row>*{overflow-wrap:anywhere;min-width:0}}
 @media(max-width:480px){.am .am-panel{padding:12px}.row{grid-template-columns:1fr}.stats>div{padding:14px}#message{position:static;width:100%;margin-block:12px}}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-still=true]) dialog{
+  opacity:0;transform:translateY(10px) scale(.97);
+  transition:opacity .18s,transform .24s var(--am-settle),display .24s allow-discrete,overlay .24s allow-discrete
+ }
+ body:not([data-still=true]) dialog[open]{opacity:1;transform:none}
+ @starting-style{body:not([data-still=true]) dialog[open]{opacity:0;transform:translateY(14px) scale(.96)}}
+}
 </style>
 <body class="am" data-brand="orange">
 <main>
@@ -74,16 +82,19 @@ let query='',filter='',period=0,active,opener
 function paint(){
  const list=orders.filter(item=>item.age<=[Infinity,6,0][period]&&(!filter||item.status===filter)&&
   (item.name.includes(query)||item.id.includes(query.toUpperCase())))
- $('rows').replaceChildren()
+ AMDesignPro.flow($('rows'),()=>{
+ const previous=new Map([...$('rows').children].map(node=>[node.dataset.id,node]))
+ let index=0
  const n=AMDesignPro.number
  $('total').textContent=n(list.length)
  $('waiting').textContent=n(list.filter(x=>x.status==='در حال بررسی').length)
  $('sum').textContent=n(list.reduce((s,x)=>s+x.amount,0))
  $('count').textContent=(filter?filter+' · ':'')+(list.length?n(list.length)+' نتیجه':'نتیجه‌ای پیدا نشد. بازه یا فیلتر را تغییر دهید.')
  for(const order of list){
-  const row=document.createElement('div')
+  const row=previous.get(order.id)||document.createElement('div')
+  previous.delete(order.id)
   row.className='row'
-  row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
+  if(!row.firstChild)row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
   const get=s=>row.querySelector(s)
   get('bdi').textContent=order.id
   get('small').textContent=order.name+(pinned.has(order.id)?' · سنجاق شده':'')
@@ -100,10 +111,13 @@ function paint(){
    $('state').textContent=order.status
    $('pin').textContent=pinned.has(order.id)?'برداشتن سنجاق':'سنجاق سفارش'
    dialog.showModal()
-   AMMotion.enter(dialog)
+
   }
-  $('rows').append(row)
+  const next=$('rows').children[index++]
+  if(next!==row)$('rows').insertBefore(row,next||null)
  }
+ previous.forEach(node=>node.remove())
+ },{resize:true})
 }
 document.querySelector('am-search').addEventListener('am-query',e=>{
  query=e.detail.query.trim();filter=e.detail.filter;paint()

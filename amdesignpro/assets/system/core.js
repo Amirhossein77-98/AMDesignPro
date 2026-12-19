@@ -183,20 +183,96 @@
     customElements.define('am-'+name,Widget)
   }
   // Reveal an in-flow panel. Read its current height before interrupting a reversal.
+  // Read presentation geometry BEFORE cancelling only the effects we own.
+  // The mutation is synchronous even for keyboard input and reduced motion.
+  const flights=new WeakMap()
+  function fly(node,frames,duration,done){
+    const effect=node.animate(frames,{duration,easing:'cubic-bezier(.22,.78,.18,1)'})
+    flights.set(node,effect)
+    effect.onfinish=effect.oncancel=()=>{
+      if(flights.get(node)!==effect)return
+      flights.delete(node)
+      done?.()
+    }
+  }
+  function stopFlight(node){
+    flights.get(node)?.cancel()
+    flights.delete(node)
+  }
+  function flow(root,change,{items=()=>root.children,resize=false,retire=false}={}){
+    const active=!reduced(root)&&root.animate&&root.isConnected&&!document.hidden
+    const snapshot=node=>{
+      const box=node.getBoundingClientRect()
+      if(!box.width||!box.height)return
+      return {box,opacity:getComputedStyle(node).opacity}
+    }
+    const before=new Map()
+    const height=resize&&active?root.offsetHeight:0
+    for(const node of items())before.set(node,active&&snapshot(node))
+    for(const node of before.keys()){
+      stopFlight(node)
+      if(retire)unpin(node)
+    }
+    if(resize)stopFlight(root)
+    change()
+    if(!active)return
+    const after=Array.from(items(),node=>[node,snapshot(node)])
+    const end=resize&&root.offsetHeight
+    const origin=retire&&root.getBoundingClientRect()
+    if(resize&&height!==end){
+      fly(root,[height,end].map(h=>({height:h+'px',overflow:'clip',boxSizing:'border-box'})),320)
+    }
+    for(const [node,to] of after){
+      const from=before.get(node)
+      if(!to){
+        // Only opt in for positioned containers with direct, retained panels.
+        if(retire&&node.hidden&&from&&inView(from.box)){
+          const b=from.box
+          node.inert=true
+          node.setAttribute('data-retiring','')
+          node.style.setProperty('--retire-x',b.left-origin.left+'px')
+          node.style.setProperty('--retire-y',b.top-origin.top+'px')
+          node.style.setProperty('--retire-w',b.width+'px')
+          node.style.setProperty('--retire-h',b.height+'px')
+          fly(node,[{opacity:from.opacity,translate:'0 0'},{opacity:0,translate:'0 -8px'}],155,()=>unpin(node))
+        }
+        continue
+      }
+      const b=to.box
+      if(!inView(b)&&!(from&&inView(from.box)))continue
+      const x=from?from.box.left-b.left:0,y=from?from.box.top-b.top:10
+      const inset=from?Math.max(0,b.height-from.box.height):0
+      if(!x&&!y&&!inset&&from?.opacity===to.opacity)continue
+      const start={translate:x+'px '+y+'px',opacity:from?from.opacity:0}
+      const finish={translate:'0 0',opacity:to.opacity}
+      if(inset){
+        start.clipPath='inset(0 0 '+inset+'px 0 round 16px)'
+        finish.clipPath='inset(0 0 0 0 round 0px)'
+      }
+      fly(node,[start,finish],from?340:240)
+    }
+  }
+  function inView(box){return box.bottom>0&&box.top<innerHeight}
+  function unpin(node){
+    if(!node.hasAttribute('data-retiring'))return
+    node.removeAttribute('data-retiring')
+    node.inert=false
+    for(const key of ['x','y','w','h'])node.style.removeProperty('--retire-'+key)
+  }
   function disclose(trigger,panel,open){
     const start=panel.hidden?0:panel.getBoundingClientRect().height
     const opacity=panel.hidden?0:getComputedStyle(panel).opacity
-    panel.getAnimations().forEach(a=>a.cancel())
+    const transform=panel.hidden?'translateY(-6px)':getComputedStyle(panel).transform
+    stopFlight(panel)
     trigger.setAttribute('aria-expanded',String(open))
     panel.inert=!open
     panel.hidden=false
     if(reduced(trigger)||!panel.animate){panel.hidden=!open;return}
     const end=open?panel.getBoundingClientRect().height:0
-    const motion=panel.animate([
-      {height:start+'px',opacity,overflow:'clip',transform:'translateY('+(start?0:-6)+'px)'},
+    fly(panel,[
+      {height:start+'px',opacity,overflow:'clip',transform},
       {height:end+'px',opacity:open?1:0,overflow:'clip',transform:'translateY('+(open?0:-6)+'px)'}
-    ],{duration:open?290:175,easing:'cubic-bezier(.22,.78,.18,1)'})
-    motion.onfinish=()=>{if(panel.inert)panel.hidden=true}
+    ],open?290:175,()=>{if(panel.inert)panel.hidden=true})
   }
   let effect
   function revealTheme(button,apply){
@@ -247,5 +323,5 @@
     ],{duration:hidden?180:320,easing:'cubic-bezier(.2,.85,.22,1)'})
     swaps.set(node,motion)
   }
-  window.AMDesignPro = Object.freeze({revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({flow,revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()
