@@ -209,7 +209,8 @@
      }
      if(e.target===trigger&&e.key==='ArrowDown'){
        e.preventDefault();toggle(true)
-       (menu.querySelector('[aria-pressed=true]')||menu.firstElementChild)?.focus()
+       const first=menu.querySelector('[aria-pressed=true]')||menu.firstElementChild
+       first?.focus()
      }else if(menu.contains(e.target)&&['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
        e.preventDefault()
        const step=(e.key==='ArrowRight'?1:-1)*(host.matches(':dir(rtl)')?-1:1)
