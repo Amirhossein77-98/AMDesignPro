@@ -1,0 +1,60 @@
+/* Controls are ordinary DOM surfaces above the optical layer. */
+.am .amd.ag-shell, .am am-studio.amd{container-type:inline-size}
+.ag-shell{display:grid;grid-template-columns:minmax(0,35%) minmax(0,65%);background:var(--am-paper);padding:10px;border-radius:32px;box-shadow:0 10px 36px -25px #2b1c6438;direction:ltr}
+.ag-stage{position:relative;isolation:isolate;grid-column:2;grid-row:1;overflow:hidden;min-height:410px;border-radius:24px;background:#462885;user-select:none;contain:layout paint}
+.ag-source,.ag-gl,.ag-object,.am .amd .ag-handle{position:absolute;top:0;left:0}
+.ag-source{width:100%;height:100%}
+.ag-gl,.ag-object{pointer-events:none}
+.ag-object{background:#f9faffb0;box-shadow:0 6px 20px #280d6066,inset 0 0 0 2px white}
+.am .amd button.ag-handle{cursor:grab;padding:0;touch-action:none;border:0;min-width:0;min-height:0;outline-offset:4px}
+.am .amd button.ag-handle:active{cursor:grabbing}
+.am .ag-stage button:focus-visible{outline:3px solid white;box-shadow:0 0 0 7px #301458}
+.ag-dock,.am .amd .ag-toggle{position:absolute;top:50%;left:50%;translate:-50% -50%;touch-action:pan-y;display:flex;align-items:center;justify-content:space-evenly;background:#110b3540;box-shadow:0 2px 18px #2211552e,inset 0 1px 1px #fffc;border-radius:80px;cursor:grab}
+.am .amd .ag-dock button{position:relative;width:33.333%;height:80px;cursor:grab;color:white;padding:0;filter:drop-shadow(0 1px 3px #160a39aa)}
+.ag-dock button[aria-pressed=true]:after{content:'';position:absolute;bottom:11px;border-radius:50%;width:5px;height:5px;background:white}
+.am .amd .ag-toggle{height:70px;min-height:44px;border:0;padding:0}
+.am .amd .ag-toggle:active{transform:none}
+.ag-toggle span:before,.ag-toggle span:after{content:'';position:absolute;top:50%;translate:-50% -50%;background:white;left:23%;width:4px;height:18px;border-radius:8px;box-shadow:0 1px 4px #25144177}
+.ag-toggle span:after{left:77%;width:15px;height:15px;border:3px solid white;background:transparent;border-radius:100%}
+.am .amd .ag-toggle[aria-checked=true]{background:rgba(7,101,79,.42)}
+.ag-render{position:absolute;left:16px;bottom:16px;pointer-events:none;color:white;font:600 12px/1.6 var(--am-family);background:#150d37c9;border-radius:20px;padding:5px 12px;display:flex;gap:8px;align-items:center}
+.ag-render:before{content:'';width:7px;height:7px;border-radius:100%;background:#f6b36d}
+[data-renderer=webgl2] .ag-render:before{background:#80f7d2}
+.ag-side{grid-column:1;grid-row:1;direction:rtl;padding:clamp(14px,2.3cqi,30px);display:flex;flex-direction:column;gap:15px;justify-content:center;min-width:0}
+.ag-title,.ag-modes,.ag-range,.ag-foot,.ag-themes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ag-title{justify-content:space-between;font:var(--am-type-caption);color:var(--am-muted)}
+.ag-title span{font:700 11px monospace;letter-spacing:1.7px;color:var(--am-action)}
+.ag-side h2{font:var(--am-type-title);margin:0}
+.ag-modes{gap:3px;border-radius:26px;background:var(--am-canvas);padding:4px}
+.am .amd .ag-modes button{padding-inline:10px;flex:1 0 auto;min-height:44px}
+.am .amd .ag-modes [aria-pressed=true],.am .amd .ag-compare[aria-pressed=true]{background:var(--am-action);color:var(--am-on-action)}
+.ag-hint{margin:0;font:var(--am-type-control);color:var(--am-muted);min-height:3.5em}
+.ag-range,.ag-foot,.ag-themes{font:var(--am-type-control)}
+.ag-range input,.ag-foot input{min-height:44px;min-width:0;flex:1;width:95px;accent-color:var(--am-action);cursor:pointer}
+.ag-range output{font:600 14px monospace}
+.am .amd .ag-themes button{width:44px;height:44px;min-height:44px;padding:4px;border:4px solid var(--am-paper);box-shadow:0 0 0 1px var(--am-line)}
+.ag-themes button[data-art=coral]{background:linear-gradient(130deg,#585afa,#bba7ff 46%,#ff5662 50%,#ffb761)}
+.ag-themes button[data-art=dusk]{background:linear-gradient(135deg,#090a30,#7732ee,#72f3ff)}
+.ag-themes button[data-art=grid]{background:repeating-linear-gradient(90deg,#24345f 0 1px,transparent 1px 8px),repeating-linear-gradient(0deg,#24345f 0 1px,#e2e4fc 1px 8px)}
+.am .amd .ag-themes [aria-pressed=true]{box-shadow:0 0 0 2px var(--am-action)}
+.am .amd .ag-themes button.ag-pick{width:auto;min-height:44px;height:auto;padding-inline:10px;background:var(--am-paper)}
+.ag-foot{justify-content:space-between;align-items:flex-start}
+.am .amd button.ag-compare{background:var(--am-canvas)}
+.ag-foot details{flex:1}
+.ag-foot summary{padding:10px;min-height:44px}
+.ag-foot label{display:flex;align-items:center;gap:8px}
+.ag-foot input[type=checkbox]{flex:none;width:20px}
+.ag-status:empty{display:none}
+@container(max-width:960px){
+ .ag-shell{grid-template-columns:minmax(0,43%) minmax(0,57%)}
+}
+@container(max-width:740px){
+ .ag-shell{display:flex;flex-direction:column;border-radius:24px}
+ .ag-stage{min-height:0;height:clamp(264px,70cqi,340px);border-radius:18px}
+ .ag-side{gap:10px;padding:12px 6px}
+ .ag-hint{min-height:0}
+ .ag-render{bottom:10px;left:10px}
+ .am .amd .ag-modes button{padding-inline:8px}
+}
+@media(forced-colors:active){.ag-object{border:3px solid ButtonText}}
+.am[data-glass=off] .ag-object{background:var(--am-paper)}
