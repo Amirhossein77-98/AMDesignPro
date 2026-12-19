@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-body.am{margin:0;--purple:#6846e9;--teal:#008572;--hair:#e9e8f1;--soft:#f4f3f9;--am-canvas:#f6f6fb;--am-ink:#1a1933;--am-muted:#67657e;--am-action:#5e41df;--am-on-action:white;font:var(--am-type-body);background:var(--am-canvas)}
-body.am[data-theme=dark]{--purple:#bbadff;--teal:#55ddc0;--soft:#20243a;--hair:#34374d;--am-canvas:#101322;--am-paper:#1a1e32;--am-ink:#f7f6ff;--am-muted:#b8b9d0;--am-action:#bcaeff;--am-on-action:#171136}
+body.am{margin:0;--am-paper:#fffef9;--am-lilac:#d9ede5;--ad-tint:#04272982;--purple:#087366;--teal:#c45832;--hair:#d4dfd9;--soft:#e5eee9;--am-canvas:#f6f6ef;--am-ink:#0c3436;--am-muted:#506865;--am-action:#075e56;--am-on-action:white;font:var(--am-type-body);background:var(--am-canvas)}
+body.am[data-theme=dark]{--am-lilac:#234448;--purple:#75e5bd;--teal:#ffb18a;--soft:#16343b;--hair:#284447;--am-canvas:#091d21;--am-paper:#10282c;--am-ink:#f6faf2;--am-muted:#a5c5be;--am-action:#8ae6cf;--am-on-action:#082b2a}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 button,a,input,select{-webkit-tap-highlight-color:transparent}
@@ -27,7 +27,7 @@ nav svg{stroke-width:1.8}
 .month{border-radius:32px;padding:0 14px;gap:8px}
 select{cursor:pointer;background:var(--am-paper);min-height:44px;max-width:100%}
 .month select{border:none;font:var(--am-type-control)}
-.toolbar{margin:28px 0 22px}
+.toolbar{margin:18px 0}
 h1,h2,h3,p{margin:0}
 h1{font-size:1.65rem;line-height:1.55;font-weight:850}
 h1:focus{outline:0!important}
@@ -35,9 +35,9 @@ h2{font:var(--am-type-section);font-weight:800}
 small,.muted,footer{font:var(--am-type-caption);color:var(--am-muted)}
 a,.link{color:var(--am-action)}
 .link{padding:6px;font:var(--am-type-control)}
-.primary,.primary:hover{background:var(--am-action);color:var(--am-on-action);padding-inline:20px;box-shadow:0 5px 15px -8px #472dce}
-.layout{position:relative;display:grid;grid-template-columns:minmax(0, .84fr) minmax(0,1.16fr);gap:20px;align-items:start;grid-template-areas:"wallet chart" "budget ledger"}
-.wallet{grid-area:wallet;isolation:isolate;overflow:hidden;position:relative;color:white;min-height:318px;align-self:stretch;background:#34239d}
+.primary,.primary:hover{background:var(--am-action);color:var(--am-on-action);padding-inline:20px;box-shadow:0 5px 15px -8px #064951}
+.layout{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px 36px;align-items:start;grid-template-areas:"wallet wallet" "chart ledger" "budget ledger"}
+.wallet{grid-area:wallet;isolation:isolate;overflow:hidden;position:relative;color:white;min-height:252px;align-self:stretch;background:#092f37}
 .wallet [data-plane],.previous-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .wallet,.card{border-radius:32px;box-shadow:0 8px 27px -22px #25155040}
 .wallet-content{display:flex;flex-direction:column;height:100%;padding:24px clamp(20px,2.15vw,34px) 26px;justify-content:center}
@@ -47,7 +47,7 @@ a,.link{color:var(--am-action)}
 .funds strong{font-size:clamp(1.9rem,3vw,2.8rem);line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .wallet legend{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 .wallet am-segments{width:min(100%,338px)}
-.wallet-actions{margin-top:26px;gap:14px;flex-wrap:wrap}
+.wallet-actions{margin-top:16px;gap:14px;flex-wrap:wrap}
 .am .wallet am-action button{padding-inline:23px;font-size:.95rem}
 .am .wallet am-action button span:before{content:"↙";font:700 19px system-ui;display:inline-block;margin-inline-end:8px}
 .am .wallet #pay button span:before{content:"↗"}
@@ -67,7 +67,7 @@ a,.link{color:var(--am-action)}
 .quiet{font:var(--am-type-caption);gap:6px;color:var(--am-muted)}
 .chartbox{position:relative;direction:ltr;margin-top:10px}
 #curve{display:block;width:100%;height:138px;overflow:visible}
-.axis{display:flex;justify-content:space-between;position:absolute;inset:0 -3% auto;pointer-events:none}
+.axis{display:flex;justify-content:space-between;position:absolute;inset:0 max(-3%,-10px) auto;pointer-events:none}
 .axis button{border-radius:18px;padding:0;font:var(--am-type-caption);color:var(--am-muted);height:165px;align-items:end;pointer-events:auto;flex:1}
 .axis button:hover,.axis button:focus-visible{background:#917fff12}
 #tip{position:absolute;pointer-events:none;top:8px;transform:translateX(-50%);border-radius:19px;padding:9px 13px;box-shadow:var(--am-shadow);font:var(--am-type-caption);background:var(--am-ink);color:var(--am-paper);direction:rtl;z-index:2;max-width:75%;min-width:138px}
@@ -103,9 +103,9 @@ body[data-theme=dark] .symbol.food,body[data-theme=dark] .symbol.other{color:#ff
 .am .limits am-switch button{padding-inline:0;gap:12px}
 .am .limits am-switch button:hover{background:transparent}
 .am .limits am-slider{font:var(--am-type-control)}
-.layout[data-view=home] .ledger{align-self:stretch}
+
 @media(min-width:851px){.am am-nav.amd nav button{padding-inline:6px;min-height:49px}}
-#alert{color:var(--teal)}
+#alert{color:var(--purple)}
 #alert.high{color:var(--am-error)}
 #entries{margin-top:3px}
 .entry{width:100%;padding:10px 2px;justify-content:start;text-align:start;border-radius:18px;gap:12px}
@@ -122,9 +122,9 @@ body[data-theme=dark] .symbol.food,body[data-theme=dark] .symbol.other{color:#ff
 .symbol.shop{background:#ffe1eb;color:#af326a}
 #filters{margin:14px 0}
 #filters small{display:block;margin-top:12px}
-.layout[data-view=history]{grid-template-areas:"wallet ledger" "budget ledger"}
-.layout[data-view=plan]{grid-template-areas:"wallet budget" "insight breakdown"}
-.layout[data-view=report]{grid-template-areas:"wallet chart" "insight breakdown"}
+.layout[data-view=history]{grid-template-areas:"wallet wallet" "budget ledger"}
+.layout[data-view=plan]{grid-template-areas:"wallet wallet" "budget breakdown" "insight breakdown"}
+.layout[data-view=report]{grid-template-areas:"wallet wallet" "chart breakdown" "insight breakdown"}
 .layout[data-view=home] .budget{align-self:stretch}
 .insight .row,.group{padding:14px 0;border-bottom:1px solid var(--hair)}
 .group{position:relative;border:0;padding:0;margin-block:4px}
@@ -273,4 +273,48 @@ body[data-still=true] button:active{transform:none}
  }
  body:not([data-still=true]) .toast[hidden]{opacity:0;translate:0 14px}
  @starting-style{body:not([data-still=true]) .toast:not([hidden]){opacity:0;translate:0 14px}}
+}
+
+/* Madar — an almanac above an open ledger. */
+header{background:transparent}
+.top{min-height:70px}
+.brand{font-weight:950}
+.avatar{background:#f4c097}
+.wallet{border-radius:36px 36px 36px 86px;box-shadow:none}
+.wallet:after{content:"";pointer-events:none;position:absolute;inset:0;background:var(--ad-grain);background-size:86px;z-index:-1}
+.wallet-content{max-width:460px;padding-block:16px 22px}
+.wallet .funds{margin-bottom:12px}
+.wallet .funds strong{font-size:clamp(2rem,3.4vw,3.2rem)}
+#skyNote{position:absolute;bottom:18px;left:54px;display:flex;align-items:center;gap:8px;color:#fffef1;background:#08262dbb;border-radius:30px;padding:4px 14px}
+#skyNote:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffecae}
+.am .wallet #pay:not([data-optics]) button{background:#ffce9e;color:#38291a}
+.am .wallet #deposit:not([data-optics]) button{background:#daf9eb;color:#0b423b}
+.am .wallet am-segments fieldset>div:before{background:#e7f8ee}
+.am .wallet am-segments:not([data-optics]) label.ad-near{color:#123632}
+.card{border:0;box-shadow:none;background:none;border-radius:0;padding:0}
+.cashflow{padding:0 12px 42px}
+.ledger,.breakdown{padding-inline-start:clamp(16px,2.5vw,34px);border-inline-start:1px solid var(--hair)}
+.budget{background:var(--am-lilac);border-radius:36px 12px 36px 36px;padding:14px 24px 20px}
+.am .ring:not(.over){--start:#095f60;--middle:#249886;--end:#70cba9}
+.am[data-theme=dark] .ring:not(.over){--start:#72ebc1;--middle:#4fbda5;--end:#41b3a7}
+.limits{border-color:color-mix(in srgb,var(--am-ink) 14%,transparent)}
+.spent{margin:8px 0 16px}
+.amount.in{color:var(--purple)}
+.entry .symbol{border-radius:50% 50% 16% 50%}
+.entry .symbol.in{border-radius:50% 16% 50% 50%}
+.entry:hover{background:var(--soft)}
+@media(max-width:850px){
+ .ledger,.breakdown{padding:0;border:0}
+ .layout[data-view]{gap:28px}
+ .wallet{border-radius:28px 28px 28px 58px}
+ #skyNote{left:30px}
+}
+@media(max-width:739px){
+ #skyNote{display:none}
+ .wallet-content{padding-top:115px;max-width:none;background:linear-gradient(transparent 10%,#06252980 36%,#062529bb)}
+ .wallet .funds strong{font-size:clamp(1.35rem,7.6vw,2rem)}
+ .wallet-actions{justify-content:center}
+ .wallet am-segments{width:100%}
+ .wallet{border-radius:32px}
+ .budget{padding-inline:15px}
 }

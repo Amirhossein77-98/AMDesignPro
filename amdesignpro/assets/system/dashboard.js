@@ -348,7 +348,8 @@
    txt('#balance',cash(data.balance))
    txt('#income',cash(data.income))
    txt('#expense',cash(data.expense))
-   walletArt(account)
+   walletArt(account,month,data.entries)
+   txt('#skyNote',num(new Set(data.entries.map(t=>t.d)).size)+' روز با تراکنش در '+months[month])
    if(!route){updateBudget();curve();insights()}
    ledger(route)
    AMLiquid.realign()
