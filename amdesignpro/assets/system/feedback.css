@@ -2,7 +2,7 @@
 @media(forced-colors:none){
  .am input[type=checkbox]{
   appearance:none;display:inline-grid;place-items:center;position:relative;flex:none;
-  width:24px;height:24px;margin:0;vertical-align:middle;box-sizing:border-box;
+  width:24px;height:24px;min-height:0;margin:0;vertical-align:middle;box-sizing:border-box;
   border:2px solid var(--am-line);border-radius:8px;cursor:pointer;background:var(--am-paper);
   color:var(--am-on-action);transition:background-color var(--am-confirm) var(--am-settle),border-color var(--am-confirm),transform var(--am-shift) var(--am-spring)
  }
@@ -42,7 +42,7 @@
  transform:translateX(calc(var(--sign,-1) * (100% - var(--completed,0%))));
  transition:transform var(--am-reveal) var(--am-settle)
 }
-.ad-meter[data-complete]:before{background:linear-gradient(110deg,#56d6be,var(--am-good))}
+:is(.checklist,[data-state=done]) .ad-meter[data-complete]:before{background:linear-gradient(110deg,#56d6be,var(--am-good))}
 .ad-meter[data-busy]:before{inset-inline-end:65%;transform:none;animation:ad-scan 1.4s ease-in-out infinite alternate}
 @keyframes ad-scan{to{transform:translateX(calc(var(--sign,-1) * -185%))}}
 @media(forced-colors:active){
@@ -53,4 +53,11 @@
 .am[data-still=true] :is(input[type=checkbox],.ad-meter):before{transition:none;animation:none}
 @media(prefers-reduced-motion:reduce){
  .am input[type=checkbox],.am input[type=checkbox]:before,.am .ad-meter:before{transition:none;animation:none}
+}
+
+:is([data-state=failed],[data-state=stopped]) .ad-meter:before{background:var(--am-error);animation:none}
+.am [data-state=failed] .ad-meter[data-busy]:before,.am [data-state=stopped] .ad-meter[data-busy]:before{display:none}
+.am[data-still=true] .ad-meter[data-busy]:before{inset:0;background:repeating-linear-gradient(45deg,var(--am-action) 0 6px,transparent 6px 12px)}
+@media(prefers-reduced-motion:reduce){
+ .am .ad-meter[data-busy]:before{inset:0;background:repeating-linear-gradient(45deg,var(--am-action) 0 6px,transparent 6px 12px)}
 }

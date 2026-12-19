@@ -122,7 +122,8 @@ function show(state){
   const [value,message,action,next]=phases[state]
   const restore=['stop','fail'].includes(document.activeElement.id)
   $('task').dataset.state=state
-  AMFeedback.meter(document.querySelector('progress'),value)
+  const bar=document.querySelector('progress')
+  AMFeedback.meter(bar,value??bar.value)
   $('status').textContent=message
   $('next').textContent=action
   $('next').onclick=()=>show(next)

@@ -138,13 +138,14 @@
    const label=remaining?'مانده':'مصرف'
    const percent=masked?'••':num(Math.round(value))+'٪'
    ring.disabled=masked
+   ring.title=masked?'':remaining?'نمایش درصد مصرف':'نمایش درصد مانده'
    ring.classList.toggle('over',diff<0)
    ring.setAttribute('aria-label',label+' بودجه '+percent+'، نمایش '+(remaining?'مصرف':'مانده'))
    txt('#ratio',percent)
    ring.classList.toggle('large',percent.length>4)
    txt('#ratio-label',label)
    const arc=$('#spent-arc')
-   arc.style.strokeDashoffset=String(masked?100:100-Math.min(100,value))
+   arc.style.setProperty('--offset',String(masked?100:100-Math.min(100,value)))
    arc.style.visibility=masked||!value?'hidden':'visible'
    txt('#remainingLabel',diff<0?'بیشتر از بودجه':'ماندهٔ بودجه')
    txt('#remaining',cash(Math.abs(diff))+' تومان')

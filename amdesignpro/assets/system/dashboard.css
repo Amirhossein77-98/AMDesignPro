@@ -221,6 +221,7 @@ body[data-still=true] button:active{transform:none}
  .am:not([data-still=true]) .wallet am-action:not([data-optics]) button:active{transform:scale(.96)}
 }
 
+#spent-arc{stroke-dashoffset:var(--offset,100)}
 @starting-style{.ring #spent-arc{stroke-dashoffset:100}}
 .ring.large strong{font-size:.92rem}
 @media(min-width:380px){.ring{width:7.35rem;height:7.35rem;max-width:100%;max-height:100%}}
