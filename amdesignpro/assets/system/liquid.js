@@ -71,6 +71,15 @@
    stops.forEach((color,i)=>grad.addColorStop(i/(stops.length-1),color))
    c.fillStyle=grad;c.fillRect(0,0,w,h)
    c.strokeStyle=strong?'#ffffff65':'#ffffffa0';c.lineWidth=1
+   if(kind==='slider'){
+     const bar=document.createElement('canvas')
+     bar.width=source.width;bar.height=source.height
+     bar.getContext('2d').drawImage(source,0,0)
+     c.fillStyle=getComputedStyle(host).getPropertyValue('--am-paper').trim()||'#fff'
+     c.fillRect(0,0,w,h)
+     c.beginPath();c.roundRect(0,h/2-6,w,12,6);c.clip()
+     c.drawImage(bar,0,0,w,h)
+   }
    for(let x=-h;x<w;x+=strong?8:15){
      c.beginPath();c.moveTo(x,h);c.bezierCurveTo(x+h*.35,h*.8,x+h*.3,h*.25,x+h,0);c.stroke()
    }
@@ -92,7 +101,7 @@
    if(reduced(host)){speed=press=0}
    const dir=rtl?-1:1
    let cx=w/2,cy=h/2,rx=w/2-2,ry=h/2-2
-   if(kind==='segments'){
+   if((kind==='segments'||kind==='nav')){
      const unit=w/count
      cx=rtl?w-unit*(x+.5):unit*(x+.5)
      rx=unit/2-2
@@ -109,7 +118,7 @@
    rx=Math.max(4,rx*(1+stretch+press*.04))
    ry=Math.max(4,ry*(1-stretch*.38+press*.09))
    // Keep a fixed backing size throughout a gesture.
-   const unit=kind==='segments'?w/count:kind==='switch'?32:kind==='slider'?42:w
+   const unit=(kind==='segments'||kind==='nav')?w/count:kind==='switch'?32:kind==='slider'?42:w
    const bw=Math.ceil(unit*1.3+24),bh=Math.ceil(h*1.16+24)
    engine.use(source,v.own?v.revision:Number(source.dataset.revision||0))
    engine.size(bw,bh,1.65)
@@ -128,9 +137,10 @@
  function attach(host,signal){
    if(!window.AMGlass||!host.hasAttribute('liquid'))return
    const kind=host.localName.slice(3)
-   const selector={switch:'.ad-track',slider:'.ad-slider-bed',segments:'fieldset > div',action:'button'}[kind]
+   const selector={nav:'nav',switch:'.ad-track',slider:'.ad-slider-bed',segments:'fieldset > div',action:'button'}[kind]
    if(!selector)return
    const track=host.querySelector(selector)
+   if(!track)return
    const plane=host.closest('[data-liquid-scene]')?.querySelector('canvas[data-plane]')
    const source=plane||document.createElement('canvas')
    const out=document.createElement('canvas')
@@ -171,6 +181,33 @@
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
  for(const media of [opaque,forced])media.addEventListener('change',refresh)
+ // Keep author-provided links/buttons intact. The host owns routing and aria-current.
+ customElements.define('am-nav',class extends HTMLElement{
+   connectedCallback(){
+     this.controller=new AbortController()
+     const {signal}=this.controller
+     queueMicrotask(()=>{
+       if(signal.aborted)return
+       const track=this.querySelector('nav')
+       if(!track)return
+       const items=[...track.querySelectorAll('button,a')]
+       if(items.length<2)return
+       this.classList.add('amd')
+       const current=()=>Math.max(0,items.findIndex(b=>b.hasAttribute('aria-current')))
+       const gesture=AMDesignPro.bind(track,items.length,current,i=>items[i].click(),(x,speed,press)=>{
+         pose(this,{x,speed,press,count:items.length})
+       })
+       const observer=new MutationObserver(()=>gesture.select(current()))
+       items.forEach(b=>observer.observe(b,{attributes:true,attributeFilter:['aria-current']}))
+       attach(this,signal)
+       signal.addEventListener('abort',()=>{
+         observer.disconnect();gesture.dispose()
+         track.querySelectorAll('.ad-optical,.ad-rail').forEach(el=>el.remove())
+       },{once:true})
+     })
+   }
+   disconnectedCallback(){this.controller?.abort()}
+ })
  window.AMLiquid=Object.freeze({attach,pose,refresh,redraw,
    stats:()=>({controls:members.size,contexts:engine?.ready?1:0,frames:engine?.frames||0,
       textures:engine?.textures?.size||0,uploads:engine?.uploads||0})})
