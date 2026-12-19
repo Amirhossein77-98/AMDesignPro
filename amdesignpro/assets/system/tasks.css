@@ -12,7 +12,14 @@ am-zip[data-state=done] .ad-seal{transform:none}
 .amd[data-state=failed] [role=status]{color:var(--am-error)}
 .amd[data-state=running] button:disabled{opacity:1}
 am-password.amd{text-align:start}
-am-password.amd path{transition:d var(--am-shift) var(--am-settle)}
+am-password .ad-under{position:relative;height:36px;pointer-events:none}
+am-password .ad-tension{display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+am-password .ad-tension path{transform-origin:4px 6px;vector-effect:non-scaling-stroke}
+am-password .ad-tension path+path{transform-origin:276px 6px}
+am-password .ad-beads{position:absolute;inset:0;z-index:1}
+am-password .ad-beads i{position:absolute;top:0;width:8px;height:8px;border-radius:50%;background:var(--am-error)}
+am-password[data-valid=rejected] small{color:var(--am-error)}
+.am am-password.amd .ad-test{display:flex;margin:12px auto 0}
 am-password.amd input:focus-visible{outline-offset:2px}
 
 /* The native progress element remains available to assistive technology. */

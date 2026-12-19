@@ -223,10 +223,72 @@
  <button class="ad-eye" type="button" aria-pressed="false" aria-label="نمایش گذرواژه">
  <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
  <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="ad-slash" pathLength="1" d="M4 4L20 20"/></svg></button></div></div>
- <svg class="ad-tension" aria-hidden="true" viewBox="0 0 280 32" width="100%" height="32">
- <path fill="none" stroke="currentColor" stroke-width="2" d="M4 6Q140 6 276 6"/></svg>
- <small id="__id__" role="status"></small>`,({host,$,on,animate})=>{
-   const input=$('input'),line=$('svg.ad-tension path'),hint=$('small'),eye=$('.ad-eye')
+ <div class="ad-under">
+   <svg class="ad-tension" aria-hidden="true" viewBox="0 0 280 36" preserveAspectRatio="none" width="100%" height="36">
+     <path d="M4 6Q72 6 140 6"/><path d="M140 6Q208 6 276 6"/>
+   </svg>
+   <div class="ad-beads" aria-hidden="true"></div>
+ </div>
+ <small id="__id__" role="status"></small>`,({host,$,on,signal})=>{
+   const input=$('input'),line=$('.ad-tension'),hint=$('small'),eye=$('.ad-eye')
+   const [left,right]=line.children,beads=$('.ad-beads')
+   const tension=AMDesignPro.spring(host,signal,x=>{
+     const y=6+19*x
+     left.setAttribute('d','M4 6Q72 '+y+' 140 '+y)
+     right.setAttribute('d','M140 '+y+'Q208 '+y+' 276 6')
+   },0,23,.76)
+   let revision=0,burst=[]
+   function clearBurst(){
+     burst.forEach(a=>a.cancel())
+     burst=[]
+     beads.replaceChildren()
+   }
+   function snap(){
+     clearBurst()
+     if(reduced(host)||!line.animate||document.hidden)return
+     const motion=(node,frames,duration,delay=0)=>{
+       const effect=node.animate(frames,{duration,delay,fill:'both',easing:'linear'})
+       burst.push(effect)
+       return effect
+     }
+     // Pull the two halves down together, separate the seam, recoil, rejoin.
+     const pull=tension.value
+     tension.hold(1)
+     for(const [part,side] of [[left,1],[right,-1]]){
+       motion(part,[
+         {transform:'scaleY('+pull+')'},
+         {offset:.2,transform:'scaleY(1.35)'},
+         {offset:.29,transform:'rotate('+(side*4)+'deg) scale(.76,1.16)'},
+         {offset:.47,transform:'rotate('+(-side*5)+'deg) scale(.27,.5)'},
+         {offset:.64,transform:'rotate('+(side*2)+'deg) scale(.5,.2)'},
+         {offset:.88,transform:'scale(1,0.09)'},
+         {transform:'scale(1,.001)'}
+       ],720)
+     }
+     // Fixed dummy beads carry neither the characters nor their count.
+     const origin=input.offsetLeft+15, width=beads.offsetWidth
+     for(let i=0;i<8;i++){
+       const dot=document.createElement('i')
+       const offset=i-3.5
+       dot.style.left=(50+offset*4)+'%'
+       beads.append(dot)
+       const dx=offset*7
+       const start=(origin+i*7-width*(.5+offset*.04))+'px'
+       motion(dot,[
+         {transform:'translate('+start+',-36px) scale(.78)',opacity:1},
+         {offset:.08,transform:'translate('+start+',-21px)',opacity:1},
+         {offset:.27,transform:'translate('+(-dx*.6)+'px,24px) scale(1.14,.85)',opacity:1},
+         {offset:.42,transform:'translate('+(-dx*.7)+'px,32px) scale(.85,1.19)',opacity:1},
+         {offset:.72,transform:'translate('+dx+'px,65px)',opacity:.65},
+         {transform:'translate('+(dx*1.6)+'px,108px) scale(.5)',opacity:0}
+       ],490+(i%3)*36,Math.abs(offset)*13)
+     }
+     const owner=burst[0]
+     owner.onfinish=()=>{
+       if(owner!==burst[0])return
+       if(!signal.aborted&&host.dataset.valid==='rejected'){tension.hold(0);clearBurst()}
+     }
+   }
    function reveal(visible){
      if((input.type==='text')===visible)return
      const start=input.selectionStart,end=input.selectionEnd
@@ -241,22 +303,57 @@
    on(document,'visibilitychange',()=>{if(document.hidden)reveal(false)})
    const min=Math.max(1,parseInt(host.getAttribute('minlength'),10)||12)
    input.minLength=min
+   input.required=host.hasAttribute('required')
    input.name=host.getAttribute('name')||'password'
    function check(){
+     revision++
+     clearBurst()
      const empty=!input.value,ok=!empty&&input.validity.valid&&input.value.length>=min
-     line.setAttribute('d',!empty&&!ok?'M4 6Q140 44 276 6':'M4 6Q140 6 276 6')
+     tension.to(!empty&&!ok?1:0)
      line.style.color=empty?'var(--am-line)':ok?'var(--am-good)':'var(--am-error)'
      host.dataset.valid=empty?'empty':ok?'yes':'short'
+     input.removeAttribute('aria-invalid')
      const text=ok?'✓ طول کافی است':empty?'حداقل '+number(min)+' نویسه':number(min-input.value.length)+' نویسهٔ دیگر'
-     if(hint.textContent!==text){
-       hint.textContent=text
-       if(ok)animate(line,[{transform:'translateY(6px)'},{transform:'translateY(0)'}])
-     }
+     if(hint.textContent!==text)hint.textContent=text
    }
+   function reject(){
+     if(signal.aborted)return
+     const filled=!!input.value
+     const short=input.value.length<min
+     revision++
+     input.value=''
+     reveal(false)
+     host.dataset.valid='rejected'
+     input.setAttribute('aria-invalid','true')
+     line.style.color='var(--am-error)'
+     hint.textContent=short?'حداقل '+number(min)+' نویسه وارد کنید.':'گذرواژه پذیرفته نشد. دوباره وارد کنید.'
+     if(filled)snap()
+     input.focus({preventScroll:true})
+   }
+   // Bind rejection to an attempt. A late response must never erase a new edit.
+   host.beginAttempt=()=>{
+     const at=++revision
+     return ()=>{if(at===revision&&!signal.aborted)reject()}
+   }
+   host.reject=reject
+   on(input,'invalid',e=>{e.preventDefault();reject()})
    on(input,'input',check)
-   on(input,'blur',()=>input.setAttribute('aria-invalid',String(!input.validity.valid)))
-   on(input,'input',()=>input.removeAttribute('aria-invalid'))
+   on(input,'blur',()=>{
+     if(host.dataset.valid!=='rejected')input.setAttribute('aria-invalid',String(!input.validity.valid))
+   })
    if(input.form)on(input.form,'reset',()=>queueMicrotask(()=>{reveal(false);check()}))
+   if(host.hasAttribute('demo')){
+     const test=document.createElement('button')
+     test.type='button'
+     test.className='ad-soft ad-test'
+     test.textContent='آزمایش رد شدن رمز'
+     host.append(test)
+     on(test,'click',reject)
+     on(input,'keydown',e=>{
+       if(e.key==='Enter'&&!e.isComposing){e.preventDefault();reject()}
+     })
+   }
+   on(signal,'abort',clearBurst)
    check()
  })
 })()
