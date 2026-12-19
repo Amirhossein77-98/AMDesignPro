@@ -11,10 +11,16 @@ Make the workspace calm enough for hours of reading. Give the object under the u
 
 For component implementation read the relevant contract in [Library API](references/library.md). For a screen, compare its interaction to the [order desk](assets/system/orders.html). When the stack already has accessible primitives, translate the roles and states into those primitives. For plain web projects use the custom elements directly if appropriate. Load required CSS and scripts, wire real state, remove demo flags, and test the complete flow. Never copy gallery fixture values or substitute a timer for actual work.
 
-- Browse [12 web components](assets/system/index.html). Their templates and event handlers are in controls.js, tasks.js and media.js beside the gallery.
+- Browse [the interactive landscape and 12 web components](assets/system/index.html). Their templates and event handlers are in controls.js, tasks.js and media.js beside the gallery.
 - Use [portable tokens](assets/system/tokens.json) to map brand, type, spacing and timing. The CSS entry point is [system.css](assets/system/system.css).
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
+
+### Signature motion
+
+For a movable control, design the pickup, drag, release, catch and cancellation as separate states. Study [Tide](assets/system/tide.js) and the [shared spring](assets/system/core.js). Bind visible changes to one live coordinate. Keep the finger attached, stretch the moving surface briefly with velocity, and hand off to a spring. Preserve the previous choice until release. Allow redirection in flight. Always include an equivalent button or keyboard action and respect reduced motion.
+
+For a task, let the working object become the result. Look at the upload capsule in [tasks.js](assets/system/tasks.js). For a disclosure, animate from the trigger and return to it, as in the presence control in [media.js](assets/system/media.js). Keep identity changes local and rare. Verify the intermediate frames and a reversal, not only the settled screenshots.
 
 ## Run three passes
 

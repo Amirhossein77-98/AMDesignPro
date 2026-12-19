@@ -1,4 +1,4 @@
-# AMDesignPro 1.0
+# AMDesignPro 1.1
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
@@ -8,7 +8,7 @@ A portable UI/UX skill for coding assistants. Persian typography, readable work 
 
 ## Start here
 
-**نسخهٔ ۱٫۰** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
+**نسخهٔ ۱٫۱** — پس از خارج کردن فایل ZIP از حالت فشرده، [گالری ۱۲ کامپوننت](amdesignpro/assets/system/index.html) را باز کنید. در ابتدای صفحه، نشانگر شیشه‌ای را بین سپیده و شب بکشید و پیش از توقف جهتش را برگردانید. از بخش تنظیمات، پالت و حالت نمایش را تغییر دهید. زیر هر نمونه، کد استفاده و نوع رویداد یا تابع مربوط را ببینید.
 
 [کارگاه حرکت](amdesignpro/assets/system/motion.html) · [نمونهٔ سفارش‌ها](amdesignpro/assets/system/orders.html) · [توکن‌های طراحی](amdesignpro/assets/system/tokens.json) · [راهنمای فنی](amdesignpro/references/library.md)
 
@@ -47,7 +47,7 @@ To smoke-test, open the demo, use Tab and arrow keys to change periods, toggle t
 
 1. Edit amdesignpro/assets/system/tokens.json, then run `python3 tools/tokens.py` (Python 3.10+). Commit the generated CSS with its source.
 2. Run `python3 tools/tokens.py --check` and `python3 tests/check.py`.
-3. Run `node tests/gallery.cjs` with Playwright and Chromium available. Optional PLAYWRIGHT_PATH and CHROMIUM_PATH point to an existing Node package and browser binary. No development dependencies are needed by gallery users.
+3. Run `node tests/gallery.cjs` and `node tests/fluid.cjs` with Playwright and Chromium available. Optional PLAYWRIGHT_PATH and CHROMIUM_PATH point to an existing Node package and browser binary. No development dependencies are needed by gallery users.
 4. Check the controls with a physical touch device and screen reader before adopting them in production. For a new component include a keyboard path, actual state contract, failure and reduced-motion behavior, a standalone example and a regression test.
 
 ## Distribution

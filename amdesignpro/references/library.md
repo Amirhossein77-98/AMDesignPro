@@ -1,4 +1,4 @@
-# AMDesignPro 1.0 — web component contracts
+# AMDesignPro 1.1 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,10 +25,50 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
+## Direct manipulation in 1.1
+
+Open the gallery and drag the first glass indicator slowly through one and a half slots. The landscape changes continuously, but the selected value and announcement change only on release. Press Escape while holding to return. Try a short flick, a long pause and a reversal while the spring is settling. Compare with reduced motion enabled. The examples follow the pointer during direct input and skip decorative deformation and spring travel when motion is reduced.
+
+Use the tide element as a reference for a **single shared position**. It drives parallax, day-to-night color interpolation, the sun and moon, and the indicator. Use the same pattern for an image scrubber or a period selector whose content can be previewed locally. Do not start a network request on each frame. Keep expensive data changes behind the commit event.
+
+~~~html
+<section class="am" dir="rtl"><am-tide></am-tide></section>
+<script src="./assets/system/core.js"></script>
+<script src="./assets/system/tide.js"></script>
+~~~
+
+Use system.css as above. The gallery also has 12 individually documented examples underneath the lead scene. The original lab and garden now require system/core.js alongside their CSS.
+
+### Adapting the gesture
+
+For a custom track with three equal-width slots, supply a committed index, a commit handler and a draw callback. The track should have touch-action: pan-y. Keep native radio or button behavior for taps and keyboard users. Set the indicator width to one slot and anchor to inline-start.
+
+~~~js
+let selection = 0
+const gesture = AMDesignPro.bind(track, 3, () => selection, commit,
+  (position, velocity, pressure) => {
+    const sign = track.matches(':dir(rtl)') ? -1 : 1
+    const stretch = Math.min(.30, Math.abs(velocity) * .03)
+    marker.style.transform = 'translateX(' + sign * position * 100 +
+      '%) scale(' + (1 + stretch) + ',' + (1 + pressure * .1) + ')'
+  })
+function commit(next) {
+  selection = next
+  radios[next].checked = true
+  gesture.select(next)
+  updateReport(next)
+}
+radios.forEach((radio, i) => radio.addEventListener('change', () => commit(i)))
+// On teardown call gesture.dispose() and remove application listeners.
+~~~
+
+The renderer runs immediately on setup. Supply existing nodes before calling bind. The spring may travel slightly outside the range while settling. Clamp indices before indexing an array. The pointer path uses a four-pixel threshold, bounded short velocity projection and stale-velocity rejection. Do not place a CSS transition on transforms already driven by this loop. The library's AMMotion APIs remain useful for independent, short one-shot effects.
+
 ## Choose a script
 
 | Element | Initial input | Result and behavior |
 | --- | --- | --- |
+| tide.js · am-tide | no attributes | am-change with index and text. Four time-of-day choices, direct scrubbing and native buttons. |
 | controls.js · am-switch | label, optional checked | am-change with checked. Native button with switch state. Press Space or Enter. Host persists the preference. |
 | controls.js · am-slider | label, value from 0 to 100 | am-input with numeric value. Native range supports arrows, Home and End. Use input for preview and native change for final commit. |
 | controls.js · am-segments | label, pipe-separated options | am-change with index and text. Native radio keyboard handling. First choice initially active. Use 2–4 short labels. |
@@ -113,7 +153,7 @@ For an async page transition, wait until the destination is mounted, or choose a
 
 | Study | Where to try it | Deliberate simplification |
 | --- | --- | --- |
-| Ink-like day/night change | Theme toggle | Circular origin mask where supported |
+| Ink-like day/night change | Theme toggle | Animated organic contour from the toggle where supported |
 | Expressive app symbols | Four icon buttons | Original flat vectors with one moving detail |
 | Zipper tied to progress | Archive | Demo clock or host-provided progress |
 | Elastic validation line | Password | No duplication of entered characters |
