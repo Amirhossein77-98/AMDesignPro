@@ -452,6 +452,9 @@
    }
    const normalize=v=>String(v).trim().toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک').replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n))
    function render(){
+     AMDesignPro.flow($('.aw-scroll'),update,{items:()=>body.rows,resize:true})
+   }
+   function update(){
      const term=normalize(search.value)
      const hits=rows.filter(r=>r.cells.some(c=>normalize(c).includes(term)))
      if(sort>=0)hits.sort((a,b)=>{
@@ -462,33 +465,54 @@
      const pages=Math.max(1,Math.ceil(hits.length/limit))
      page=Math.min(pages-1,Math.max(0,page))
      visible=hits.slice(page*limit,(page+1)*limit)
-     body.replaceChildren()
-     for(const row of visible){
-       const tr=el('tr'),check=el('input'),td=el('td')
-       check.type='checkbox';check.setAttribute('aria-label','انتخاب '+row.cells[0])
-       check.onchange=()=>toggle([row],check.checked)
-       td.append(check);tr.append(td)
+     const prior=new Map([...body.rows].map(tr=>[tr.rowKey,tr]))
+     visible.forEach((row,i)=>{
+       const tr=prior.get(row.id)||el('tr')
+       prior.delete(row.id)
+       tr.rowKey=row.id
+       if(!tr.cells.length){
+         const check=el('input')
+         check.type='checkbox'
+         check.onchange=()=>toggle([{id:tr.rowKey}],check.checked)
+         tr.insertCell().append(check)
+         columns.forEach(()=>tr.insertCell())
+       }
+       tr.querySelector('input').setAttribute('aria-label','انتخاب '+row.cells[0])
        row.cells.forEach((cell,index)=>{
-         const td=el('td',typeof cell==='number'?number(cell):cell)
+         const td=tr.cells[index+1]
+         td.hidden=heads[index].hidden
+         if(td.firstChild&&td.raw===cell)return
+         td.raw=cell
+         td.textContent=typeof cell==='number'?number(cell):cell
          if(index===parseInt(host.getAttribute('progress-column'),10)&&typeof cell==='number'){
            const rail=el('span')
            rail.className='aw-mini'
            rail.style.setProperty('--percent',Math.max(0,Math.min(100,cell))+'%')
            td.append(rail)
          }
-         tr.append(td)
        })
-       body.append(tr)
-     }
+       const next=body.rows[i]
+       if(next!==tr)body.insertBefore(tr,next||null)
+     })
+     prior.forEach(tr=>tr.remove())
      if(!visible.length){
        const row=body.insertRow(),cell=row.insertCell()
-       cell.colSpan=columns.length+1;cell.textContent='نتیجه‌ای پیدا نشد'
+       cell.colSpan=heads.filter(h=>!h.hidden).length+1;cell.textContent='نتیجه‌ای پیدا نشد'
      }
      $('.aw-pages span').textContent=number(page+1)+' از '+number(pages)+' · '+number(hits.length)+' ردیف'
      $('.aw-pages button').disabled=!page
      $('.aw-pages button:last-child').disabled=page+1===pages
      sync()
-     animate(body,[{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}])
+   }
+   host.setColumnVisible=(index,show)=>{
+     const head=heads[index]
+     if(!Number.isInteger(index)||!head||head.hidden===!show)return
+     if(!show&&heads.filter(h=>!h.hidden).length===1)return
+     AMDesignPro.flow($('.aw-scroll'),()=>{
+       head.hidden=!show
+       if(!show&&index===sort){sort=-1;direction=1}
+       update()
+     },{items:()=>host.querySelectorAll('th,td'),resize:true})
    }
    host.setRows=items=>{
      const ids=new Set()

@@ -99,3 +99,7 @@ article:has(details[open]){align-self:start}
 article[data-component=data-table] .preview{background:linear-gradient(125deg,var(--am-mint),var(--am-lilac))}
 article[data-component=data-table] .info p{min-height:0}
 article[data-group="5"] .preview>output:empty{display:none}
+
+.sample-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.sample-tools button{font:var(--am-type-caption);padding:6px 10px;min-height:44px;background:var(--am-paper)}
+.sample-tools [aria-pressed=true]{background:var(--am-action);color:var(--am-on-action)}

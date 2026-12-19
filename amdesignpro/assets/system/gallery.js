@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id)
  const groups=['همه','حرکت و تصویر','کنترل‌ها','فرم و فایل','ناوبری','فضای کار']
  const entries=[
-  ['data-table',5,'جدول داده‌ها','مرتب‌سازی با عنوان ستون، جست‌وجو و انتخاب چند ردیف در صفحه‌های مختلف.',' label="پروژه‌ها" columns="پروژه|مسئول|پیشرفت ٪" page-size="3" progress-column="2"','setRows([{id, cells}]) · am-selection → ids'],
+  ['data-table',5,'جدول داده‌ها','مرتب‌سازی با عنوان ستون، جست‌وجو و انتخاب چند ردیف در صفحه‌های مختلف.',' label="پروژه‌ها" columns="پروژه|مسئول|پیشرفت ٪" page-size="3" progress-column="2"','setRows([{id, cells}]) · setColumnVisible(1, false) · am-selection → ids'],
   ['date-picker',5,'تقویم شمسی','روز را انتخاب کنید یا با Page Up و Page Down ماه را تغییر دهید.',' tile name="date" value="1405-01-01"','am-change → value, iso'],
   ['chart',5,'نمودار تعاملی','ستون‌ها را لمس کنید، بازه را تغییر دهید یا با دکمهٔ چشم، اعداد را بپوشانید.',' unit="سفارش"','setSeries(week, month) · am-change → period, index'],
   ['modal',5,'پنجرهٔ محاوره‌ای','تأیید کنید یا با Escape به همان دکمه برگردید.',' label="انتشار نسخه" heading="نسخه آماده است؟" message="نسخهٔ نمایشی برای بازبینی آماده می‌شود." confirm="آماده‌سازی"','open() · close() · content · am-confirm'],
@@ -82,7 +82,35 @@
      const status=element('output')
      const show=message=>{status.textContent=message}
      if(name==='data-table'){
-       component.setRows([['مدار','آرزو',64],['رنگین','سینا',82],['سپیده','مریم',39],['باران','کیان',95],['آفتاب','نیما',17],['آبان','آرزو',73],['باغچه','هستی',58]].map((cells,id)=>({id,cells})))
+       const records=[['مدار','آرزو',64],['رنگین','سینا',82],['سپیده','مریم',39],['باران','کیان',95],['آفتاب','نیما',17],['آبان','آرزو',73],['باغچه','هستی',58]].map((cells,id)=>({id,cells}))
+       component.setRows(records)
+       let serial=records.length
+       const tools=element('div')
+       tools.className='sample-tools'
+       const add=element('button','افزودن ردیف'),remove=element('button','حذف ردیف اول'),column=element('button','ستون مسئول')
+       function refresh(){
+         component.setRows(records)
+         remove.disabled=!records.length
+       }
+       add.onclick=()=>{
+         records.unshift({id:serial++,cells:['طرح '+AMDesignPro.number(serial),'نگار',26]})
+         refresh()
+       }
+       remove.onclick=()=>{
+         const tr=component.querySelector('tbody tr')
+         const index=records.findIndex(r=>r.id===tr.rowKey)
+         if(index<0)return
+         records.splice(index,1)
+         refresh()
+       }
+       column.setAttribute('aria-pressed','true')
+       column.onclick=()=>{
+         const show=column.getAttribute('aria-pressed')!=='true'
+         component.setColumnVisible(1,show)
+         column.setAttribute('aria-pressed',String(show))
+       }
+       tools.append(add,remove,column)
+       preview.append(tools)
        card.addEventListener('am-selection',e=>show(e.detail.ids.length?'ردیف‌های انتخاب‌شده در همهٔ صفحه‌ها حفظ می‌شوند.':''))
      }
      if(name==='chart')component.setSeries([28,43,24,58,72,55,31],[120,90,175,64,92,146,85])
