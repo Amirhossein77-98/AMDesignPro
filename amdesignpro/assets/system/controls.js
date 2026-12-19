@@ -139,8 +139,15 @@
      effect=transition
      transition.ready.then(()=>{
        if(effect!==transition||reduced(host))return
-       html.animate({clipPath:[0,radius].map(r=>'circle('+r+'px at '+x+'px '+y+'px)')},
-        {duration:460,easing:'cubic-bezier(.22,.8,.2,1)',pseudoElement:'::view-transition-new(root)'})
+       // Keep identical vertex counts so the snapshot interpolates as a single contour.
+       const contour=t=>'polygon('+Array.from({length:96},(_,i)=>{
+         const a=i*Math.PI/48
+         const wave=.14*Math.sin(5*a+4*t)+.06*Math.cos(9*a-2*t)+.034*Math.sin(17*a+7*t)
+         const r=radius*1.04*t*(1+wave*Math.sin(Math.PI*t))
+         return (x+r*Math.cos(a)).toFixed(1)+'px '+(y+r*Math.sin(a)).toFixed(1)+'px'
+       }).join(',')+')'
+       html.animate({clipPath:[0,.13,.29,.5,.74,1].map(contour)},
+        {duration:590,easing:'cubic-bezier(.35,.1,.16,1)',pseudoElement:'::view-transition-new(root)'})
      }).catch(()=>{})
      transition.finished.finally(()=>{
        if(effect===transition){html.classList.remove('ad-reveal');effect=null}

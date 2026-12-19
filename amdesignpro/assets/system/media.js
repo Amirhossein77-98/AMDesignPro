@@ -83,15 +83,36 @@
  })
  define('dock',`<div class="ad-presence" hidden id="__id__"><strong>وضعیت من</strong></div>
  <div class="ad-row am-chrome"><span role="status"></span>
- <button class="ad-avatar" aria-controls="__id__" aria-label="انتخاب وضعیت" aria-expanded="false">آ<i></i></button></div>`,({host,$,on,emit,animate})=>{
+ <button class="ad-avatar" aria-controls="__id__" aria-label="انتخاب وضعیت" aria-expanded="false">آ<i></i></button></div>`,({host,$,on,emit,signal})=>{
    const menu=$('.ad-presence'),button=$('.ad-avatar')
    const names=['در دسترس','مشغول','آفلاین'],colors=['var(--am-good)','var(--am-error)','var(--am-muted)']
-   function show(open){
-     menu.hidden=!open;button.setAttribute('aria-expanded',String(open))
-     if(open){
-       menu.querySelector('[aria-pressed=true]').focus({preventScroll:true})
-       animate(menu,[{opacity:0,transform:'translateY(100px) scale(.9)'},{opacity:1,transform:'translateY(94px)'}],180)
+   let expanded=false
+   const portrait=$('.ad-avatar'), badge=$('i')
+   const panel=AMDesignPro.spring(host,signal,(x,v)=>{
+     const t=AMDesignPro.clamp(x)
+     menu.style.transform='translateY('+(94+(1-t)*53)+'px) scale('+(1+(x-t)*.7)+')'
+     menu.style.clipPath='inset('+(1-t)*83+'% '+(1-t)*62+'% 0 0 round '+(24+(1-t)*40)+'px)'
+     menu.style.opacity=String(Math.min(1,t*3.5))
+     portrait.style.transform='translateY('+(-6*t)+'px) scale('+(1+Math.min(.16,Math.abs(v)*.014))+')'
+     badge.style.transform='scale('+(1-.35*t)+')'
+     for(let i=0;i<menu.children.length;i++){
+       const item=menu.children[i]
+       const fraction=AMDesignPro.clamp(t*1.6-(menu.children.length-i-1)*.14)
+       item.style.opacity=String(fraction)
+       item.style.transform='translateY('+((1-fraction)*15)+'px)'
      }
+     if(!expanded&&x===0&&v===0)menu.hidden=true
+   },0,17,.76)
+   function show(open){
+     if(open===expanded)return
+     expanded=open
+     button.setAttribute('aria-expanded',String(open))
+     menu.inert=!open
+     if(open){
+       if(menu.hidden){menu.style.opacity='0';menu.hidden=false}
+       menu.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+     }
+     panel.to(Number(open))
    }
    function select(i){
      $('span').textContent=names[i]
@@ -104,8 +125,8 @@
      on(item,'click',()=>{select(i);show(false);button.focus();emit('change',{index:i,text})})
    })
    select(0)
-   on(button,'click',()=>show(menu.hidden))
-   on(host,'keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.stopPropagation();show(false);button.focus()}})
+   on(button,'click',()=>show(!expanded))
+   on(host,'keydown',e=>{if(e.key==='Escape'&&expanded){e.stopPropagation();show(false);button.focus()}})
    on(document,'pointerdown',e=>{if(!host.contains(e.target))show(false)})
    on(host,'focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))show(false)})
  })
@@ -115,12 +136,31 @@
   ['کیف پول','<rect class="moving" x="14" y="14" width="39" height="26" rx="5" fill="#ffd46f"/><rect x="7" y="24" width="50" height="31" rx="7"/><path d="M56 35H44v9h12" stroke="#8258cd" stroke-width="4"/>','translateY(-11px) rotate(6deg)'],
   ['پیام','<path d="M9 16Q9 9 16 9H48Q55 9 55 16V40Q55 47 48 47H30L16 57V47Q9 47 9 40Z"/><g class="moving" fill="#13816d"><circle cx="21" cy="28" r="3"/><circle cx="32" cy="28" r="3"/><circle cx="43" cy="28" r="3"/></g>','translateY(-6px) scale(1.1)']
  ]
- define('icons','<div class="ad-row"></div>',({$,on,emit,animate})=>{
+ define('icons','<div class="ad-row"></div>',({host,$,on,emit,animate,signal})=>{
    icons.forEach(([label,art,motion],index)=>{
      const btn=document.createElement('button')
      btn.setAttribute('aria-label',label)
      btn.innerHTML='<svg viewBox="0 0 64 64" width="44" height="44" fill="white" aria-hidden="true">'+art+'</svg>'
      $('div').append(btn)
+     const glyph=btn.querySelector('svg')
+     const horizontal=AMDesignPro.spring(host,signal,x=>{
+       glyph.style.transform='translateX('+x*4+'px) rotate('+x*7+'deg)'
+     },0,24,.62)
+     const vertical=AMDesignPro.spring(host,signal,y=>{
+       btn.style.translate='0 '+y+'px'
+       btn.style.scale=String(1-y*.012)
+     },0,23,.63)
+     on(btn,'pointermove',e=>{
+       if(e.pointerType!=='mouse'||AMDesignPro.reduced(host))return
+       const box=btn.getBoundingClientRect()
+       horizontal.to(2*(e.clientX-box.left)/box.width-1)
+       vertical.to(e.buttons?2:-5)
+     })
+     const rest=()=>{horizontal.to(0);vertical.to(0)}
+     on(btn,'pointerdown',()=>{if(!AMDesignPro.reduced(host))vertical.to(3)})
+     on(btn,'pointerleave',rest)
+     on(btn,'pointerup',rest)
+     on(btn,'pointercancel',rest)
      on(btn,'click',()=>{
        animate(btn.querySelector('.moving'),[{transform:'none'},{transform:motion,offset:.42},{transform:'none'}],440)
        emit('action',{index,label})
