@@ -162,7 +162,7 @@
      const b=node.getBoundingClientRect()
      if(!b.width||b.bottom<0||b.top>innerHeight)continue
      const key=node.dataset.key||node.dataset.do||node.parentElement.dataset.day||$('button',node)?.dataset.do
-     result.set(key,{node,b})
+     result.set(key,{node,b,mark:$('.symbol',node)?.getBoundingClientRect()})
      if(result.size===40)break
    }
    return result
@@ -173,11 +173,20 @@
    const old=preserve?positions(root):null
    populate()
    if(!old?.size)return
-   for(const [key,{node,b}] of positions(root)){
+   const reflow=[...old.values()].some(({node})=>node.matches('.line'))!==!!$('.line',root)
+   for(const [key,{node,b,mark:logo}] of positions(root)){
      const prev=old.get(key)
      if(prev?.node===node)continue
      const dx=prev?prev.b.left-b.left:0,dy=prev?prev.b.top-b.top:13
      if(prev&&Math.abs(dx)+Math.abs(dy)<1)continue
+     // The logo travels at its natural size while its new container settles.
+     const mark=$('.symbol',node)
+     if(reflow&&prev?.mark&&logo){
+       cue(mark,[{translate:(prev.mark.left-logo.left)+'px '+(prev.mark.top-logo.top)+'px'},
+         {translate:'0 0'}],'expand')
+       cue(node,[{opacity:.56},{opacity:1}],'shift')
+       continue
+     }
      cue(node,[{translate:dx+'px '+dy+'px',opacity:prev?.node?.className===node.className?1:.38},
        {translate:'0 0',opacity:1}],'expand')
    }
