@@ -2,14 +2,30 @@
 (() => {
   'use strict'
   const digits = new Intl.NumberFormat('fa-IR')
-  const reduced = host => matchMedia('(prefers-reduced-motion: reduce)').matches ||
+  const preference=matchMedia('(prefers-reduced-motion: reduce)')
+  const reduced = host => preference.matches ||
     !!host.closest('[data-still="true"]')
+  // One animation clock per page. Idle components never register a recurring callback.
+  const pending=new Set()
+  let scheduled=0
+  function flush(now){
+    scheduled=0
+    const batch=Array.from(pending)
+    pending.clear()
+    for(const tick of batch){
+      try{tick(now)}catch(error){queueMicrotask(()=>{throw error})}
+    }
+  }
+  function schedule(tick){
+    pending.add(tick)
+    if(!scheduled)scheduled=requestAnimationFrame(flush)
+  }
   // All positions are in logical slots, all velocities in slots per second.
   // A smaller substep keeps the solver stable across display refresh rates.
   function spring(host, signal, draw, initial=0, frequency=19, damping=.81) {
     let x=initial, v=0, target=x, frame=0, last=0
     function stop(){
-      cancelAnimationFrame(frame)
+      pending.delete(tick)
       frame=0
     }
     function hold(value,speed=0){
@@ -19,8 +35,8 @@
       draw(x,v)
     }
     function tick(now){
-      if(signal.aborted)return
-      if(reduced(host))return hold(target)
+      if(signal.aborted||!frame)return
+      if(reduced(host)||now-last>220)return hold(target)
       let dt=Math.min(.05,Math.max(.001,(now-last)/1000))
       last=now
       while(dt>0){
@@ -31,15 +47,16 @@
       }
       if(Math.abs(target-x)<.0004&&Math.abs(v)<.008)return hold(target)
       draw(x,v)
-      frame=requestAnimationFrame(tick)
+      frame=1; schedule(tick)
     }
     function to(value,speed=v){
       target=value
       v=speed
-      if(reduced(host))return hold(value)
+      if(signal.aborted)return
+      if(reduced(host)||x===target&&v===0)return hold(value)
       if(!frame){
         last=performance.now()
-        frame=requestAnimationFrame(tick)
+        frame=1; schedule(tick)
       }
     }
     signal.addEventListener('abort',stop,{once:true})
@@ -51,7 +68,7 @@
   function scrub(ctx, track, count, index, commit, paint, switchMode=false){
     const {host,signal,on}=ctx
     let drag, suppress=false, press=0, position=index(), speed=0
-    const render=()=>paint(position,reduced(host)?0:speed,reduced(host)?0:press)
+    const render=()=>{const still=reduced(host);paint(position,still?0:speed,still?0:press)}
     const travel=spring(host,signal,(x,v)=>{position=x;speed=v;render()},position)
     const pressure=spring(host,signal,x=>{press=x;render()},0,27,.72)
     const sign=()=>getComputedStyle(track).direction==='rtl'?-1:1
@@ -59,6 +76,7 @@
     const cancel=()=>{
       if(!drag)return
       const {id,moving}=drag
+      clearTimeout(drag.rest)
       suppress=moving
       drag=null
       if(track.hasPointerCapture(id))track.releasePointerCapture(id)
@@ -100,6 +118,7 @@
     on(window,'pointerup',e=>{
       if(!drag||drag.id!==e.pointerId)return
       const current=drag
+      clearTimeout(drag.rest)
       drag=null
       pressure.to(0)
       if(!current.moving){travel.to(index());return}
@@ -118,6 +137,7 @@
     // bubbles a loss from that child, which is not a cancelled drag.
     on(track,'lostpointercapture',e=>{if(e.target===track&&drag?.id===e.pointerId)cancel()})
     on(window,'blur',cancel)
+    on(signal,'abort',()=>clearTimeout(drag?.rest))
     on(document,'keydown',e=>{if(e.key==='Escape')cancel()})
     render()
     return select
