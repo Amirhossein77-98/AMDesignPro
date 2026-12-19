@@ -1,4 +1,5 @@
 """Bundle Madar's local CSS and JS into one portable no-network HTML file."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -17,7 +18,8 @@ def script(match):
     return '<script>\n'+text+'\n</script>'
 
 page = (root/'dashboard.html').read_text(encoding='utf8')
-page = page.replace('<a href="index.html">کتابخانهٔ AMDesignPro</a>', '<small>AMDesignPro · 1.3</small>')
+version = json.loads((root / 'tokens.json').read_text(encoding='utf8'))['version']
+page = page.replace('<a href="index.html">کتابخانهٔ AMDesignPro</a>', f'<small>AMDesignPro · {version}</small>')
 page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>\n'+css(m[1])+'\n</style>', page)
 page = re.sub(r'<script src="([^"]+)"></script>', script, page)
 assert not re.search(r'@import|<script src=|<link rel="stylesheet"',page)
