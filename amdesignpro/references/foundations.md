@@ -43,7 +43,7 @@ Keep bright orange for graphic energy and deepen the text-bearing fill. Use lave
 
 - Solid first. Add frosted chrome only if the underlying content creates a sense of depth. Start at 80–90% tint, 12–18 blur, 120–145% saturation, 1px inner top rim and a broad low-opacity shadow. Keep the light source consistent in RTL.
 - A liquid control may carry a narrow moving reflection or a refracted edge. Clip distortion to the background inside the control. Keep glyphs and text in a separate sharp layer. An opaque action over frosted chrome often reads better than two lenses.
-- Reserve real refraction for one small bounded lens over media or intentional texture. Use a renderer only when the stack and performance evidence justify it. Stop rendering at rest, on hidden tabs and offscreen. Recover to tinted fill on lost context. Blur alone is frost. Do not claim optical refraction for a gradient.
+- Read [the optical integration guide](optics.md) before adding the optional WebGL 2 renderer. Reserve real refraction for one small bounded lens over media or intentional texture. Use a renderer only when the stack and performance evidence justify it. Stop rendering at rest, on hidden tabs and offscreen. Recover to tinted fill on lost context. Blur alone is frost. Do not claim optical refraction for a gradient.
 - Measure the composited foreground over white, black and busy content while scrolling. Aim for 4.5:1 for all readable text, 3:1 for essential icons, boundaries and focus against adjacent colors. Increase opacity, then switch to solid if needed. Honor reduced transparency, forced colors and available power-saving settings. No stacked full-screen blur.
 
 ## Direction and data

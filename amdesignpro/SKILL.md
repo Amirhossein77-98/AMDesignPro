@@ -1,6 +1,6 @@
 ---
 name: amdesignpro
-description: "Apply AMDesignPro, a Persian-first visual and interaction language for product UI. Use when asked for AMDesignPro, the owner's signature style, طراحی به سبک من, or a fluid RTL dashboard, CRM, app shell, form or component with expressive color, frosted glass, pill navigation, animated SVG icons and interruptible motion. Includes AMDesignPro web components, design tokens, an SVG motion library and offline demos. Supports design, implementation, redesign and UX critique across web and native apps."
+description: "Apply AMDesignPro, a Persian-first visual and interaction language for product UI. Use when asked for AMDesignPro, the owner's signature style, طراحی به سبک من, or a fluid RTL dashboard, CRM, app shell, form or component with expressive color, frosted glass, pill navigation, animated SVG icons and interruptible motion. Includes AMDesignPro web components, design tokens, a bounded WebGL 2 refraction renderer, an SVG motion library and offline demos. Supports design, implementation, redesign and UX critique across web and native apps."
 ---
 
 # AMDesignPro
@@ -15,6 +15,12 @@ For component implementation read the relevant contract in [Library API](referen
 - Use [portable tokens](assets/system/tokens.json) to map brand, type, spacing and timing. The CSS entry point is [system.css](assets/system/system.css).
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
+
+### Liquid glass in 1.2
+
+For a request involving optics, Liquid Glass, a moving lens or glassy controls, open [optics](references/optics.md) and inspect [the studio](assets/system/glass.html). Decide what image lies behind the glass. If the product owns an aligned image plane, reuse [AMGlass.Lens](assets/system/glass.js) and the lifecycle in [studio.js](assets/system/studio.js). Use one small render surface for the active control. For arbitrary HTML, default to readable frosted chrome. Never represent CSS blur, a scaled SVG or a simulated highlight as physical refraction.
+
+Use real input to drive the material. Couple the local surface to press depth, release velocity and direction. Keep labels, focus rings and interaction semantics independent from the shader. A solid fallback must preserve the task. Honor reduced transparency and motion. Disable unnecessary work when hidden, idle, disconnected or missing a context. Verify the actual optical displacement using a grid or a known image and inspect the fallback separately. Report what was measured and distinguish synthetic light from real background sampling.
 
 ### Signature motion
 

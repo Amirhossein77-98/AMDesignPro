@@ -11,6 +11,10 @@ Before editing, choose at least one reproducible task and an adverse case. After
 - **Identity.** At thumbnail size can you locate the main action? In grayscale is selection clear? Which single detail expresses the verb? If the answer is “everything glows”, flatten repeated panels and leave emphasis on the current object.
 - **Delivery.** Run the project's own checks. For review, lead with blockers to access, data or completion. Then address hierarchy, interaction and polish. Mention skipped checks and why. Never average a broken task into a passing score.
 
+## Glass acceptance
+
+When using the [WebGL module](optics.md), check grid displacement, context recovery, local photo replacement, low transparency, input cancellation and static draw counts. Record the browser, backing resolution and GPU or software adapter. Verify that overlays still work without the optical context. Distinguish ordinary app work from test-only readbacks.
+
 ## Practice briefs
 
 1. Persian orders at 320px with two long statuses and a refund action. Verify amount and unit stay together, refund cannot be hit accidentally and filters work without movement.

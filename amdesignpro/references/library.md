@@ -1,4 +1,4 @@
-# AMDesignPro 1.1 — web component contracts
+# AMDesignPro 1.2 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,7 +25,11 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Direct manipulation in 1.1
+## Refractive surfaces in 1.2
+
+See [optics](optics.md) for four WebGL examples and the reusable AMGlass.Lens interface. The [standalone studio](../assets/system/glass.html) is also embedded above the gallery. The core spring solver shares one page clock. The application can add glass.js and studio.js after core.js when it needs the study. For a custom optical control, glass.js may be used independently.
+
+## Direct manipulation
 
 Open the gallery and drag the first glass indicator slowly through one and a half slots. The landscape changes continuously, but the selected value and announcement change only on release. Press Escape while holding to return. Try a short flick, a long pause and a reversal while the spring is settling. Compare with reduced motion enabled. The examples follow the pointer during direct input and skip decorative deformation and spring travel when motion is reduced.
 
@@ -68,6 +72,7 @@ The renderer runs immediately on setup. Supply existing nodes before calling bin
 
 | Element | Initial input | Result and behavior |
 | --- | --- | --- |
+| studio.js + glass.js · am-studio | local picture optional | am-select for the dock and am-toggle for the switch. Both remain usable without WebGL. |
 | tide.js · am-tide | no attributes | am-change with index and text. Four time-of-day choices, direct scrubbing and native buttons. |
 | controls.js · am-switch | label, optional checked | am-change with checked. Native button with switch state. Press Space or Enter. Host persists the preference. |
 | controls.js · am-slider | label, value from 0 to 100 | am-input with numeric value. Native range supports arrows, Home and End. Use input for preview and native change for final commit. |
@@ -160,7 +165,7 @@ For an async page transition, wait until the destination is mounted, or choose a
 | Stacked media entering a destination | Image stack | Native dialog, no simulated hardware cutout |
 | File target becoming a task | Upload | Explicit cancel and manual lab for failure |
 | Avatar status on a dock | Presence | Local disclosure with named choices |
-| Glass controls and photo lens | Slider, switch, lens | Frost and image magnification, no WebGL renderer |
+| Glass controls and photo lens | Slider, switch, lens | Frost and SVG magnification for these older controls. The new optical studio samples real artwork in WebGL 2 |
 | Joining liquid silhouettes | Motion workshop | Small SVG bridge with direct range control |
 | Persian-first dashboard and contextual search | Orders | Local data, explicit disclosure, keyboard support |
 

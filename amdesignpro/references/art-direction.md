@@ -35,7 +35,7 @@ Show the actual amount and target beside the artwork. A user should lose no info
 **Brief.** Let someone explore a photo using a small glass lens. Place the photo on a simple stage. Use a circular 108–144 lens with a restrained top highlight. Keep title, zoom value and close button outside the distorted area. At rest park the lens away from the subject.
 
 - A CSS-only implementation can show a magnified, aligned copy of the image in a clipped circle. Map pointer coordinates into the displayed image after object-fit cropping. Keep the sampled image point under the same pointer point. Describe this as magnification.
-- True optical refraction requires a displacement model. If an existing renderer is available, start with zero displacement in the center, raise it gently near the edge and clip to the lens. Verify that the image remains identifiable and the rim never samples outside the image. Avoid splitting RGB channels around text.
+- True optical refraction requires a displacement model. For [AMGlass.Lens](optics.md), start with zero displacement in the center, raise it gently near the edge and clip to the lens. Verify that the image remains identifiable and the rim never samples outside the image. Avoid splitting RGB channels around text.
 - For touch, track the grab offset to avoid jumping. Offer a labeled zoom slider and reset button. Keyboard arrows can nudge a focused lens. Hide the lens entirely if the user prefers the undistorted view.
 - In a dense app reuse only the curved highlight on a selected control. There is no reason to mount a canvas over a data table.
 
