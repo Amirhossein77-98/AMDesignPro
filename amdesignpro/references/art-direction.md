@@ -1,6 +1,6 @@
 # Art direction with concrete substitutions
 
-Start with the object's purpose. Pick one of these compositions and adapt it to the existing product. The examples use the optional am.css roles. Other stacks should map these names to local theme resources.
+Start with the object's purpose. Use the [identity exercise](continuity.md) first. Treat these compositions as examples and explore an original structure for the current task. The examples use the optional am.css roles. Other stacks should map these names to local theme resources.
 
 ## A. Quiet precision — desktop data work
 
