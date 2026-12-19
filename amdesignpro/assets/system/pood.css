@@ -19,7 +19,7 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(1.65rem,2.2vw,2.15rem);line-height:1.45;font-weight:900}
 h2{font-size:1.2rem;line-height:1.65}
 h3{font-size:1rem}
-small,#subtitle,footer,.today{font:var(--am-type-caption);color:var(--am-muted)}
+small,#subtitle,main>footer,.today{font:var(--am-type-caption);color:var(--am-muted)}
 small{display:block}
 bdi,button,article,.panel,.line>*{overflow-wrap:anywhere}
 .round{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:50%;padding:0}
@@ -31,7 +31,7 @@ bdi,button,article,.panel,.line>*{overflow-wrap:anywhere}
 .face{width:34px;height:34px;border-radius:50%}
 .symbol{width:40px;height:40px;padding:4px;border-radius:14px;background:color-mix(in srgb,currentColor 10%,#fff)}
 aside{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:var(--sidebar);padding:19px 14px 16px;overflow:auto;z-index:6;background:#201d39;color:#fdfaff;scrollbar-width:thin}
-.brand,.org,.profile,.goal span,.head,.actions,.today,header,.tools,.team,.mode,.cardtop,.cardfoot,.row,.identity,.who,.tag,.choices,.time,.sealed,footer,.tabs,#notice,.stats{display:flex;align-items:center;gap:10px}
+.brand,.org,.profile,.goal span,.head,.actions,.today,main>header,.tools,.team,.mode,.cardtop,.cardfoot,.row,.identity,.who,.tag,.choices,.time,.sealed,main>footer,.tabs,#notice,.stats{display:flex;align-items:center;gap:10px}
 .brand{padding-inline:7px;min-height:50px}
 .brand b{font-size:30px;letter-spacing:-1px}
 .brand button{margin-inline-start:auto;color:#adaaCA}
@@ -55,7 +55,7 @@ nav [aria-current],nav [aria-current]:hover{color:white;background:#6451e3;box-s
 .profile>svg:last-child{margin-inline-start:auto}
 .mobileBrand{display:none}
 main{margin-inline-start:var(--sidebar);min-height:100dvh;padding-inline:clamp(20px,2.65vw,52px);max-width:1850px}
-header{gap:20px;border-bottom:1px solid var(--edge);min-height:84px}
+main>header{gap:20px;border-bottom:1px solid var(--edge);min-height:84px}
 .search{position:relative;width:min(36vw,395px);margin-inline-end:auto}
 .am .search .ad-query{background:var(--am-paper);min-height:44px;padding-block:0;backdrop-filter:none}
 .am .search .ad-query input{min-height:44px;font-size:.9rem}
@@ -66,7 +66,7 @@ header{gap:20px;border-bottom:1px solid var(--edge);min-height:84px}
 .actions .round:hover,.team:hover,.tools>.round:hover{color:var(--am-action);background:var(--am-lilac)}
 .lit{position:relative}
 .lit:after{content:"";position:absolute;top:6px;right:9px;border:2px solid var(--am-paper);background:#f55263;width:7px;height:7px;border-radius:50%}
-.head,footer,.row{justify-content:space-between;flex-wrap:wrap}
+.head,main>footer,.row{justify-content:space-between;flex-wrap:wrap}
 .head{padding:27px 0 22px}
 #subtitle{margin-top:4px;font-size:.92rem}
 .tools{flex-wrap:wrap;gap:9px}
@@ -117,7 +117,7 @@ header{gap:20px;border-bottom:1px solid var(--edge);min-height:84px}
 .ghost{position:fixed;pointer-events:none;z-index:12;box-shadow:0 18px 38px #24164b39}
 .picked{opacity:.24}
 .drop{outline:2px dashed var(--tone);background:color-mix(in srgb,var(--tone) 16%,var(--am-paper))}
-footer{padding-block:25px}
+main>footer{padding-block:25px}
 .paper{background:var(--am-paper);box-shadow:var(--shadow);border-radius:26px;padding:12px}
 .list,.history,.setting{display:grid;gap:4px}
 .line,.related,.barLine{width:100%;text-align:start;display:grid;gap:14px;padding:14px;grid-template-columns:auto 1fr auto minmax(150px,.55fr) auto auto}
@@ -183,7 +183,7 @@ dialog::backdrop{background:#18153160;backdrop-filter:blur(4px)}
  .goal:hover .stitch g{translate:-10px 5px}
 }
 @media(prefers-reduced-motion:no-preference){
- body:not([data-still=true]) :is(button,button svg,.ticket,.symbol,.stitch g,.lane){
+ body:not([data-still=true]) :is(button,button svg,.symbol,.stitch g,.lane){
  transition:background-color var(--am-confirm),box-shadow var(--am-shift),border-color var(--am-shift),scale var(--am-press),rotate var(--am-expand) var(--am-spring),translate var(--am-shift) var(--am-settle)}
  body:not([data-still=true]) .barLine b{animation:fillBar var(--am-reveal) var(--am-settle)}
  body:not([data-still=true]) nav [aria-current] svg{animation:fold var(--am-reveal) var(--am-settle)}
@@ -238,7 +238,7 @@ dialog::backdrop{background:#18153160;backdrop-filter:blur(4px)}
  .mobileBrand svg{width:33px}
  .search{width:auto;flex:1;min-width:0}
  .search kbd,.actions [data-do=theme]{display:none}
- header{min-height:70px;gap:6px}
+ main>header{min-height:70px;gap:6px}
  .head{gap:14px;padding:16px 0}
  .tools{width:100%;gap:6px}
  .tools .primary{margin-inline-start:auto;padding-inline:13px;font-size:.82rem}
@@ -265,7 +265,7 @@ dialog::backdrop{background:#18153160;backdrop-filter:blur(4px)}
  .barLine{grid-template-columns:84px 1fr auto;padding-inline:0;font-size:.79rem}
  .job{flex-wrap:wrap;gap:6px}
  .job>button:not(.round){min-width:115px}
- footer{padding-bottom:100px}
+ main>footer{padding-bottom:100px}
  #notice{bottom:88px}
 }
 @media(max-width:370px){

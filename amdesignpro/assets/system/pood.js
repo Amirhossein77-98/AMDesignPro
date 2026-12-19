@@ -153,12 +153,12 @@
  const colors=['#6350e9','#f18039','#dc5998','#12997b']
  function warp(){
    return `<svg class="warp" viewBox="0 0 1000 86" preserveAspectRatio="none" aria-hidden="true"><defs>
-     <linearGradient id="dyestuff"><stop stop-color="#079e8a"/><stop offset=".17" stop-color="#45bfa2"/><stop offset=".31" stop-color="#df549e"/><stop offset=".45" stop-color="#ed6e99"/><stop offset=".59" stop-color="#fa8831"/><stop offset=".71" stop-color="#ffad57"/><stop offset=".84" stop-color="#8562ff"/><stop offset="1" stop-color="#493ee4"/></linearGradient></defs>
-     ${Array.from({length:20},(_,i)=>`<path stroke="url(#dyestuff)" stroke-width="${i%5===0?2.8:1.55}" opacity="${.54+i*.022}" fill="none"/>`).join('')}</svg>`
+     <linearGradient id="dyestuff-${page}"><stop stop-color="#079e8a"/><stop offset=".17" stop-color="#45bfa2"/><stop offset=".31" stop-color="#df549e"/><stop offset=".45" stop-color="#ed6e99"/><stop offset=".59" stop-color="#fa8831"/><stop offset=".71" stop-color="#ffad57"/><stop offset=".84" stop-color="#8562ff"/><stop offset="1" stop-color="#493ee4"/></linearGradient></defs>
+     ${Array.from({length:20},(_,i)=>`<path stroke="url(#dyestuff-${page})" stroke-width="${i%5===0?2.8:1.55}" opacity="${.54+i*.022}" fill="none"/>`).join('')}</svg>`
  }
  let ink,weights=[0,0,0,0]
  function weave(values){
-   const svg=$('.warp')
+   const svg=$('#'+page+' .warp')
    const paths=all('path',svg)
    const old=weights.slice(),peak=Math.max(1,...values)
    const dest=values.slice().reverse().map(v=>Math.sqrt(v/peak))
@@ -264,9 +264,10 @@
    if(!drawer.open||!detail)return
    const [kind,k]=detail
    if(kind==='deal'&&!deal(k)||kind==='client'&&!lookup(db.customers,k))return close(drawer)
-   panel(kind,k)
+   const draft=$('#log')?.elements
+   panel(kind,k,draft&&{note:draft.note.value,kind:draft.kind.value})
  }
- function panel(kind,k){
+ function panel(kind,k,draft){
    detail=[kind,k]
    const area=$('.panel',drawer)
    const d=deal(k),c=kind==='client'?lookup(db.customers,k):d&&client(d)
@@ -303,12 +304,19 @@
      drawer.scrollTop=y
      cue(area,[{opacity:.5,translate:'-12px 0'},{opacity:1,translate:'0 0'}],'shift')
    }
+   if(draft&&$('#log')){
+     $('#log').elements.note.value=draft.note
+     $('#log').elements.kind.value=draft.kind
+   }
    enhance(area)
    const log=$('#log')
    if(log)log.onsubmit=e=>{
      e.preventDefault()
      const text=log.elements.note.value.trim()
-     if(text)update('فعالیت ثبت شد',()=>record(k,text,log.elements.kind.value))
+     if(text){
+       log.elements.note.value=''
+       update('فعالیت ثبت شد',()=>record(k,text,log.elements.kind.value))
+     }
    }
    if(kind==='settings'){
      $('#dark').addEventListener('am-change',()=>theme($('#dark button')))
