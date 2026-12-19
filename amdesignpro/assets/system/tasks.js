@@ -38,40 +38,63 @@
    zone.prepend(stage)
    const parcel=stage.querySelector('.ad-parcel'),bore=stage.querySelector('i')
    const label=stage.querySelector('strong'),cargo=stage.querySelector('.ad-cargo')
+   // Fixed-width wheels keep text shaping out of the progress loop.
+   const digits=Array.from({length:10},(_,i)=>number(i)).join('\n')
+   label.innerHTML='<span><i></i></span>'.repeat(3)+'٪'
+   const wheels=[...label.querySelectorAll('i')]
+   for(const wheel of wheels)wheel.textContent=digits
    const sleeve=stage.querySelector('.ad-sleeve')
    const sign=host.matches(':dir(rtl)')?-1:1
    const pinch=(t,center)=>Math.exp(-(((t-center)/.062)**2))
    const travel=AMDesignPro.spring(host,signal,(x,v)=>{
      const t=AMDesignPro.clamp(x)
      // Approach a constriction, store strain, then release. Peak lag < 7%.
-     const load=reduced(host)?0:(pinch(t,.34)+pinch(t,.73))*Math.min(1,Math.abs(v)*9)
+     const load=v===0?0:(pinch(t,.34)+pinch(t,.73))*Math.min(1,Math.abs(v)*9)
      const position=AMDesignPro.clamp(t-.064*load)
      parcel.style.transform='translateX('+(sign*position*100)+'%)'
      bore.style.transform='translateX('+(sign*(position-1)*100)+'%)'
      sleeve.style.transform='scale('+(1-.075*load)+','+(1+.12*load)+')'
      cargo.style.transform='rotate('+(sign*(load*6-Math.min(1,Math.abs(v))*3))+'deg) scale('+(1-.07*load)+','+(1+.055*load)+')'
    },0,35,1)
-   let pending,frame=0,previous
+   let pending,frame=0,previous,visible=true
+   const observer=window.IntersectionObserver&&new IntersectionObserver(([entry])=>{
+     visible=entry.isIntersecting
+     if(!visible)travel.hold((previous??0)/100)
+     else if(pending!==undefined)draw()
+   })
+   observer?.observe(zone)
    function draw(){
      frame=0
-     if(pending===previous)return
+     if(!visible||pending===previous)return
      previous=pending
-     label.textContent=pending===null?'…':number(Math.round(pending))+'٪'
+     label.classList.toggle('ad-unknown',pending===null)
+     const value=String(Math.round(pending)).padStart(3,' ')
+     for(let i=0;i<wheels.length;i++){
+       const wheel=wheels[i]
+       if(wheel.digit===value[i])continue
+       wheel.digit=value[i]
+       wheel.style.transform='translateY(-'+(value[i]===' '?10:Number(value[i]))*18+'px)'
+     }
+     label.style.transform='translateX(-'+(value[0]===' '?value[1]===' '?9:4.5:0)+'px)'
      if(pending!==null)travel.to(pending/100)
      else travel.hold(travel.value)
    }
    function update(value){
      pending=value
+     if(!visible)return
      if(reduced(host))draw()
      else if(!frame)frame=requestAnimationFrame(draw)
    }
    function stop(){
      cancelAnimationFrame(frame)
      frame=0
-     previous=undefined
+     previous=pending=undefined
      travel.hold(0)
    }
-   signal.addEventListener('abort',()=>cancelAnimationFrame(frame),{once:true})
+   signal.addEventListener('abort',()=>{
+     observer?.disconnect()
+     cancelAnimationFrame(frame)
+   },{once:true})
    return {update,stop}
  }
  for(const zip of [false,true]){
@@ -79,7 +102,7 @@
     <div class="ad-drop">`+(zip?folder:'')+`<bdi></bdi>
     <progress value="0" max="100" aria-label="پیشرفت"></progress></div>
     <span role="status"></span>
-    <div class="ad-row"><button class="ad-fill"></button><button hidden class="ad-soft">لغو</button></div>
+    <div class="ad-row"><button type="button" class="ad-fill"></button><button type="button" hidden class="ad-soft">لغو</button></div>
     <input type="file" hidden></div>`,({host,$,on,emit,signal})=>{
      const main=$('button'), stop=$('.ad-soft'), file=$('input'), bar=$('progress')
      const zone=$('.ad-drop'),status=$('[role=status]')
@@ -113,6 +136,11 @@
      // Both rows of teeth converge at the pull. Reverse the same geometry on extraction.
      const zipper=zip&&(()=>{
        const teeth=[...zone.querySelectorAll('.ad-teeth rect')]
+       const levels=teeth.map((tooth,i)=>{
+         const y=42+(i%12)*4.85+(i<12?0:2.35)
+         tooth.setAttribute('y',y)
+         return y
+       })
        const gap=$('.ad-gap'),handle=$('.ad-zip'),pull=$('.ad-pull')
        return AMDesignPro.spring(host,signal,(position,speed)=>{
          const t=AMDesignPro.clamp(position),y=42+t*54
@@ -120,10 +148,10 @@
          const spread=split(102)
          gap.setAttribute('d','M72 '+y+'Q72 95 '+(72-spread)+' 102H'+(72+spread)+'Q72 95 72 '+y)
          teeth.forEach((tooth,i)=>{
-           const h=42+(i%12)*4.85+(i<12?0:2.35)
-           const side=i<12?-1:1
-           tooth.setAttribute('y',h)
-           tooth.setAttribute('x',69+side*(2+split(h)))
+           const x=69+(i<12?-1:1)*(2+split(levels[i]))
+           if(tooth.position===x)return
+           tooth.position=x
+           tooth.setAttribute('x',x)
          })
          handle.setAttribute('transform','translate(0 '+(y-42)+')')
          pull.setAttribute('transform','rotate('+(-Math.min(1,t*4)*58+Math.max(-24,Math.min(24,speed*15)))+' 72 42)')

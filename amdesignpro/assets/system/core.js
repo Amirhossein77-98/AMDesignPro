@@ -6,15 +6,17 @@
   const reduced = host => preference.matches ||
     !!host.closest('[data-still="true"]')
   // One animation clock per page. Idle components never register a recurring callback.
-  const pending=new Set()
+  let pending=new Set(),spare=new Set()
   let scheduled=0
   function flush(now){
     scheduled=0
-    const batch=Array.from(pending)
-    pending.clear()
+    const batch=pending
+    pending=spare
+    spare=batch
     for(const tick of batch){
       try{tick(now)}catch(error){queueMicrotask(()=>{throw error})}
     }
+    batch.clear()
   }
   function schedule(tick){
     pending.add(tick)

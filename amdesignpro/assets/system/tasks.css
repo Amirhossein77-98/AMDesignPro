@@ -38,7 +38,7 @@ am-password.amd input:focus-visible{outline-offset:2px}
 .ad-conduit{
  --shell:color-mix(in srgb,var(--am-paper) 85%,var(--am-action));
  --edge:color-mix(in srgb,var(--am-action) 58%,var(--am-paper));
- --half:min(64px,24%);
+ --half:min(76px,27%);
  position:absolute;inset:26px 0 0;display:grid;align-items:center
 }
 .ad-bore,.ad-route{grid-area:1/1;position:relative}
@@ -52,12 +52,16 @@ am-password.amd input:focus-visible{outline-offset:2px}
 .ad-parcel{height:100%}
 .ad-cargo,.ad-sleeve{position:absolute;inset-inline-start:0;translate:-50% 0}
 .ad-cargo:dir(rtl),.ad-sleeve:dir(rtl){translate:50% 0}
-.ad-sleeve{width:min(128px,180%);height:84px;opacity:0;overflow:visible}
+.ad-sleeve{width:min(128px,96%);height:84px;opacity:0;overflow:visible}
 .ad-sleeve path:first-child{fill:var(--shell)}
 .ad-sleeve path+path{stroke:var(--edge);stroke-width:2;fill:none;stroke-linecap:round}
 .ad-sleeve path:last-child{stroke:white;stroke-width:3;opacity:.85}
 .ad-cargo{display:grid;justify-items:center;align-content:center;height:100%;width:86px;color:var(--am-ink)}
 .ad-cargo svg{width:42px;height:42px}
+.ad-cargo strong span{display:inline-block;vertical-align:top;width:9px;height:18px;overflow:hidden;text-align:center}
+.ad-cargo strong i{display:block;white-space:pre;font-style:normal}
+.ad-cargo strong.ad-unknown{visibility:hidden;transform:none!important}
+.ad-cargo strong.ad-unknown:after{content:"…";visibility:visible;position:absolute;inset:0;text-align:center}
 .ad-cargo strong{font:700 14px/18px system-ui;font-variant-numeric:tabular-nums;opacity:0}
 .ad-liquid{
  position:absolute;top:calc(50% - 22px);width:72px;height:72px;display:grid;place-items:center;
