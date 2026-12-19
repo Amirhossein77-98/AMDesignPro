@@ -26,7 +26,7 @@ button{font:var(--am-type-control);color:inherit;background:var(--am-canvas);bor
 .row bdi{font:bold 1rem/1.6 monospace}
 dialog{width:min(94%,440px);background:var(--am-paper);color:var(--am-ink);border:0;border-radius:24px;max-height:88dvh;padding:24px;overflow-wrap:anywhere}
 dialog::backdrop{background:#17162988}
-#message{position:fixed;bottom:18px;inset-inline:16px;width:fit-content;max-width:90%;margin:auto;color:var(--am-paper);background:var(--am-ink);padding:14px 22px;border-radius:24px}
+#message{width:fit-content;max-width:100%;margin:12px auto;color:var(--am-paper);background:var(--am-ink);padding:14px 22px;border-radius:24px}
 #message:empty{display:none}
 #message button{margin:4px 12px;color:var(--am-ink)}
 #count{margin-bottom:12px}
@@ -50,13 +50,13 @@ dialog::backdrop{background:#17162988}
 <div class="am-panel">
 <h2>فهرست سفارش‌ها</h2>
 <p id="count" role="status"></p>
+<div id="message" role="status"></div>
 <div id="rows"></div>
 </div>
 <dialog aria-labelledby="title">
 <h2 id="title"></h2><p id="person"></p><p id="price"></p><p id="state"></p>
 <footer><button class="am-cta" id="pin"></button><button id="close" autofocus>بستن</button></footer>
 </dialog>
-<div id="message" role="status"></div>
 </main>
 <script src="core.js"></script><script src="controls.js"></script><script src="motion.js"></script>
 <script>
@@ -86,7 +86,8 @@ function paint(){
   row.innerHTML='<div><bdi dir="ltr"></bdi><small></small></div><span></span><strong></strong><button>جزئیات</button>'
   const get=s=>row.querySelector(s)
   get('bdi').textContent=order.id
-  get('small').textContent=order.name
+  get('small').textContent=order.name+(pinned.has(order.id)?' · سنجاق شده':'')
+  row.dataset.id=order.id
   get('span').textContent=order.status
   get('strong').textContent=n(order.amount)+' تومان'
   get('button').setAttribute('aria-label','جزئیات '+order.id)
@@ -111,9 +112,12 @@ document.querySelector('am-segments').addEventListener('am-change',e=>{period=e.
 $('close').onclick=()=>dialog.close()
 $('pin').onclick=()=>{
  const id=active.id
+ const prior=opener
+ const update=()=>{for(const row of $('rows').children){if(row.dataset.id===id)row.querySelector('small').textContent=orders.find(o=>o.id===id).name+(pinned.has(id)?' · سنجاق شده':'')}}
  const add=!pinned.has(id)
  if(add)pinned.add(id)
  else pinned.delete(id)
+ update()
  dialog.close()
  $('message').textContent=id+(add?' سنجاق شد':' از سنجاق‌ها برداشته شد')
  const undo=document.createElement('button')
@@ -122,7 +126,8 @@ $('pin').onclick=()=>{
    if(add)pinned.delete(id)
    else pinned.add(id)
    $('message').replaceChildren()
-   if(opener?.isConnected)opener.focus()
+   update()
+   if(prior?.isConnected)prior.focus()
    else document.querySelector('am-search input').focus()
  }
  $('message').append(undo)
