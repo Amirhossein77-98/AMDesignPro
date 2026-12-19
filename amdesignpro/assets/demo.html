@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>باغچهٔ تمرکز | AMDesignPro</title>
+<link rel="stylesheet" href="am.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;font:1rem/1.8 Vazirmatn,Tahoma,sans-serif;
+background-image:radial-gradient(ellipse at 82% 22%,var(--am-mint),transparent 50%),radial-gradient(ellipse at 5% 75%,var(--am-lilac),transparent 55%)}
+main{max-width:40rem;margin:auto;padding:clamp(1rem,6vh,5rem) min(1rem,5vw)}
+header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+button{font:inherit;color:inherit;cursor:pointer}
+header button{border:0;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+svg{display:block}
+h1{font-size:1.5rem;margin:0}
+small,p{color:var(--am-muted);margin:0}
+fieldset{position:relative;isolation:isolate;border:none;margin:1.5rem 0 1rem;padding:0;border-radius:36px;display:grid;grid-template-columns:repeat(3,1fr);min-inline-size:0}
+fieldset:before{content:"";position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/3);border-radius:30px;background:var(--am-mint);box-shadow:inset 0 0 0 2px var(--am-action);z-index:-1;transform:translateX(var(--x,0%));transition:transform var(--am-shift) var(--am-settle)}
+label{position:relative;text-align:center;cursor:pointer;padding:.85rem 0;overflow-wrap:anywhere}
+label:has(:checked){font-weight:800;text-decoration:underline;text-underline-offset:.25em}
+label:has(:focus-visible){outline:3px solid var(--am-focus);border-radius:30px;outline-offset:3px}
+input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+section{box-shadow:var(--am-shadow)}
+.hero{position:relative;isolation:isolate;background:var(--am-mint);border-radius:18px;overflow:hidden;padding:1.25rem;min-height:12rem;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hero svg{position:absolute;left:0;bottom:0;width:min(44%,13rem);z-index:-1}
+strong{font-size:2.5rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.row{margin-top:12px}
+.cell{flex:1 1 9rem;padding:1rem;border-radius:16px;background:var(--am-lilac)}
+.cell:last-child{background:var(--am-peach)}
+.cell b{display:block;font-size:1.35rem}
+footer{margin-top:1.5rem}
+footer button{flex:1 1 auto}
+#tick{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 200ms ease-out}
+[aria-pressed=true] #tick{stroke-dashoffset:0}
+[aria-pressed=true] #plus{display:none}
+#leaf{transform-origin:103px 113px;transition:transform var(--am-shift) var(--am-settle)}
+section:has([aria-pressed=true]) #leaf{transform:rotate(-14deg)}
+.am section.am-panel{container-type:inline-size;padding:clamp(12px,4vw,20px)}
+@container(max-width:24rem){
+ .hero{padding:.75rem .5rem 0;align-items:center;min-height:auto;text-align:center;overflow-wrap:anywhere}
+ .hero svg{position:static;order:1;width:min(96%,10rem);margin-top:.75rem}
+ strong{font-size:min(1.85rem,19cqi);max-inline-size:100%}
+}
+.cell,footer button{min-width:0;overflow-wrap:anywhere}
+footer button svg{flex-shrink:0}
+@container(max-width:14rem){.am footer button.am-cta{border-radius:16px;padding:.5rem;gap:4px}.cell{padding:10px}}
+@media(prefers-reduced-motion:reduce){#tick{transition:none}section:has([aria-pressed=true]) #leaf{transform:none}}
+@media(forced-colors:active){label:has(:checked){text-decoration:underline}fieldset:before{display:none}}
+</style>
+<body class="am">
+<main>
+<header>
+<div><small lang="en">AMDesignPro</small><h1>باغچهٔ تمرکز</h1></div>
+<button class="am-chrome" id="theme" aria-label="حالت تیره" aria-pressed="false">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>
+</button>
+</header>
+<fieldset class="am-chrome" aria-label="بازهٔ گزارش">
+<label><input type="radio" name="period" checked>امروز</label>
+<label><input type="radio" name="period">هفته</label>
+<label><input type="radio" name="period">ماه</label>
+</fieldset>
+<section class="am-panel" aria-label="گزارش تمرکز">
+<div aria-live="polite" aria-atomic="true">
+<div class="hero">
+<svg aria-hidden="true" viewBox="0 0 220 185">
+<circle cx="80" cy="66" r="53" fill="#ffc86b"/>
+<path fill="#52c49e" d="M0 185V97Q48 91 126 185"/>
+<path fill="#239376" d="M44 185Q124 114 220 120V185"/>
+<path d="M100 185Q90 117 127 62" stroke="#143b38" stroke-width="5" fill="none"/>
+<path id="leaf" d="M103 113Q39 116 34 53Q95 52 103 113" fill="#166957"/>
+<path d="M98 145Q173 155 178 87Q125 85 98 145" fill="#143b38"/>
+<g fill="#ac91ff" transform="translate(132 55)">
+<ellipse rx="18" ry="40"/><ellipse rx="18" ry="40" transform="rotate(60)"/><ellipse rx="18" ry="40" transform="rotate(120)"/>
+<circle r="14" fill="#39295b"/></g></svg>
+زمان تمرکز<strong id="hours"></strong>
+</div>
+<div class="row"><div class="cell">جلسات تمرکز<b id="sessions"></b></div><div class="cell">کارهای کامل<b id="tasks"></b></div></div>
+</div>
+<footer><p>داده‌های نمونه</p>
+<button class="am-cta" id="pin" aria-pressed="false">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path id="plus" d="M5 12h14M12 5v14"/><path id="tick" pathLength="1" d="m4 12 5 5L20 6"/></svg>
+<span>سنجاق گزارش</span></button></footer>
+</section>
+</main>
+<script>
+const $ = selector => document.querySelector(selector)
+const reports = [['۲ ساعت','۴','۳'],['۱۴ ساعت','۲۸','۱۹'],['۶۱ ساعت','۱۲۲','۸۶']]
+const pinned = new Set()
+let period = 0
+function paintPin(){
+  const active = pinned.has(period)
+  $('#pin').setAttribute('aria-pressed',String(active))
+  $('footer p').textContent = active ? 'سنجاق شد' : 'داده‌های نمونه'
+}
+function render(){
+  period = [...document.querySelectorAll('input')].findIndex(el => el.checked)
+  $('fieldset').style.setProperty('--x', -100*period+'%')
+  ;['#hours','#sessions','#tasks'].forEach((key,i)=>$(key).textContent=reports[period][i])
+  paintPin()
+}
+$('fieldset').onchange=render
+$('#pin').onclick=()=>{
+  if(pinned.has(period)) pinned.delete(period)
+  else pinned.add(period)
+  paintPin()
+}
+function setTheme(dark){
+  document.body.dataset.theme=dark?'dark':'light'
+  $('#theme').setAttribute('aria-pressed',String(dark))
+}
+$('#theme').onclick=()=>setTheme(document.body.dataset.theme!=='dark')
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches)
+render()
+</script>
+</body></html>
