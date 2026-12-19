@@ -20,9 +20,63 @@
  <rect x="66" y="36" width="12" height="8" rx="3" fill="#896048"/>
  <path class="ad-pull" d="M72 42v13q0 3 3 3h1q3 0 3-3V45q0-3-3-3Z" fill="#fff1cc" stroke="#693a27" stroke-width="1.7" stroke-linejoin="round"/></g>
  <g class="ad-seal"><circle cx="112" cy="82" r="13" fill="#126956"/><path d="M106 82l4 4 8-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>`
+ // A single moving cross-section rides over the straight bore. The two
+ // shoulders meet the bore tangentially, so no path tessellation per frame.
+ function makePipe(host,zone,signal){
+   const stage=document.createElement('div')
+   stage.className='ad-conduit'
+   stage.setAttribute('aria-hidden','true')
+   stage.innerHTML=`<div class="ad-bore"><i></i></div>
+     <div class="ad-route"><div class="ad-parcel">
+       <svg class="ad-sleeve" viewBox="0 0 128 84" preserveAspectRatio="none">
+         <path d="M0 30 C28 30 23 4 64 4 S100 30 128 30 V54 C100 54 105 80 64 80 S28 54 0 54Z"/>
+         <path d="M0 30 C28 30 23 4 64 4 S100 30 128 30 M0 54 C28 54 23 80 64 80 S100 54 128 54"/>
+         <path d="M35 17 Q48 5 69 8"/>
+       </svg>
+       <div class="ad-cargo">`+ticket+`<strong dir="ltr"></strong></div>
+     </div></div>`
+   zone.prepend(stage)
+   const parcel=stage.querySelector('.ad-parcel'),bore=stage.querySelector('i')
+   const label=stage.querySelector('strong'),cargo=stage.querySelector('.ad-cargo')
+   const sleeve=stage.querySelector('.ad-sleeve')
+   const sign=host.matches(':dir(rtl)')?-1:1
+   const pinch=(t,center)=>Math.exp(-(((t-center)/.062)**2))
+   const travel=AMDesignPro.spring(host,signal,(x,v)=>{
+     const t=AMDesignPro.clamp(x)
+     // Approach a constriction, store strain, then release. Peak lag < 7%.
+     const load=reduced(host)?0:(pinch(t,.34)+pinch(t,.73))*Math.min(1,Math.abs(v)*9)
+     const position=AMDesignPro.clamp(t-.064*load)
+     parcel.style.transform='translateX('+(sign*position*100)+'%)'
+     bore.style.transform='translateX('+(sign*(position-1)*100)+'%)'
+     sleeve.style.transform='scale('+(1-.075*load)+','+(1+.12*load)+')'
+     cargo.style.transform='rotate('+(sign*(load*6-Math.min(1,Math.abs(v))*3))+'deg) scale('+(1-.07*load)+','+(1+.055*load)+')'
+   },0,35,1)
+   let pending,frame=0,previous
+   function draw(){
+     frame=0
+     if(pending===previous)return
+     previous=pending
+     label.textContent=pending===null?'…':number(Math.round(pending))+'٪'
+     if(pending!==null)travel.to(pending/100)
+     else travel.hold(travel.value)
+   }
+   function update(value){
+     pending=value
+     if(reduced(host))draw()
+     else if(!frame)frame=requestAnimationFrame(draw)
+   }
+   function stop(){
+     cancelAnimationFrame(frame)
+     frame=0
+     previous=undefined
+     travel.hold(0)
+   }
+   signal.addEventListener('abort',()=>cancelAnimationFrame(frame),{once:true})
+   return {update,stop}
+ }
  for(const zip of [false,true]){
    define(zip?'zip':'upload',`<div class="ad-stack">
-    <div class="ad-drop">`+(zip?folder:ticket)+`<bdi></bdi>
+    <div class="ad-drop">`+(zip?folder:'')+`<bdi></bdi>
     <progress value="0" max="100" aria-label="پیشرفت"></progress></div>
     <span role="status"></span>
     <div class="ad-row"><button class="ad-fill"></button><button hidden class="ad-soft">لغو</button></div>
@@ -33,34 +87,19 @@
      const demo=host.hasAttribute('demo')
      if(!zip&&host.getAttribute('accept'))file.accept=host.getAttribute('accept')
      const name=host.getAttribute('filename')||'Brand-kit'
-     // The file falls into the same capsule that reports the operation.
-     // Its fill follows bytes, while the confirmation morph follows acceptance.
-     const payload=zone.querySelector('svg')
-     const liquid=document.createElement('div')
-     liquid.className='ad-liquid'
-     liquid.setAttribute('aria-hidden','true')
-     liquid.innerHTML=`<div class="ad-ink"></div>
-       <svg viewBox="0 0 48 48" width="48" height="48"><path d="M11 25 20 34 38 15" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>`
-     if(!zip)zone.prepend(liquid)
-     const ink=liquid.firstElementChild
-     const shape=AMDesignPro.spring(host,signal,(x,v)=>{
-       const t=AMDesignPro.clamp(x)
-       liquid.style.transform='scale('+(1-.64*x)+','+(1+.09*Math.sin(t*Math.PI))+')'
-       liquid.lastElementChild.style.transform='translate(-50%,-50%) scaleX('+1/(1-.64*x)+')'
-       liquid.querySelector('path').style.strokeDashoffset=String(1-AMDesignPro.clamp((t-.52)*2.1))
-       payload.style.opacity=String(1-t)
-       $('bdi').style.opacity=String(1-t)
-     },0,16,.78)
-     const drop=AMDesignPro.spring(host,signal,(x,v)=>{
-       if(!zip){
-         payload.style.transform='translateY('+((x-1)*-18)+'px) rotate('+((x-1)*9)+'deg) scale('+(1-.38*x)+')'
-         liquid.style.borderRadius=(20+30*x)+'px'
-       }
-     },0,18,.66)
+     const pipe=!zip&&makePipe(host,zone,signal)
+     if(!zip){
+       const receipt=document.createElement('div')
+       receipt.className='ad-liquid'
+       receipt.setAttribute('aria-hidden','true')
+       receipt.innerHTML='<svg viewBox="0 0 48 48" width="48" height="48"><path d="M11 25 20 34 38 15" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>'
+       zone.prepend(receipt)
+     }
+     const tick=$('.ad-liquid path')
      function paint(phase,message,button){
        if(!zip){
-         shape.to(phase==='done'?1:0)
-         drop.to(phase==='ready'?0:1)
+         tick.style.strokeDashoffset=phase==='done'?'0':'1'
+         if(phase!=='done')pipe.stop()
        }
        state=phase
        host.dataset.state=phase
@@ -100,11 +139,11 @@
        if(zip&&window.AMFeedback)AMFeedback.meter(bar,value)
        if(value===null){
          bar.removeAttribute('value')
-         if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?100:-100)+'%)'
+         if(!zip)pipe.update(null)
          return
        }
        bar.value=Math.max(0,Math.min(100,value))
-       if(!zip)ink.style.transform='translateX('+(host.matches(':dir(rtl)')?1:-1)*(100-bar.value)+'%)'
+       if(!zip)pipe.update(bar.value)
 
      }
      function reset(){
@@ -120,8 +159,9 @@
        const update=n=>{
          if(!valid() || (n!==null&&!Number.isFinite(n)))return
          progress(n)
-         main.textContent=n===null?'در حال پردازش…':number(Math.round(bar.value))+'٪'
-         if(n>=100)status.textContent='در انتظار تأیید'
+         if(zip)main.textContent=n===null?'در حال پردازش…':number(Math.round(bar.value))+'٪'
+         const next=n>=100?'در انتظار تأیید':zip?(backwards?'در حال باز کردن':'در حال فشرده‌سازی'):'در حال انتقال'
+         if(status.textContent!==next)status.textContent=next
        }
        const finish=(ok,message)=>{
          if(!valid())return
@@ -145,10 +185,10 @@
        }
        let value=0
        const timer=setInterval(()=>{
-         value+=5
+         value+=zip?5:2.5
          if(value<=100)update(value)
-         if(value>=115){clearInterval(timer);finish(true)}
-       },85)
+         if(value>=(zip?115:110)){clearInterval(timer);finish(true)}
+       },zip?85:68)
        task.signal.addEventListener('abort',()=>clearInterval(timer),{once:true})
      }
      function choose(item){
@@ -170,8 +210,8 @@
      on(signal,'abort',()=>active?.abort())
      if(!zip){
        on(file,'change',()=>{choose(file.files[0]);file.value=''})
-       on(zone,'dragover',e=>{e.preventDefault();if(!active){zone.classList.add('ad-over');drop.to(.55)}})
-       on(zone,'dragleave',()=>{zone.classList.remove('ad-over');if(!active)drop.to(state==='ready'?0:1)})
+       on(zone,'dragover',e=>{e.preventDefault();if(!active){zone.classList.add('ad-over')}})
+       on(zone,'dragleave',()=>{zone.classList.remove('ad-over')})
        on(zone,'drop',e=>{e.preventDefault();zone.classList.remove('ad-over');choose(e.dataTransfer.files[0])})
      }
      reset()
