@@ -13,7 +13,7 @@
  <g class="ad-page"><rect x="25" y="26" width="86" height="53" rx="7" fill="#c4adff" transform="rotate(-7 70 50)"/>
  <rect x="28" y="26" width="88" height="56" rx="7" fill="#fdfaff" transform="rotate(5 72 50)"/>
  <path d="M40 36h30m-30 6h49" stroke="#cdc7ef" stroke-width="3" stroke-linecap="round"/></g>
- <rect x="12" y="40" width="120" height="62" rx="14" fill="url(#__id__-paper)"/>
+ <rect class="as-pocket" x="12" y="40" width="120" height="62" rx="14" fill="url(#__id__-paper)"/>
  <path class="ad-gap" fill="#9d5229"/>
  <g class="ad-teeth">${teeth}${teeth}</g>
  <g class="ad-zip"><rect x="63" y="34" width="18" height="17" rx="6" fill="#522e26"/>
@@ -141,9 +141,15 @@
          tooth.setAttribute('y',y)
          return y
        })
+       const pocket=$('.as-pocket'),sheets=$('.ad-page').querySelectorAll('rect')
        const gap=$('.ad-gap'),handle=$('.ad-zip'),pull=$('.ad-pull')
        return AMDesignPro.spring(host,signal,(position,speed)=>{
          const t=AMDesignPro.clamp(position),y=42+t*54
+         // Pressure builds at the moving teeth and dissipates as the pull seats.
+         const force=Math.min(1,Math.abs(speed)*1.6)*Math.sin(t*Math.PI)
+         pocket.style.transform='scale('+(1-.07*t+.055*force)+','+(1-.085*force)+')'
+         sheets[0].style.rotate=(-(1-t)*12-force*6)+'deg'
+         sheets[1].style.rotate=((1-t)*9+force*4)+'deg'
          const split=h=>Math.max(0,(h-y)/58)**1.6*17
          const spread=split(102)
          gap.setAttribute('d','M72 '+y+'Q72 95 '+(72-spread)+' 102H'+(72+spread)+'Q72 95 72 '+y)

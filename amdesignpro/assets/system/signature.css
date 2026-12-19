@@ -78,3 +78,42 @@ am-password[data-valid=accepted] .ad-tension{scale:.25 1}
 .am am-password.amd .as-tests{margin-top:12px}
 .am am-password.amd .as-tests button{margin:0}
 .am am-password.amd .as-tests button:first-child{background:var(--am-mint);color:var(--am-ink)}
+
+.as-sight{
+ position:absolute;inset:24%;opacity:0;pointer-events:none;border:2px solid white;border-radius:32%;
+ clip-path:polygon(0 0,35% 0,35% 35%,65% 35%,65% 0,100% 0,100% 35%,65% 35%,65% 65%,100% 65%,100% 100%,65% 100%,65% 65%,35% 65%,35% 100%,0 100%,0 65%,35% 65%,35% 35%,0 35%)
+}
+.as-mark{stroke:#ffce6a;stroke-width:3.6;stroke-dasharray:1;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:0}
+.am am-icons button:first-child .as-mark{stroke:#ef8b31}
+.as-pocket{transform-origin:72px 72px}
+.ad-page rect{transform-origin:72px 80px}
+.as-comet{stroke-dasharray:.23 1;opacity:0}
+.as-edge{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,#fff,#fffc 2px,#fff2 4%,transparent 12%)}
+
+.as-optical{position:absolute;inset:0;pointer-events:none}
+am-studio[data-original] .as-optical{clip-path:inset(0 0 0 100%)}
+@media(forced-colors:none){
+ .am input[type=radio]:not(am-segments input){position:relative}
+ .am input[type=radio]:not(am-segments input):after{
+   content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--am-action);opacity:0;pointer-events:none
+ }
+ .ad-meter:not([data-busy]):after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:radial-gradient(circle at calc(100% - 6px) 50%,#fff9 2px,transparent 3px);
+   transform:translateX(calc(var(--sign,-1) * (100% - var(--completed,0%))))
+ }
+ .ad-meter:dir(rtl):after{background:radial-gradient(circle at 6px 50%,#fff9 2px,transparent 3px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) .ad-meter:after{transition:transform var(--am-reveal) var(--am-settle)}
+ .am:not([data-still=true]) am-zip .ad-meter:after{transition-duration:var(--am-confirm)}
+ .am:not([data-still=true]) input[type=radio]:not(am-segments input):checked:after{animation:as-ring var(--am-reveal) var(--am-settle)}
+ .am:not([data-still=true]) input[type=checkbox]:checked{animation:as-fold var(--am-expand) var(--am-settle)}
+}
+@keyframes as-fold{
+ 0%{scale:.92 1.08;rotate:-6deg}
+ 45%{scale:1.12 .88;rotate:4deg;border-radius:50% 32% 52% 34%}
+ 75%{scale:.96 1.04;rotate:-2deg}
+ 100%{scale:1;rotate:0deg}
+}
+@keyframes as-ring{from{opacity:.7;scale:.55}to{opacity:0;scale:1.8}}

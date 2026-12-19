@@ -1,5 +1,5 @@
 (() => {
- const {define}=AMDesignPro
+ const {define,cue,carry}=AMDesignPro
  function landscape(id){
   return `<svg viewBox="0 0 360 224" width="100%" aria-hidden="true">
    <defs>
@@ -19,6 +19,13 @@
  <label class="ad-stack">موقعیت عدسی<input type="range" dir="ltr" value="55" aria-label="موقعیت افقی عدسی"></label><label class="ad-vertical">موقعیت عمودی عدسی<input type="range" dir="ltr" value="50"></label>`,({host,$,on,emit,signal})=>{
    const scene=$('.ad-scene'), lens=$('.ad-lens'), range=$('input')
    const vertical=$(".ad-vertical input")
+   const sight=document.createElement('i')
+   sight.className='as-sight'
+   sight.setAttribute('aria-hidden','true')
+   lens.append(sight)
+   function focusMark(){
+     cue(sight,[{scale:'1.48',opacity:0},{scale:'.9',opacity:1,offset:.48},{scale:'1',opacity:0}],'reveal')
+   }
    const reset=document.createElement('button')
    let x=.55,y=.5,grab,origin
    const home=AMDesignPro.spring(host,signal,t=>{
@@ -35,7 +42,7 @@
    on(reset,'click',()=>{
      if(grab)return
      origin={x,y}
-     home.hold(0);home.to(1)
+     home.hold(0);home.to(1);focusMark()
    })
    on(vertical,"input",()=>{interrupt();y=vertical.valueAsNumber/100;draw()})
    function draw(){
@@ -65,7 +72,8 @@
      vertical.value=y*100;range.value=x*100
      draw()
    })
-   on(lens,'pointerup',()=>{grab=null})
+   on(lens,'pointerup',()=>{grab=null;focusMark()})
+   for(const axis of [vertical,range])on(axis,'change',focusMark)
    function cancel(){
      if(grab){x=grab.x;y=grab.y;vertical.value=y*100;range.value=x*100;draw();grab=null}
    }
@@ -105,11 +113,18 @@
    }
    function move(step){
      const outgoing=front
+     const previousIndex=i
      front=slides.find(s=>s!==front)
      const sign=Math.sign(step)*(host.matches(':dir(rtl)')?1:-1)
      i=(i+step+3)%3
      $('span').textContent=titles[i]
      steps.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
+     // On reversal the old scene may still be in flight. Reuse its visible pose.
+     const returning=front.dataset.slide===String(i)&&!front.hasAttribute('hidden')
+     const entry=returning?getComputedStyle(front).transform:'translateX('+(-sign*95)+'%) scale(.93)'
+     const alpha=returning?getComputedStyle(front).opacity:.65
+     outgoing.dataset.slide=String(previousIndex)
+     front.dataset.slide=String(i)
      scene(front,i);scene(open.firstElementChild,i)
      front.removeAttribute('hidden')
      front.style.zIndex='2';outgoing.style.zIndex='1'
@@ -119,10 +134,14 @@
      const done=()=>{if(front!==outgoing)outgoing.setAttribute('hidden','')}
      if(exit)exit.finished.then(done,done)
      else done()
-     animate(front,[{transform:'translateX('+(-sign*95)+'%) scale(.93)',opacity:.65},
+     animate(front,[{transform:entry,opacity:alpha},
        {transform:'translateX('+sign*1.3+'%) scale(1)',opacity:1,offset:.8},{transform:'none'}],460)
      animate(front.querySelector('circle'),[{transform:'translate('+(-sign*42)+'px,14px)'},{transform:'none'}],590)
      animate(front.querySelector('g'),[{opacity:0},{opacity:1}],460)
+     // The foreground bank settles later than the distant ridge.
+     const bank=front.querySelector(':scope > path:last-of-type')
+     cue(bank,[{translate:(-sign*23)+'px 6px'},{translate:sign*3+'px 0'},{translate:'0 0'}],'reveal')
+     cue($('.ad-row span'),[{translate:'0 10px',opacity:0},{translate:'0 0',opacity:1}],'shift')
      offset=0
    }
    on(open,'click',()=>{
@@ -136,11 +155,12 @@
      const {id,width}=captured
      captured=null
      if(art.hasPointerCapture(id))art.releasePointerCapture(id)
+     const pose=art.style.transform
      art.style.transform=''
      if(commit&&Math.abs(offset)>Math.min(65,width*.2)){
        move((offset>0?1:-1)*(host.matches(':dir(rtl)')?1:-1))
      }else{
-       animate(art,[{transform:'translateX('+offset+'px)'},{transform:'none'}],205)
+       animate(art,[{transform:pose||'none'},{transform:'none'}],260)
        offset=0
      }
    }
@@ -155,7 +175,10 @@
      if(captured?.id!==e.pointerId)return
      const dx=e.clientX-captured.x
      offset=Math.sign(dx)*Math.min(Math.abs(dx),captured.width*.38)
-     if(!AMDesignPro.reduced(host))art.style.transform='translateX('+offset+'px)'
+     if(!AMDesignPro.reduced(host)){
+       const tilt=offset/captured.width
+       art.style.transform='translateX('+offset+'px) rotate('+(tilt*8)+'deg)'
+     }
    })
    on(art,'pointerup',()=>release(true))
    on(art,'lostpointercapture',()=>release(false))
@@ -198,6 +221,10 @@
    const names=['در دسترس','مشغول','آفلاین'],colors=['var(--am-good)','var(--am-error)','var(--am-muted)']
    let expanded=false
    const portrait=$('.ad-avatar'), badge=$('i')
+   const token=document.createElement('b')
+   token.className='as-carry'
+   token.setAttribute('aria-hidden','true')
+   badge.append(token)
    const panel=AMDesignPro.spring(host,signal,(x,v)=>{
      const t=AMDesignPro.clamp(x)
      menu.style.transform='translateY('+(94+(1-t)*53)+'px) scale('+(1+(x-t)*.7)+')'
@@ -234,7 +261,13 @@
      item.textContent=text
      item.style.setProperty('--presence',colors[i])
      menu.append(item)
-     on(item,'click',()=>{select(i);show(false);button.focus();emit('change',{index:i,text})})
+     on(item,'click',()=>{
+       const bounds=item.getBoundingClientRect()
+       const x=host.matches(':dir(rtl)')?bounds.right-18:bounds.left+18
+       token.style.background=colors[i]
+       carry(token,{left:x,top:bounds.top,width:0,height:bounds.height})
+       select(i);show(false);button.focus();emit('change',{index:i,text})
+     })
    })
    select(0)
    on(button,'click',()=>show(!expanded))
@@ -267,6 +300,20 @@
      $('div').append(btn)
      const glyph=btn.querySelector('svg')
      btn.title=label
+     // Window light, perforated tag, coin, outgoing message, chime and ribbon.
+     const marks=[
+       'M28 24h8m-4-4v8',
+       'M15 12q-7-10 4-9q9 2 1 11',
+       'M32 19a7 7 0 1 1 .01 0M32 9v6',
+       'M40 10l7-6 6 6M47 4v13',
+       'M12 14q-8 7-7 17M52 14q8 7 7 17',
+       'M17 47l-6 7m13-4-2 9m24-12 6 7'
+     ]
+     const mark=document.createElementNS('http://www.w3.org/2000/svg','path')
+     mark.setAttribute('d',marks[index])
+     mark.setAttribute('pathLength','1')
+     mark.setAttribute('class','as-mark')
+     glyph.append(mark)
      const horizontal=AMDesignPro.spring(host,signal,x=>{
        glyph.style.transform='translateX('+x*4+'px) rotate('+x*7+'deg)'
      },0,24,.62)
@@ -288,6 +335,8 @@
      const moving=btn.querySelector('.moving'),detail=btn.querySelector('.detail')
      const play=()=>{
        if(AMDesignPro.reduced(host))return
+       cue(mark,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1,offset:.45},
+         {strokeDashoffset:0,opacity:1,offset:.72},{strokeDashoffset:-1,opacity:0}],'reveal')
        const bounce=(node,to,back='none',delay=0)=>{
          const start=getComputedStyle(node).transform
          animate(node,[{transform:start,offset:0},{transform:start,offset:delay},
@@ -300,6 +349,7 @@
        bounce(moving,motion,index===1?'rotate(9deg)':index===4?'rotate(-13deg)':'none')
        if(detail)bounce(detail,['translateX(-11px)',null,'translate(3px,-9px) rotate(11deg)',null,'translateX(-7px)'][index])
      }
+     on(btn,'focus',()=>{if(btn.matches(':focus-visible'))play()})
      on(btn,'pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)play()})
      on(btn,'click',()=>{
        play()

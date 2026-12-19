@@ -23,6 +23,7 @@
    <mask id="__id__-moon"><circle r="46" fill="white"/><circle class="tide-phase" cx="105" cy="-14" r="44" fill="black"/></mask>
   </defs>
   <path fill="url(#__id__-sky)" d="M0 0h680v320H0z"/>
+  <path class="as-comet" stroke="#fff6cf" stroke-width="2" stroke-linecap="round" pathLength="1" d="M104 16l106 78"/>
   <g class="tide-stars" fill="#fff">`+stars+`</g>
   <g class="tide-sun"><circle fill="url(#__id__-glow)" r="134"/><circle fill="var(--s2)" r="46" mask="url(#__id__-moon)"/></g>
   <g class="tide-cloud" fill="white" opacity=".48">
@@ -60,7 +61,13 @@
      selected=i
      buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
      $('strong').textContent=titles[i]
-     if(notify)emit('change',{index:i,text:titles[i]})
+     if(notify){
+       if(i===3)AMDesignPro.cue($('.as-comet'),[
+         {opacity:0,strokeDashoffset:1},{opacity:1,strokeDashoffset:.75,offset:.43},{opacity:0,strokeDashoffset:-1}
+       ],'reveal')
+       else AMDesignPro.cue(birds,[{translate:'-15px 6px'},{translate:'0 -5px'},{translate:'0 0'}],'reveal')
+       emit('change',{index:i,text:titles[i]})
+     }
    }
    commit(0,false)
    let last=-1

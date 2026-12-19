@@ -64,12 +64,15 @@
  define('studio',`<div class="ag-shell">
    <div class="ag-stage" dir="ltr">
     <canvas class="ag-source" aria-hidden="true"></canvas>
+    <div class="as-optical">
     <canvas class="ag-gl" aria-hidden="true"></canvas>
     <div class="ag-object" aria-hidden="true"></div>
     <div class="ag-object ag-static" aria-hidden="true" hidden></div>
+    </div>
     <button class="ag-handle" aria-label="جابه‌جایی و تغییر فرم عدسی"></button>
     <div class="ag-dock" role="group" aria-label="ابزارها"></div>
     <button class="ag-toggle" role="switch" aria-checked="false" aria-label="روشنایی"><span></span></button>
+    <span class="as-edge" aria-hidden="true"></span>
     <span class="ag-render" dir="auto"></span>
    </div>
    <div class="ag-side">
@@ -193,8 +196,8 @@
        layout()
      }
      const glOn=!!lens?.ready&&!off&&!compare
-     canvas.hidden=!glOn
-     placeholder.hidden=glOn||compare
+     canvas.hidden=!glOn&&!(swiping&&compare&&lens?.ready&&!off)
+     placeholder.hidden=glOn||(compare&&!swiping)||(swiping&&compare&&lens?.ready&&!off)
      fixedBead.hidden=placeholder.hidden||mode!==3
      if(!fixedBead.hidden){
        fixedBead.style.width=fixedBead.style.height=r*1.9+'px'
@@ -295,6 +298,7 @@
      const target=e.target.closest('button')
      if(!target||compare)return
      swallow=false
+     wipe?.finish()
      if(from){
        const current=lastShape
        blend.hold(1)
@@ -372,10 +376,29 @@
      invalidate()
    }
    for(const el of [ior,depth,frost,prism])on(el,'input',settings)
+   let swiping=false,wipe
    on($('.ag-compare'),'click',()=>{
      compare=!compare
      stage.inert=compare
      host.toggleAttribute('data-original',compare)
+     // Clip the existing optical layer and stop drawing while it leaves.
+     const full='inset(0 0 0 0)',empty='inset(0 0 0 100%)'
+     const pass=AMDesignPro.cue($('.as-optical'),[
+       {clipPath:compare?full:empty},{clipPath:compare?empty:full}
+     ],'reveal')
+     wipe=pass
+     swiping=!!pass
+     const settle=()=>{
+       if(wipe!==pass||signal.aborted)return
+       swiping=false
+       invalidate()
+     }
+     if(pass)pass.finished.then(settle,settle)
+     AMDesignPro.cue($('.as-edge'),[
+       {translate:compare?'0 0':'100% 0',opacity:0},
+       {opacity:1,offset:.36},
+       {translate:compare?'100% 0':'0 0',opacity:0}
+     ],'reveal')
      $('.ag-compare').setAttribute('aria-pressed',String(compare))
      invalidate()
    })

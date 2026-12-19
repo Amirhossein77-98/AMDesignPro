@@ -110,7 +110,13 @@
        close()
        button.focus({preventScroll:true})
        if(select.selectedIndex===options[i].index)return
+       const direction=options[i].index>select.selectedIndex?1:-1
        select.selectedIndex=options[i].index
+       AMDesignPro.cue(button.querySelector('span'),[
+         {translate:'0 '+direction*9+'px',opacity:.25},
+         {translate:'0 '+(-direction*2)+'px',opacity:1,offset:.67},
+         {translate:'0 0',opacity:1}
+       ],'shift')
        for(const type of ['input','change'])select.dispatchEvent(new Event(type,{bubbles:true}))
      }
      highlight(Math.max(0,options.indexOf(select.selectedOptions[0])))
