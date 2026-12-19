@@ -1,0 +1,4 @@
+interface:
+  display_name: "AMDesignPro"
+  short_description: "Design fluid, colorful, Persian-first product interfaces"
+  default_prompt: "Use $amdesignpro to design and verify this interface in the AMDesignPro style."
