@@ -204,6 +204,10 @@
        this.classList.add('amd')
        const current=()=>Math.max(0,items.findIndex(b=>b.hasAttribute('aria-current')))
        const gesture=AMDesignPro.bind(track,items.length,current,i=>items[i].click(),(x,speed,press)=>{
+         const sign=track.matches(':dir(rtl)')?-1:1
+         track.style.setProperty('--nav-count',items.length)
+         track.style.setProperty('--nav-x',sign*x*100+'%')
+         track.style.setProperty('--nav-width',1+Math.min(.09,Math.abs(speed)*.01)+press*.025)
          pose(this,{x,speed,press,count:items.length})
        })
        const observer=new MutationObserver(()=>gesture.select(current()))

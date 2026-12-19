@@ -108,6 +108,8 @@ const base=pathToFileURL(path.resolve(__dirname,'../amdesignpro/assets/system/gl
   await p.evaluate(()=>document.body.dataset.glass='on')
   await q('.ag-gl').waitFor({state:'visible'})
   await p.goto(new URL('index.html',base).href)
+  assert.equal(await q('am-studio,[data-optics]').count(),0)
+  await p.evaluate(()=>document.querySelector('main').prepend(document.createElement('am-studio')))
   await q('.ag-gl').waitFor({state:'visible'})
   await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
   await p.waitForFunction(()=>!document.querySelector('am-studio').stats().visible)

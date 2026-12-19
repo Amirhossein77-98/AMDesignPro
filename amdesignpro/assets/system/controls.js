@@ -1,12 +1,12 @@
 (() => {
  const {define,number,reduced,scrub,clamp}=AMDesignPro
  define('switch',`<button role="switch" aria-checked="false">
-  <span class="ad-track"><i></i><i></i></span><span class="ad-label"></span>
+  <span class="ad-track"><i></i></span><span class="ad-label"></span>
  </button>`,ctx=>{
    const {host,$,on,emit}=ctx
    $('.ad-label').textContent=host.getAttribute('label')||'یادآوری'
    const button=$('button'), track=$('.ad-track')
-   const [tail,thumb]=track.querySelectorAll('i')
+   const thumb=track.querySelector('i')
    const index=()=>Number(host.hasAttribute('checked'))
    function set(i){
      host.toggleAttribute('checked',!!i)
@@ -20,9 +20,7 @@
      const stretch=clamp(Math.abs(v)/6)
      track.style.setProperty('--fill',clamp(x)*100+'%')
      const lead=dir*x*30
-     const lag=dir*clamp(v*1.9,-12,12)
-     tail.style.transform='translateX('+(lead-lag)+'px) scale('+(1+press*.1)+','+(1-stretch*.2)+')'
-     thumb.style.transform='translateX('+lead+'px) scale('+(1+stretch*.38+press*.16)+','+(1-stretch*.13+press*.16)+')'
+     thumb.style.transform='translateX('+lead+'px) scale('+(1+stretch*.12+press*.05)+','+(1-stretch*.045+press*.05)+')'
    },true)
    on(button,'click',()=>{set(1-index());select(index())})
  })
@@ -63,9 +61,9 @@
    },(x,v,press)=>{
      window.AMLiquid?.pose(host,{x,speed:v,press,count:options.length})
      const dir=group.matches(':dir(rtl)')?-1:1
-     group.style.setProperty('--position',dir*(x-clamp(v*.012,-.16,.16))*100+'%')
-     group.style.setProperty('--wide',1+clamp(Math.abs(v)*.037,0,.52)+press*.035)
-     group.style.setProperty('--tall',1-clamp(Math.abs(v)*.012,0,.15)+press*.10)
+     group.style.setProperty('--position',dir*(x-clamp(v*.005,-.05,.05))*100+'%')
+     group.style.setProperty('--wide',1+clamp(Math.abs(v)*.012,0,.12)+press*.035)
+     group.style.setProperty('--tall',1-clamp(Math.abs(v)*.005,0,.04)+press*.035)
    })
    if(host.closest('form'))on(host.closest('form'),'reset',()=>{chosen=0;select(0)})
    group.style.setProperty('--count',options.length)

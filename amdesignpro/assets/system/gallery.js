@@ -34,7 +34,7 @@
    card.dataset.group=group
    const preview=element('div')
    preview.className='preview'
-   const snippet='<am-'+name+(['segments','slider','switch'].includes(name)?' liquid':'')+attrs+'></am-'+name+'>'
+   const snippet='<am-'+name+attrs+'></am-'+name+'>'
    preview.innerHTML=snippet
    const info=element('div')
    info.className='info'

@@ -9,7 +9,7 @@
 <header>
  <div class="wrap top">
   <div class="brand"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="orb" x2="1" y2="1"><stop stop-color="#ab93ff"/><stop offset="1" stop-color="#4623d1"/></linearGradient></defs><g transform="rotate(36 22 22)"><ellipse cx="22" cy="22" rx="12" ry="19" fill="none" stroke="url(#orb)" stroke-width="7"/><circle cx="22" cy="5" r="5" fill="#fd9966"/></g></svg>مدار</div>
-  <am-nav liquid><nav aria-label="بخش‌ها">
+  <am-nav><nav aria-label="بخش‌ها">
    <button data-page="home" aria-current="page" data-icon="home">نمای کلی</button>
    <button data-page="history" data-icon="swap">تراکنش‌ها</button>
    <button data-page="plan" data-icon="target">بودجه</button>
@@ -34,8 +34,8 @@
    <div class="wallet-content">
     <div class="wallet-top"><span>موجودی حساب</span><button data-icon="eye" id="mask" class="round" aria-label="پنهان کردن مبالغ" aria-pressed="false"></button></div>
     <div class="funds"><strong id="balance"></strong><span>تومان</span></div>
-    <am-segments liquid id="scope" label="حساب فعال" options="همه|شخصی|مشترک"></am-segments>
-    <div class="wallet-actions"><am-action liquid id="deposit" label="ثبت درآمد"></am-action><am-action liquid id="pay" label="ثبت هزینه"></am-action></div>
+    <am-segments id="scope" label="حساب فعال" options="همه|شخصی|مشترک"></am-segments>
+    <div class="wallet-actions"><am-action id="deposit" label="ثبت درآمد"></am-action><am-action id="pay" label="ثبت هزینه"></am-action></div>
    </div>
   </section>
   <section class="card cashflow">
@@ -55,8 +55,8 @@
     <div><p class="muted" id="remainingLabel">ماندهٔ بودجه</p><strong id="remaining"></strong><p class="muted" id="cap"></p></div>
    </div>
    <div class="limits">
-    <am-slider liquid label="آستانهٔ هشدار" value="80"></am-slider>
-    <div class="row"><am-switch liquid label="هشدار هزینه" checked></am-switch><small id="alert" role="status"></small></div>
+    <am-slider label="آستانهٔ هشدار" value="80"></am-slider>
+    <div class="row"><am-switch label="هشدار هزینه" checked></am-switch><small id="alert" role="status"></small></div>
    </div>
   </section>
   <section class="card ledger">

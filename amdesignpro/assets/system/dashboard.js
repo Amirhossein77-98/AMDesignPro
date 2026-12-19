@@ -140,7 +140,7 @@
      const id='cash'+j
      svg+='<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".22"/><stop offset="1" stop-color="'+color+'" stop-opacity=".01"/></linearGradient></defs>'
      if(bars){
-       for(const [x,y] of pts)svg+='<rect x="'+(x+(j?2:-14))+'" y="'+y+'" rx="5" width="12" height="'+Math.max(2,130-y)+'" fill="'+color+'"/>'
+       for(const [x,y] of pts)svg+='<rect x="'+(x+(j?2:-14))+'" y="'+y+'" rx="6" width="12" height="'+Math.max(2,130-y)+'" fill="'+color+'"/>'
      }else{
        let line='M'+pts[0].join(' ')
        pts.slice(1).forEach(([x,y],i)=>{line+=' C'+(x-47)+' '+pts[i][1]+' '+(x-47)+' '+y+' '+x+' '+y})
@@ -328,20 +328,20 @@
  }
  $('#settings').onclick=()=>{
    show('تنظیمات مدار')
-   panel.innerHTML=`<label class="pref"><input type="checkbox" id="glass">شیشهٔ مایع</label>
+   panel.innerHTML=`<label class="pref"><input type="checkbox" id="glass">بافت مات و بلوری</label>
    <label class="pref"><input type="checkbox" id="still">کاهش حرکت</label>
-   <small id="gpu"></small>
+   <small id="material"></small>
    <small>داده‌ها آزمایشی هستند و در همین مرورگر می‌مانند. هشدارها فقط در داشبورد نمایش داده می‌شوند.</small>
    <button class="danger" id="reset">بازیابی داده‌های نمونه</button>
    <a href="glass.html">باز کردن استودیوی شیشه</a>`
-   const badge=()=>txt('#gpu',!state.glass?'نمای ساده':$('#scope').dataset.optics?'WebGL 2 · رندر مشترک فعال':'نمای ساده · بررسی دسترسی به WebGL')
+   const badge=()=>txt('#material',state.glass?'پس‌زمینهٔ محو برای منوها و نوارها':'سطوح یکدست و بدون شفافیت')
    badge()
    for(const key of ['glass','still']){
      const field=$('#'+key)
      field.checked=state[key]
      field.onchange=()=>{
        state[key]=field.checked;theme();persist()
-       requestAnimationFrame(()=>requestAnimationFrame(()=>{if($('#gpu'))badge()}))
+       badge()
      }
    }
    $('#reset').onclick=()=>{

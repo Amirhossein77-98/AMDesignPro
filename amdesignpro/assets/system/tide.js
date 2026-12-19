@@ -63,9 +63,9 @@
    const select=scrub(ctx,strip,4,()=>selected,commit,(x,v,p)=>{
      const y=clamp(x,0,3), i=Math.min(2,Math.floor(y)),t=y-i
      const dir=strip.matches(':dir(rtl)')?-1:1
-     const stretch=Math.min(.46,Math.abs(v)*.045)
+     const stretch=Math.min(.14,Math.abs(v)*.016)
      const lag=clamp(v*.014,-.19,.19)
-     glass.style.transform='translateX('+dir*(x-lag)*100+'%) scale('+(1+stretch+p*.09)+','+(1-stretch*.32+p*.18)+')'
+     glass.style.transform='translateX('+dir*(x-lag)*100+'%) scale('+(1+stretch+p*.025)+','+(1-stretch*.32+p*.04)+')'
      glass.firstElementChild.style.transform='translateX('+dir*lag*90+'%)'
      buttons.forEach((btn,n)=>{
        const weight=Math.max(0,1-Math.abs(n-x))
