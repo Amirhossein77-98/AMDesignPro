@@ -1,4 +1,4 @@
-# AMDesignPro 1.4 — web component contracts
+# AMDesignPro 1.5 — web component contracts
 
 Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
 
@@ -25,9 +25,31 @@ Copying a tag alone requires the matching assets above. The gallery's copy butto
 
 **Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
 
-## Shared controls in 1.4
+## Shared controls in 1.5
 
 Open the [Madar dashboard](../assets/system/dashboard.html) for the functional demo. Use the [product integration guide](product-glass.md) for the opt-in liquid attribute, am-action and am-nav elements, renderer lifecycle, API examples and limitations.
+
+### Checks and progress
+
+See the publication checklist in [the gallery](../assets/system/index.html), [transfer lab](../assets/lab.html), and [budget and spending shares](../assets/system/dashboard.html). Load system.css and [feedback.js](../assets/system/feedback.js). Keep a visible label and a native checkbox. Space and click must update exactly once. Use the checked property as the source of truth, including when the layout is RTL.
+
+~~~html
+<section class="am" lang="fa" dir="rtl">
+  <label><input type="checkbox" id="review"> بازبینی نهایی</label>
+  <progress id="checks" max="4" value="3" aria-label="مراحل انجام‌شده"></progress>
+</section>
+<script>
+  const check = document.querySelector('#review')
+  const bar = document.querySelector('#checks')
+  const sync = () => AMFeedback.meter(bar, 3 + Number(check.checked))
+  check.addEventListener('change', sync)
+  sync()
+</script>
+~~~
+
+The helper wraps a mounted progress element once. Values use the native max. Pass null for active work of unknown length. Stop the busy animation on failure or cancellation, preserve the last trustworthy count, and wait for actual acceptance before switching to success. A 100% transfer can still be awaiting confirmation. Translate the rail fill inside its clip to keep the end round. Avoid scaling an entire rounded shape down to a sharp cut.
+
+For a circular gauge use a normalized 100-unit SVG path with round stroke caps. Hide the arc at zero to prevent a stray dot. Clamp only the drawing to 100% and keep overage visible in text. Anchor the threshold to the same scale as consumption. Hide it in remaining mode. Test rapid changes, masking, disabled motion, 200% text and changing the account mid-transition.
 
 ### Single-choice menu
 

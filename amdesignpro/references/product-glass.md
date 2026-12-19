@@ -1,4 +1,4 @@
-# Matte product controls and optional optics · 1.4
+# Matte product controls and optional optics · 1.5
 
 Use [Madar](../assets/system/dashboard.html) to judge how the material feels during a task. For the optical equations and low-level renderer read [optics](optics.md). The dashboard is a Persian RTL demo with local sample data for three months of 1405. It has no live banking, sync or messaging integration.
 
@@ -28,7 +28,7 @@ The trailing droplet is a deliberate exception for switches. Drag, release and c
 
 ### Frost and curvature
 
-Use [frost.css](../assets/system/frost.css) with [system.css](../assets/system/system.css). The floating surface uses a static 128px grain tile, 24px backdrop blur and a paper tint. Avoid animating blur or generating new noise per frame. Keep transaction text and charts on opaque paper. Start with a 26px menu radius, 7px inset and 18px option corners. Use 32px for the larger sheet. Remove separate borders on curved list rows, keeping the divider inside the radius.
+Use [frost.css](../assets/system/frost.css) with [system.css](../assets/system/system.css). The floating surface uses a 128px single-octave grain tile drawn at 72 CSS pixels, 0.075 alpha multiplier, 21px blur, 155% saturation and 72% paper tint. Compare the month menu over graph labels in both themes. Use a deeper tinted base when white text crosses bright artwork. Avoid animating blur or generating new noise per frame. Keep transaction text and charts on opaque paper. Start with a 26px menu radius, 7px inset and 18px option corners. Use 32px for the larger sheet. Remove separate borders on curved list rows, keeping the divider inside the radius.
 
 ### Enhance a menu
 

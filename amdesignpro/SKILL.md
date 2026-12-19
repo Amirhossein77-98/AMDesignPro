@@ -16,12 +16,14 @@ For component implementation read the relevant contract in [Library API](referen
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Signature interaction rules · 1.4
+### Signature interaction rules · 1.5
 
 Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality. Start at the touched object, preserve its identity, follow the hand during a drag, accept a reversal and settle at the new state. Give the return path equal care. Keep buttons stable and readable throughout. Avoid decorative droplets, glass beads, repeated lens highlights and generic crossfades.
 
 - **Switch exception.** Preserve the two-part trailing thumb in [am-switch](assets/system/controls.js). The short droplet tail follows velocity, catches up on release and disappears into the thumb at rest. Keep this gesture specific to the switch. A plain button keeps its contour.
 - **Surfaces.** Use paper for data and forms. Reserve [frost with fine crystalline grain](assets/system/frost.css) for floating menus, moving chrome and a small number of surfaces over art. Use continuous rounded corners, a restrained rim and generous inner radii. Provide solid and reduced-motion modes.
+- **Feedback.** Keep native checks, a rounded square, a short pressure response and a check that lands with the value. Tie [rounded meters](references/library.md) to actual progress. Preserve both ends at intermediate values and allow reversal from the current visual position. Let people inspect useful values by touch and keyboard. The budget arc toggles spent and remaining. A task bar never implies scrubbing unless the task supports it.
+- **Texture.** Prefer very fine, faint stationary grain and visible diffused color. Compare a dark sheet and a pale menu at 100% size. If the grain reads as individual specks before the content, lower contrast and tile size. Keep meaningful changes in the foreground, with restrained frosted pills for actions.
 - **Selection.** Inspect [Madar](assets/system/dashboard.html) and [product controls](references/product-glass.md). Use the native selection model, an anchored menu with a marked choice, keyboard navigation and an exit back to its trigger. Check narrow screens, larger text, RTL and nested dialogs.
 - **Theme.** Match [the gallery](assets/system/index.html) using am-theme reveal or AMDesignPro.revealTheme(button, commit). Expand a single irregular edge from the control. Apply immediately for reduced motion or missing platform support. Avoid a global fade.
 - **Optics.** The default product uses zero refractive controls. Reserve the liquid attribute and [shared renderer](assets/system/liquid.js) for an explicit optical request with useful artwork to sample. Keep the study separate from normal product defaults.
