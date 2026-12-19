@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMDesignPro — کتابخانهٔ تعامل</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="gallery.css">
+<body class="am" data-brand="iris">
+<header class="shell">
+  <div class="brand" dir="ltr"><span class="mark" aria-hidden="true"></span>AMDesignPro</div>
+  <div class="tools">
+    <am-theme reveal></am-theme>
+    <button id="settings" aria-expanded="false" aria-controls="prefs">تنظیمات
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h7m5 0h8M2 17h12m5 0h3"/><circle cx="11" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></svg></button>
+  </div>
+</header>
+<div id="prefs" class="shell" hidden>
+<label>پالت <select id="palette"><option value="iris">زنبق</option><option value="jade">یشم</option><option value="orange">نارنج</option><option value="lagoon">فیروزه</option><option value="blue">لاجورد</option></select></label>
+<label><input type="checkbox" id="still"> کاهش حرکت</label>
+<label><input type="checkbox" id="solid"> سطح مات</label>
+<a href="../demo.html">باغچهٔ تمرکز</a><a href="../lab.html">آزمایشگاه</a>
+</div>
+<main class="shell">
+<section class="hero">
+  <div class="copy"><span class="eyebrow" dir="ltr">DESIGN SYSTEM &nbsp; / &nbsp; 01</span>
+  <h1>کتابخانهٔ تعامل</h1><p>روی آیکون‌ها بزنید، عدسی را بکشید و رفتار هر جزء را در تم‌های مختلف ببینید.</p>
+  </div>
+  <img src="orbit.svg" alt="">
+</section>
+<nav id="categories" aria-label="دسته‌های کتابخانه"></nav>
+<div id="grid"></div>
+<footer>AMDesignPro · 1.0 <a href="../../references/library.md">راهنمای توسعه</a></footer>
+</main>
+<script src="core.js"></script>
+<script src="controls.js"></script>
+<script src="tasks.js"></script>
+<script src="media.js"></script>
+<script src="gallery.js"></script>
+</body></html>
