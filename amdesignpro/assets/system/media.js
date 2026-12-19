@@ -74,7 +74,8 @@
    draw()
  })
  define('stack',`<button class="ad-pile" aria-label="باز کردن نگارخانه">`+landscape('__id__c')+`</button>
- <dialog aria-label="نگارخانه"><div class="ad-art">`+landscape('__id__d')+`</div>
+ <dialog aria-label="نگارخانه"><div class="ad-art">`+landscape('__id__d')+landscape('__id__e')+`</div>
+ <div class="ad-steps" aria-label="انتخاب تصویر" role="group"></div>
  <div class="ad-row"><button class="ad-soft">قبلی</button><span role="status"></span><button class="ad-soft">بعدی</button>
  <button class="ad-fill" autofocus>بستن</button></div></dialog>`,({host,$,on,animate,signal})=>{
    const open=$('button'), dialog=$('dialog'), art=$('.ad-art')
@@ -82,13 +83,47 @@
    let i=0
    let captured=null, offset=0
    const titles=['غروب','سپیده','شفق']
+   const slides=[...art.querySelectorAll('svg')]
+   let front=slides[0]
+   slides[1].setAttribute('hidden','')
+   const steps=titles.map((title,n)=>{
+     const btn=document.createElement('button')
+     btn.setAttribute('aria-label',title)
+     btn.setAttribute('aria-pressed',String(n===0))
+     on(btn,'click',()=>{if(n!==i)move(n-i)})
+     $('.ad-steps').append(btn)
+     return btn
+   })
+   function scene(svg,n){
+     svg.style.filter='hue-rotate('+[0,174,302][n]+'deg)'
+     const sun=svg.querySelector('circle')
+     sun.setAttribute('cx',[212,99,265][n])
+     sun.setAttribute('cy',[101,70,50][n])
+     sun.setAttribute('r',[49,29,20][n])
+     svg.querySelector('g').setAttribute('transform','translate('+[0,110,32][n]+' '+[0,-20,10][n]+')')
+     svg.querySelectorAll(':scope > path')[3].style.opacity=n===2?'.25':'1'
+   }
    function move(step){
+     const outgoing=front
+     front=slides.find(s=>s!==front)
+     const sign=Math.sign(step)*(host.matches(':dir(rtl)')?1:-1)
      i=(i+step+3)%3
      $('span').textContent=titles[i]
-     for(const el of [art.firstElementChild,open.firstElementChild])el.style.filter='hue-rotate('+i*100+'deg)'
-     const from=offset||step*28
+     steps.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
+     scene(front,i);scene(open.firstElementChild,i)
+     front.removeAttribute('hidden')
+     front.style.zIndex='2';outgoing.style.zIndex='1'
+     const start=getComputedStyle(outgoing).transform
+     const exit=animate(outgoing,[{transform:offset?'translateX('+offset+'px)':start,opacity:1},
+       {transform:'translateX('+sign*40+'%) scale(.88)',opacity:0}],320)
+     const done=()=>{if(front!==outgoing)outgoing.setAttribute('hidden','')}
+     if(exit)exit.finished.then(done,done)
+     else done()
+     animate(front,[{transform:'translateX('+(-sign*95)+'%) scale(.93)',opacity:.65},
+       {transform:'translateX('+sign*1.3+'%) scale(1)',opacity:1,offset:.8},{transform:'none'}],460)
+     animate(front.querySelector('circle'),[{transform:'translate('+(-sign*42)+'px,14px)'},{transform:'none'}],590)
+     animate(front.querySelector('g'),[{opacity:0},{opacity:1}],460)
      offset=0
-     animate(art,[{opacity:.55,transform:'translateX('+from+'px) scale(.96)'},{opacity:1,transform:'none'}],280)
    }
    on(open,'click',()=>{
      dialog.showModal()
@@ -114,6 +149,7 @@
      captured={id:e.pointerId,x:e.clientX,width:art.clientWidth}
      art.setPointerCapture(e.pointerId)
      art.getAnimations().forEach(a=>a.cancel())
+     front.getAnimations().forEach(a=>a.cancel())
    })
    on(art,'pointermove',e=>{
      if(captured?.id!==e.pointerId)return
