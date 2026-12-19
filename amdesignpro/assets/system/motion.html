@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حرکت | AMDesignPro</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="gallery.css">
+<style>
+#grid{margin-block:24px}
+.preview{gap:24px}
+.preview svg{max-width:100%;color:var(--am-action)}
+#flight{width:100%;display:flex;justify-content:start;border-radius:44px;background:var(--am-paper);padding:6px}
+#flight.end{justify-content:end}
+#flight span{display:block;background:var(--am-action);width:58px;height:46px;border-radius:40px}
+#flight.end span{width:98px}
+.note{background:var(--am-paper);box-shadow:var(--am-shadow);padding:16px 24px;border-radius:18px}
+#distance{width:80%;min-height:44px}
+</style>
+<body class="am" data-brand="iris">
+<header class="shell"><a href="index.html">بازگشت به کتابخانه</a>
+<label><input type="checkbox" id="still"> کاهش حرکت</label>
+<am-theme></am-theme></header>
+<main class="shell">
+<h1>کارگاه حرکت</h1>
+<p>هر حرکت را جداگانه امتحان کنید. کد زیر هر نمونه، همان تابعی است که آن را اجرا می‌کند.</p>
+<div id="grid">
+<article><div class="preview">
+<svg viewBox="0 0 280 100" width="280" fill="currentColor" aria-hidden="true"><path id="neck"/><circle cx="64" cy="50" r="28"/><circle id="drop" cx="136" cy="50" r="28"/></svg>
+<input id="distance" type="range" min="0" max="170" value="72" dir="ltr" aria-label="فاصلهٔ قطره‌ها">
+</div><div class="info"><h2>اتصال قطره‌ها</h2><p>فاصله را کم و زیاد کنید. با دور شدن دو قطره، پیوند باریک و بعد قطع می‌شود.</p>
+<pre dir="ltr">AMMotion.bridge(path, a, b, 28)</pre></div></article>
+<article><div class="preview"><div id="flight"><span></span></div><button class="am-cta" id="travel">تغییر مقصد</button></div>
+<div class="info"><h2>جابه‌جایی پیوسته</h2><p>در میانهٔ مسیر دوباره کلیک کنید. نشانگر از جای فعلی‌اش برمی‌گردد.</p><pre dir="ltr">AMMotion.move(marker, changeLayout)</pre></div></article>
+<article><div class="preview"><svg viewBox="0 0 80 80" width="96" fill="none" stroke="currentColor" stroke-width="5"><circle cx="40" cy="40" r="36" opacity=".24"/><path id="tick" d="M21 40 34 53 59 27" stroke-linecap="round" stroke-linejoin="round"/></svg><button id="confirm" class="am-cta">رسم تیک</button></div>
+<div class="info"><h2>تأیید وکتوری</h2><p>پس از تأیید نتیجه، مسیر تیک یک بار از ابتدا تا انتها رسم می‌شود.</p><pre dir="ltr">AMMotion.draw(path)</pre></div></article>
+<article><div class="preview"><span class="note" id="notice">پیش‌نویس ذخیره شد</span><button class="am-cta" id="show">نمایش دوباره</button></div>
+<div class="info"><h2>ورود پیام</h2><p>پیام با جابه‌جایی کوتاه ظاهر می‌شود و برای خواندن روی صفحه می‌ماند.</p><pre dir="ltr">AMMotion.enter(notice)</pre></div></article>
+<article><div class="preview"><svg viewBox="0 0 110 90" width="120"><rect x="8" y="22" width="94" height="62" rx="12" fill="currentColor"/><rect id="credit" x="20" y="16" width="70" height="48" fill="#ffa13a" rx="9"/><path d="M8 42H102V68Q102 84 86 84H24Q8 84 8 68Z" fill="currentColor"/><circle cx="82" cy="60" r="6" fill="#fff"/></svg>
+<button id="raise" class="am-cta">حرکت کارت</button></div><div class="info"><h2>حرکت یک جزء</h2><p>بدنهٔ کیف پول ثابت می‌ماند و تنها کارت تغییر مکان می‌دهد.</p><pre dir="ltr">AMMotion.lift(card)</pre></div></article>
+<article><div class="preview"><div id="stamp" class="note">۲۵٪ تخفیف</div><button class="am-cta" id="tilt">چرخش برچسب</button></div><div class="info"><h2>حرکت سفارشی</h2><p>یک توالی دلخواه از زمان‌بندی و منحنی مشترک سیستم استفاده می‌کند.</p><pre dir="ltr">AMMotion.play(tag, frames, 'expand', 'spring')</pre></div></article>
+</div></main>
+<script src="core.js"></script><script src="controls.js"></script><script src="motion.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+$('still').onchange=e=>{
+ document.body.dataset.still=String(e.target.checked)
+ if(e.target.checked)document.getAnimations().forEach(a=>a.cancel())
+}
+function join(){
+ const x=64+Number($('distance').value)
+ $('drop').setAttribute('cx',x)
+ AMMotion.bridge($('neck'),{x:64,y:50},{x,y:50},28)
+}
+$('distance').oninput=join
+join()
+$('travel').onclick=()=>AMMotion.move($('flight').firstElementChild,()=>$('flight').classList.toggle('end'))
+$('confirm').onclick=()=>AMMotion.draw($('tick'))
+$('show').onclick=()=>AMMotion.enter($('notice'))
+$('raise').onclick=()=>AMMotion.lift($('credit'))
+$('tilt').onclick=()=>AMMotion.play($('stamp'),[{transform:'none'},{transform:'rotate(-9deg)'},{transform:'none'}],'expand','spring')
+</script></body></html>
