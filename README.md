@@ -1,4 +1,4 @@
-# AMDesignPro 1.10
+# AMDesignPro 1.11
 
 A portable UI/UX skill for coding assistants. Persian typography, readable work surfaces, colorful grouping, tactile pill controls and motion that follows the user's action.
 
@@ -33,6 +33,8 @@ A portable UI/UX skill for coding assistants. Persian typography, readable work 
 ## Madar · مدار
 
 **[اجرای CRM پود](amdesignpro/assets/system/pood.html)**
+
+از تنظیمات پود، رنگ زمینه و شیشه را میان زنبق، دریا و تمشک عوض کنید. رنگ هر مرحله ثابت می‌ماند. در دفتر مشتریان، سهم ارزش فرصت‌های هر مرحله را روی نوار رنگی ببینید. از بایگانی می‌توانید فرصت را به گفت‌وگو برگردانید و تغییر را واگرد کنید.
 
 کارت «موج» را به «قرارداد موفق» بکشید یا فلش روی کارت را بزنید. ضخامت دسته‌رشته‌ها با ارزش نسبی هر مرحله تغییر می‌کند. در گزارش روی «قرارداد موفق» بزنید تا فرصت‌های پشت آن عدد را ببینید. در موبایل، مرحله را از بالای برد انتخاب کنید. در پروندهٔ هر فرصت می‌توانید تماس، یادداشت و پیگیری شمسی ثبت کنید.
 

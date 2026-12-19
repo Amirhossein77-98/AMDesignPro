@@ -32,12 +32,13 @@ For component implementation read the relevant contract in [Library API](referen
 - Try [six motion examples](assets/system/motion.html). [AMMotion](assets/system/motion.js) contains reusable helpers for custom keyframes, entry, SVG drawing, lift, shared movement and liquid bridges.
 - Keep generated markup under the component's ownership. Report which states are simulated, locally implemented or backed by a real service.
 
-### Signature interaction rules · 1.10
+### Signature interaction rules · 1.11
 
 Interpret “fluid”, «مایع» and «کَره‌ای» as movement quality. Start at the touched object, preserve its identity, follow the hand during a drag, accept a reversal and settle at the new state. Give the return path equal care. Keep buttons stable and readable throughout. Avoid decorative droplets, glass beads, repeated lens highlights and generic crossfades.
 
 - **Switch exception.** Preserve the two-part trailing thumb in [am-switch](assets/system/controls.js). The short droplet tail follows velocity, catches up on release and disappears into the thumb at rest. Keep this gesture specific to the switch. A plain button keeps its contour.
-- **Surfaces.** Use paper for data and forms. Reserve [frost with fine crystalline grain](assets/system/frost.css) for floating menus, moving chrome and a small number of surfaces over art. Use continuous rounded corners, a restrained rim and generous inner radii. Provide solid and reduced-motion modes.
+- **Surfaces.** Use paper for data and forms. Give command groups, summaries and overlays a visible family of [tinted frost with fine crystalline grain](assets/system/frost.css). Map Material You inspired tonal roles to the workspace and keep semantic colors stable. Use continuous rounded corners, a restrained rim and generous inner radii. Provide solid and reduced-motion modes.
+- **Pill shapes.** Use full capsules prominently for navigation, search, segmented choices, filters, compact actions and grouped short values. Move the selected backing across choices. Keep long records and multiline fields spacious. Review [expressive workspaces](references/expressive-workspaces.md) for every route, overlay and return path, including quiet secondary screens.
 - **Feedback.** Keep native checks, a rounded square, a short pressure response and a check that lands with the value. Tie [rounded meters](references/library.md) to actual progress. Preserve both ends at intermediate values and allow reversal from the current visual position. Let people inspect useful values by touch and keyboard. The budget arc toggles spent and remaining. A task bar never implies scrubbing unless the task supports it.
 - **Texture.** Prefer very fine, faint stationary grain and visible diffused color. Compare a dark sheet and a pale menu at 100% size. If the grain reads as individual specks before the content, lower contrast and tile size. Keep meaningful changes in the foreground, with restrained frosted pills for actions.
 - **Workspace.** Use the [workspace guide](references/workspace.md) for the table, Jalali date picker, modal, sidebar, tabs, toast, context menu and interactive chart. Keep row identity through sorting. Treat calendar days as civil dates. Use the presence dock as a motion reference for origin, stagger and return. Keep focus and Escape behavior consistent across layers.
@@ -89,7 +90,7 @@ Choose the closest example for the current task. Read the relevant section and u
 
 ### Translate a vague request into an implementable one
 
-When asked to “make it glassy”, identify what moves over what. For example, a list scrolls behind a sticky filter row. Start with an opaque list, one rimmed filter surface and a solid selected marker. Test the longest label as a dark row passes underneath. If the list never moves under the filter row, use a tonal background.
+When asked to “make it glassy”, identify what moves over what. For example, a list scrolls behind a sticky filter row. Start with an opaque list, tinted group surfaces and a traveling pill marker. Test the longest label as a dark row passes underneath. If the list never moves under the filter row, use a tonal background.
 
 When asked to “add delightful animations”, choose a meaningful transition. For example, after the server accepts an upload, the progress icon settles into a check and the same control names the result. If the transfer is complete but validation is pending, keep a visible checking state. Reduced motion shows the same result immediately.
 

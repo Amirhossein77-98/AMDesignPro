@@ -1,4 +1,4 @@
-# AMDesignPro 1.10 · Workspace controls
+# AMDesignPro 1.11 · Workspace controls
 
 Use the «فضای کار» section of the [gallery](../assets/system/index.html) to compare the interactions. The [source](../assets/system/workspace.js) is framework-free. Load [system.css](../assets/system/system.css), core.js and workspace.js in order. Keep nearby imported stylesheets together. Place components under a themed .am root. Set initial attributes before mounting and initialize data after connection. The controls rebuild their light DOM on reconnection. Reapply dynamic data after a remount.
 

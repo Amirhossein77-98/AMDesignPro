@@ -24,7 +24,7 @@ Use the project's Persian family first, then Vazirmatn if available, Tahoma and 
 - Rhythm 4, 8, 12, 16, 24, 32, 48. Icon gap 8, sibling gap 12, related section gap 24. Start with 16 inline gutters on phones, 24 on tablets, 32 on wide views.
 - Below 640 use one column and 3–5 frequent destinations in a safe-area dock. Reserve its measured height plus bottom inset and 16 for the final row. At 640–1023 try an accessible rail and two columns. At 1024+ try a 240–272 sidebar, flexible work area and optional inspector. Collapse sooner if real labels collide. Keep reading lines around 60–75 characters. Let tables use the available width.
 - Touch targets start at 44×44 web/Apple or 48dp Android. A 20–24 glyph sits inside. Dense pointer rows can be 40 high if controls remain separated. On touch increase to 48–56. Never solve overflow by shrinking labels.
-- Inputs 12–16 radius, panels 18–24, feature surfaces 28–32. Nested radius roughly outer minus inset. Capsules use fully rounded ends for single-line controls. For multiline actions relax to 16 and grow vertically. Avoid pills around every datum.
+- Prefer full pills for single-line inputs and short actions. Use 16–22 radius for multiline inputs, panels 18–24, feature surfaces 28–32. Nested radius roughly outer minus inset. Capsules use fully rounded ends for single-line controls. For multiline actions relax to 16 and grow vertically. Avoid pills around every datum.
 
 ## Color system
 
@@ -41,7 +41,7 @@ Keep bright orange for graphic energy and deepen the text-bearing fill. Use lave
 
 ## Glass ladder
 
-- Solid first. Add frosted chrome only if the underlying content creates a sense of depth. Start at 80–90% tint, 12–18 blur, 120–145% saturation, 1px inner top rim and a broad low-opacity shadow. Keep the light source consistent in RTL.
+- Group commands, stage summaries and sheets on colored frosted surfaces. Let stable paper carry long text. Follow [expressive workspaces](expressive-workspaces.md) for tint, capsule hierarchy and motion. Start at 80–90% tint, 12–18 blur, 120–145% saturation, 1px inner top rim and a broad low-opacity shadow. Keep the light source consistent in RTL.
 - A liquid control may carry a narrow moving reflection or a refracted edge. Clip distortion to the background inside the control. Keep glyphs and text in a separate sharp layer. An opaque action over frosted chrome often reads better than two lenses.
 - Read [the optical integration guide](optics.md) before adding the optional WebGL 2 renderer. Reserve real refraction for one small bounded lens over media or intentional texture. Use a renderer only when the stack and performance evidence justify it. Stop rendering at rest, on hidden tabs and offscreen. Recover to tinted fill on lost context. Blur alone is frost. Do not claim optical refraction for a gradient.
 - Measure the composited foreground over white, black and busy content while scrolling. Aim for 4.5:1 for all readable text, 3:1 for essential icons, boundaries and focus against adjacent colors. Increase opacity, then switch to solid if needed. Honor reduced transparency, forced colors and available power-saving settings. No stacked full-screen blur.
