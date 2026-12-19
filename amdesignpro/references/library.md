@@ -1,0 +1,127 @@
+# AMDesignPro 1.0 — web component contracts
+
+Start with the [component gallery](../assets/system/index.html), [motion workshop](../assets/system/motion.html) or [order desk](../assets/system/orders.html). These are standalone browser pages. The implementation uses modern browser APIs, light DOM, scoped CSS and classic scripts. No package manager, framework, server or account is needed to view them.
+
+## Integrate one component
+
+Keep the assets folder structure intact. Adjust URLs to your static asset mount. Load the CSS and core once, then only the feature script you use. Load scripts in order using defer on external scripts or place them at the end of body. Avoid async ordering. The standalone animation file has no runtime dependency on core.js.
+
+~~~html
+<link rel="stylesheet" href="./assets/system/system.css">
+<section class="am" lang="fa" dir="rtl" data-brand="jade">
+  <am-segments label="بازه" options="امروز|هفته|ماه"></am-segments>
+  <output id="period">امروز</output>
+</section>
+<script src="./assets/system/core.js"></script>
+<script src="./assets/system/controls.js"></script>
+<script>
+  document.querySelector('am-segments').addEventListener('am-change', event => {
+    document.querySelector('#period').textContent = event.detail.text
+  })
+</script>
+~~~
+
+Copying a tag alone requires the matching assets above. The gallery's copy button copies the element markup. It does not install scripts. CSS imports are relative to system.css. For a smaller build import base.css and the same-named stylesheet as your chosen feature script. gallery.css and gallery.js are for the examples only.
+
+**Integration boundaries.** Use one script registration per document. Place each tag in its .am scope before connecting it. Attributes are initial configuration, read on connection. Internal DOM is library-owned and rebuilt on reconnection. Keep durable state in the host. The components emit bubbling CustomEvents. Read event.detail. Manage asynchronous work and teardown at the app boundary. For SSR, register only on the client and avoid framework ownership of generated children. Components default to Persian copy. Direction can change, but translating text requires localized strings. The examples do not provide a full internationalization service.
+
+## Choose a script
+
+| Element | Initial input | Result and behavior |
+| --- | --- | --- |
+| controls.js · am-switch | label, optional checked | am-change with checked. Native button with switch state. Press Space or Enter. Host persists the preference. |
+| controls.js · am-slider | label, value from 0 to 100 | am-input with numeric value. Native range supports arrows, Home and End. Use input for preview and native change for final commit. |
+| controls.js · am-segments | label, pipe-separated options | am-change with index and text. Native radio keyboard handling. First choice initially active. Use 2–4 short labels. |
+| controls.js · am-search | filters separated by pipes | am-query with query and filter. Empty filter means all. Escape closes the disclosure. Host owns results, IME deduplication and async cancellation. |
+| controls.js · am-theme | optional reveal | am-change with theme. Changes nearest .am root. Reveal snapshots the document. Omit reveal when the router owns view transitions. |
+| tasks.js · am-password | name, minlength, default 12 | Native new-password field with a length cue. The threshold is measured in UTF-16 code units as in HTML. It does not certify strength or enforce backend policy. No secret is emitted as a custom event. |
+| tasks.js · am-upload | optional accept and demo | Select or drop one file, then start. In demo mode the primary button uses a fixture file. Use the run adapter below for actual work. |
+| tasks.js · am-zip | filename without extension, optional demo | Alternates compress and extract only after successful completion. Adapter owns actual bytes, output identity and download. |
+| media.js · am-icons | none | am-action with index and label for four SVG actions. Wire to actual product commands or extract a single icon. |
+| media.js · am-lens | none | Scroll-safe outside the lens. Drag with a grab offset, adjust horizontal and vertical ranges or cancel drag with Escape. Uses two aligned SVGs with 1.65× magnification. |
+| media.js · am-stack | none | Opens a native modal with previous, next and close controls. Escape closes and restores the opener. The three views are color studies of one original drawing. |
+| media.js · am-dock | none | am-change with index and text for local presence. Escape returns focus, outside press dismisses. Server persistence is separate. |
+
+For media components, edit the local illustration factory and labels in media.js to supply new artwork. Keep generated SVG IDs unique. Do not interpolate untrusted markup. The icon collection, lens and stack are reference components with built-in graphics. They are not general-purpose image loaders.
+
+## Real operations versus fixtures
+
+Both transfer components are intentionally inert without demo or an attached run function. In demo, progress follows a scripted clock and there is no network traffic. Remove demo before connecting a service. Set the function on the element instance, never as a string attribute.
+
+~~~js
+const upload = document.querySelector('am-upload')
+upload.run = async ({ file, operation, signal, update }) => {
+  // The host supplies saveDocument. It must resolve after application acceptance.
+  const receipt = await saveDocument(file, {
+    signal,
+    progress(sent, total) {
+      update(total > 0 ? sent * 100 / total : null)
+    }
+  })
+  return receipt.accepted
+    ? { ok: true, message: 'سند ثبت شد' }
+    : { ok: false, message: 'ثبت سند تأیید نشد' }
+}
+~~~
+
+The same contract applies to am-zip with operation equal to compress or extract and no file argument required. Provide the source through the adapter closure. On upload, operation is upload. A resolved object must contain ok equal to true for success. Exceptions, missing handlers and negative receipts produce a retry state. An optional message must be plain, safe user-facing text. Progress is a number from 0 to 100 or null for unknown length. A full bar alone never acknowledges a write.
+
+The local cancel action aborts the signal and discards later callbacks. Cancellation cannot guarantee that a remote write was undone. Reconcile before retrying non-idempotent work. The accept attribute is a picker hint. Validate type, size and authorization in the service. For sensitive information, never use real passwords or confidential files in a design gallery.
+
+## Compose the system
+
+The [order desk](../assets/system/orders.html) demonstrates local event wiring. Search and scope filter the same array. Summary counts, amount and rows come from that filtered result. The dialog uses the stable order ID, and undo reinstates the prior pin state. Search GD-000742, pin it, undo, then search xyz. No real refunds are performed.
+
+For a live implementation, map indices to stable domain keys before making requests. Preserve leading zeros. Invalidate older results after edits or scope changes. Keep permissions and locale formatting local to the app. Avoid re-rendering the search input when replacing results.
+
+## Tokens and themes
+
+The machine-readable contract lives in [tokens.json](../assets/system/tokens.json). It contains CSS pixel reference sizes, font triples in size/line-height/weight order, timing in milliseconds, easing curves and role mappings. Convert to the target platform's type scaling, logical coordinates and reduced-motion preferences.
+
+- Primitives use scale indices. For instance --am-space-9 resolves to 48px. The palette tuple order is light action, light foreground, dark action, dark foreground.
+- Semantic variables include --am-ink, --am-paper, --am-muted, --am-action and --am-on-action. Set data-brand on .am to iris, jade, lagoon, blue or orange. Set data-theme to dark or light. Existing unbranded roots retain the base teal defaults.
+- Component aliases include --am-control-fill, --am-control-ink, --am-field-radius and --am-control-height. Override a paired fill and ink at the same scope. Change a single control by overriding both component aliases on its host.
+- For system components the default CSS stack imports ../am.css then tokens.css. The original garden and upload lab use only am.css. If shared defaults change, align that baseline and rerun the checks.
+- Set data-still="true" for a local reduced-motion preview, and data-glass="off" for solid chrome. Neither setting should override a stronger OS accessibility preference.
+
+## Motion API
+
+Load [motion.js](../assets/system/motion.js) and use the AMMotion global. Pass a decorative child or wrapper so button hit areas and text geometry stay fixed. Animation helpers return an Animation or null when skipped. Apply business state synchronously. Never wait for finished to release a submit button. Cancellation may reject an Animation.finished promise.
+
+| Function | Use | Important boundary |
+| --- | --- | --- |
+| enter(node) | Short fade and lift of an already visible surface | Supply final focus independently |
+| draw(path) | Confirmation check | Normalizes the pathLength attribute to 1 |
+| lift(node) | Card or detail of an icon | Keep the outer glyph still |
+| move(node, mutate) | Measure, change layout, animate between the two positions | Use a synchronous mutation and an untransformed wrapper |
+| bridge(path, a, b, radius) | Draw a flexible bridge between two SVG circles | Both points are objects with x and y in the same viewBox. The range input owns movement. |
+| play(node, frames, role, curve) | Web Animations keyframes with shared defaults | Roles are press, confirm, shift, expand or reveal. Curves are settle, spring or exit. |
+
+### Example of shared movement
+
+~~~js
+const marker = document.querySelector('.selection')
+function choose(slot) {
+  // Update actual selection semantics in the host before moving the ornament.
+  AMMotion.move(marker, () => slot.append(marker))
+}
+~~~
+
+For an async page transition, wait until the destination is mounted, or choose another method. A FLIP measurement cannot span an unknown network delay. Move only a visual wrapper when labels have different widths.
+
+## Adaptations of the reference set
+
+| Study | Where to try it | Deliberate simplification |
+| --- | --- | --- |
+| Ink-like day/night change | Theme toggle | Circular origin mask where supported |
+| Expressive app symbols | Four icon buttons | Original flat vectors with one moving detail |
+| Zipper tied to progress | Archive | Demo clock or host-provided progress |
+| Elastic validation line | Password | No duplication of entered characters |
+| Stacked media entering a destination | Image stack | Native dialog, no simulated hardware cutout |
+| File target becoming a task | Upload | Explicit cancel and manual lab for failure |
+| Avatar status on a dock | Presence | Local disclosure with named choices |
+| Glass controls and photo lens | Slider, switch, lens | Frost and image magnification, no WebGL renderer |
+| Joining liquid silhouettes | Motion workshop | Small SVG bridge with direct range control |
+| Persian-first dashboard and contextual search | Orders | Local data, explicit disclosure, keyboard support |
+
+These examples express the interaction ideas through original code and illustration. No supplied video, third-party UI source, font file or private project asset is embedded.
