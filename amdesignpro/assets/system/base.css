@@ -1,0 +1,39 @@
+@import url("../am.css");
+@import url("tokens.css");
+
+.am .amd {
+  display:block; min-inline-size:0; max-inline-size:100%;
+  font:var(--am-type-body); color:var(--am-ink); overflow-wrap:anywhere;
+}
+.am .amd, .am .amd * {box-sizing:border-box}
+.am .amd :where(button,input,select) {font:inherit;color:inherit;max-width:100%}
+.am .amd button {
+  cursor:pointer; min-block-size:var(--am-control-height);min-inline-size:44px;
+  border-radius:var(--am-control-radius); border:1px solid transparent;
+  background:none; padding:8px 14px; font:var(--am-type-control);
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--am-control-gap);
+  transition:transform var(--am-press) var(--am-settle)
+}
+.am .amd button:active {transform:scale(.97)}
+.am .amd button:disabled{opacity:.6;cursor:default}
+.am .amd .ad-fill {background:var(--am-control-fill);color:var(--am-control-ink);box-shadow:inset 0 1px 1px #ffffff55,0 6px 14px -8px var(--am-action)}
+.am .amd .ad-soft {background:var(--am-lilac)}
+.am .amd .ad-row {display:flex;gap:var(--am-control-gap);align-items:center;justify-content:center;flex-wrap:wrap}
+.am .amd .ad-stack {display:grid;gap:12px;min-width:0}
+.am .amd .ad-input {width:100%;min-width:0;min-height:48px;padding:10px 14px;border-radius:var(--am-field-radius);border:1px solid var(--am-line);background:var(--am-paper)}
+.am .amd :where(small,output) {font:var(--am-type-caption);color:var(--am-muted)}
+.am .amd [hidden] {display:none!important}
+.am .amd svg {display:block;max-width:100%}
+.am .amd [role=status]{font:var(--am-type-control)}
+.am .amd .ad-check {stroke-dasharray:1;animation:ad-draw var(--am-confirm) ease-out}
+@keyframes ad-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.am[data-still=true] .amd *, .am[data-still=true] .amd *::before,.am[data-still=true] .amd *::after{transition:none!important;animation:none!important}
+.am[data-still=true] .amd button:active{transform:none}
+@media(prefers-reduced-motion:reduce){
+ .am .amd *, .am .amd *::before,.am .amd *::after{transition:none!important;animation:none!important}
+ .am .amd button:active{transform:none}
+}
+@media(forced-colors:active){
+ .am .amd button{border-color:ButtonText}
+ .am .amd [aria-pressed=true],.am .amd [aria-current]{outline:2px solid Highlight}
+}
