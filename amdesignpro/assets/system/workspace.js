@@ -180,7 +180,9 @@
      return b
    })
    function choose(i,init=false){
+     const previous=nav.querySelector('[aria-current]')
      buttons.forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+     AMDesignPro.glide(nav,previous,buttons[i])
      guide(nav,buttons[i])
      const update=()=>view.replaceChildren(el('strong',pages[i]),el('small',notes[i]||''))
      if(init)update()
@@ -426,6 +428,17 @@
      $('.aw-month b').textContent=months[m-1]+' '+String(y).replace(/\d/g,n=>number(n))
      $('.aw-month button').disabled=first<=min
      $('.aw-month button:last-child').disabled=end>max
+     // Keep the same DOM buttons and focus while travelling within a month.
+     if(previous!=null&&previous>=first&&previous<end&&days.childElementCount){
+       const old=days.children[previous-first],next=days.children[cursor-first]
+       if(old!==next){
+         old.tabIndex=-1;old.setAttribute('aria-pressed','false')
+         next.tabIndex=0;next.setAttribute('aria-pressed','true')
+         AMDesignPro.glide(days,old,next)
+       }
+       if(focus)next.focus({preventScroll:true})
+       return
+     }
      const rebuild=()=>{
        days.replaceChildren()
        const current=today()
@@ -508,6 +521,10 @@
      const origin=source.getBoundingClientRect()
      items.forEach(r=>checked?selected.add(r.id):selected.delete(r.id))
      sync()
+     const row=source.closest('tbody tr')
+     if(row)cue(row.querySelector('td:nth-child(2)'),[
+       {translate:'0 0'},{translate:(checked?'-5px':'4px')+' 0',offset:.36},{translate:'0 0'}
+     ],'shift')
      if(checked)carry(countMark,origin)
      else cue($('small'),[{scale:'1'},{scale:'.83 1.06'},{scale:'1'}])
      emit('selection',{ids:[...selected]})
@@ -641,6 +658,7 @@
      const selected=buttons[active]
      selected.setAttribute('aria-pressed','true')
      readPoint(selected)
+     if(!hidden)cue(selected.querySelector('i'),[{scale:'1'},{scale:'1.12 1',offset:.45},{scale:'1'}],'shift')
      if(!hidden)cue(buttons[i].querySelector('span'),[{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],'shift')
      emit('change',{index:i,period:period()})
    }

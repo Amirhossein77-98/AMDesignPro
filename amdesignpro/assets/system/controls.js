@@ -12,6 +12,7 @@
      if(i!==index())cue(track,[
        {scale:'1'},{scale:'1.08 .94',offset:.45},{scale:'.975 1.04',offset:.76},{scale:'1'}
      ])
+     if(i!==index())cue($('.ad-label'),[{translate:'0 0'},{translate:'0 -3px'},{translate:'0 0'}],'shift')
      host.toggleAttribute('checked',!!i)
      button.setAttribute('aria-checked',String(!!i))
      emit('change',{checked:!!i})
@@ -34,6 +35,10 @@
    $('span').textContent=host.getAttribute('label')||'شدت نور'
    const input=$('input')
    input.value=host.getAttribute('value')||'62'
+   const dial=document.createElement('i')
+   dial.className='ax-dial'
+   dial.setAttribute('aria-hidden','true')
+   $('span').prepend(dial)
    const ruler=document.createElement('span')
    ruler.className='as-ruler'
    ruler.setAttribute('aria-hidden','true')
@@ -52,6 +57,8 @@
    for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])on(input,event,()=>force.to(0))
    function paint(){
      const value=input.valueAsNumber
+     dial.style.setProperty('--turn',value*1.8+'deg')
+     dial.style.setProperty('--intensity',.35+value*.0065)
      ticks.forEach((tick,i)=>{
        const distance=Math.abs(i-value/5)
        const height=distance<3?1+1.8*(1-distance/3)**2:1

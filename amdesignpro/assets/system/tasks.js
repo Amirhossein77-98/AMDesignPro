@@ -124,6 +124,10 @@
          tick.style.strokeDashoffset=phase==='done'?'0':'1'
          if(phase!=='done')pipe.stop()
        }
+       if(state!==phase){
+         AMDesignPro.cue(status,[{opacity:.4,translate:'0 6px'},{opacity:1,translate:'0 0'}],'shift')
+         if(phase==='done')AMDesignPro.cue(main,[{scale:'.94 1.04'},{scale:'1.04 .97'},{scale:'1'}],'expand')
+       }
        state=phase
        host.dataset.state=phase
        status.textContent=message

@@ -1,0 +1,147 @@
+/* Product controls share a material recipe. Inherit a brand or supply --am-tint locally. */
+.am .amd,.am .ad-list,.am .ax-surface{
+ --ax-hue:var(--am-tint,var(--am-action));
+ --ax-wash:color-mix(in srgb,var(--ax-hue) 13%,var(--am-paper));
+ --ax-dense:color-mix(in srgb,var(--ax-hue) 21%,var(--am-paper));
+ --ax-pane:linear-gradient(125deg,color-mix(in srgb,var(--ax-hue) 16%,transparent),transparent 80%),var(--ad-grain) 0 0/120px 120px var(--ad-surface);
+ --ax-rim:inset 0 1px 0 var(--am-rim),inset 0 0 0 1px var(--am-rim),0 9px 24px -19px #24144873
+}
+.am :is(am-switch,am-upload,am-dock,am-data-table,am-context-menu){--am-tint:var(--am-good)}
+.am :is(am-zip,am-slider,am-date-picker,am-toast){--am-tint:#ed8745}
+.am :is(am-icons,am-password,am-chart){--am-tint:#df629c}
+.am .amd :is(.aw-layer,.aw-toast,.aw-context,.ad-presence,.ad-query,.aw-tabs,.aw-target,.ad-slider-bed,.aw-chart,.aw-shell),.am .ad-list,
+.am am-segments.amd:not([data-optics]) fieldset>div,.am am-switch.amd:not([data-optics])>button,
+.am am-zip.amd .ad-drop,.am am-dock.amd .am-chrome,.am am-icons.amd .ad-row,.am .ax-surface{
+ background:var(--ax-pane);box-shadow:var(--ax-rim);
+ backdrop-filter:var(--ad-blur);-webkit-backdrop-filter:var(--ad-blur)
+}
+.am .amd :is(.aw-layer,.aw-toast,.aw-context,.ad-presence),.am .ad-list{
+ box-shadow:var(--ax-rim),0 24px 64px -18px #14103855;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--ax-hue) 14%,transparent),transparent 65%),var(--ad-grain) 0 0/116px 116px color-mix(in srgb,var(--am-paper) 62%,var(--ad-surface))
+}
+.am .amd :is(.aw-pages,.aw-tools input,.aw-context button,.aw-toast,.aw-launch,.aw-target,.aw-shell button,.aw-days button,.aw-tabs,.aw-tabs button,.aw-tabs:before,.aw-month button,.ad-field,.ad-presence button,.ad-slider-bed,.ad-steps,.ad-chip,.ad-options button,.ag-modes button,.ag-compare),
+.am button.ad-select,.am .ad-list [role=option],.am am-nav:not([data-optics]) nav:before{border-radius:var(--am-control-radius)}
+.am .amd :is(.aw-launch.ad-fill,.ad-row .ad-fill){box-shadow:inset 0 2px 1px #ffffff38,0 8px 17px -10px var(--am-action)}
+.am .amd .ad-soft:not(.aw-launch){background:var(--ax-wash)}
+.am .amd :is(.ad-notes output,.aw-read output,.aw-pages span,.ad-drop bdi,.aw-tools small,.aw-month b,.ad-steps,.ad-notes small:not(:empty)){
+ background:var(--ax-wash);color:var(--am-ink);border-radius:999px;padding:4px 11px;max-inline-size:100%;font-variant-numeric:tabular-nums
+}
+.am .amd .ad-notes small{background:none;padding-inline:0}
+.am .amd .ad-notes:has(small:empty) small{display:none}
+.am .amd .ad-field:not(.ad-query){background:linear-gradient(110deg,var(--ax-wash),var(--am-paper) 60%)}
+.am .amd .ad-field:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--am-action) 14%,transparent),inset 0 1px var(--am-rim)}
+.am .amd .ad-field:has([aria-invalid=true]){box-shadow:0 0 0 3px color-mix(in srgb,var(--am-error) 14%,transparent)}
+.am .amd .ad-field .ad-clear,.am .amd .ad-field .ad-eye{background:var(--ax-wash)}
+.am .amd .ad-options{border-radius:26px;padding:5px;background:var(--ax-wash)}
+.am .amd .ad-options button[aria-pressed=true]{background:var(--am-action);color:var(--am-on-action)}
+.am am-password[data-valid=yes] .ad-field{border-color:var(--am-good);background:linear-gradient(110deg,var(--am-mint),var(--am-paper))}
+.am am-password[data-valid=rejected] .ad-field{border-color:var(--am-error)}
+.am am-field .as-writing{inset-inline:23px}
+.am am-upload.amd .ad-drop{border-radius:32px;background:linear-gradient(135deg,var(--ax-wash),var(--ad-surface));border-color:var(--am-good)}
+.am am-zip.amd .ad-drop{border-radius:32px 32px 16px 32px}
+.am :is(am-upload,am-zip).amd[data-state=done] .ad-drop{background:linear-gradient(130deg,var(--am-mint),var(--am-paper))}
+.am .amd .ad-drop.ad-over{box-shadow:inset 0 0 0 3px var(--am-action)}
+.am am-switch.amd:not([data-optics])>button{border-radius:999px;padding:8px 15px;flex-wrap:wrap;gap:12px}
+.am am-switch.amd[checked]:not([data-optics])>button{background:linear-gradient(110deg,var(--am-mint),var(--ad-surface))}
+.am am-segments.amd:not([data-optics]) fieldset>div,.am am-segments.amd fieldset>div:before{border-radius:999px}
+.am .amd .ad-slider-bed{isolation:isolate}
+.ax-dial{display:inline-block;width:18px;height:18px;margin-inline-end:9px;vertical-align:middle;position:relative;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transform:rotate(var(--turn));opacity:var(--intensity)}
+.am am-slider.amd>output{display:inline-block;border-radius:999px;color:var(--am-ink);background:var(--ax-wash);padding:3px 12px;margin-top:4px}
+.am am-theme.amd button,.am am-action.amd:not([data-optics]) button.ad-soft{background:linear-gradient(130deg,var(--ax-dense),var(--am-paper));box-shadow:var(--ax-rim);border-radius:999px}
+.am am-nav.amd:not([data-optics]) nav:before{background:var(--ax-wash);box-shadow:var(--ax-rim)}
+.am .amd .tide-strip,.am .amd .tide-glass i{border-radius:999px}
+.am .amd .tide-caption strong{display:block;width:fit-content;border-radius:999px;padding-inline:16px;background:#21143d77;border:1px solid #ffffff45}
+.am am-icons.amd .ad-row{width:fit-content;max-width:100%;margin:auto;padding:14px;gap:12px;border-radius:36px 36px 18px 36px}
+.am am-icons.amd button:nth-child(2n){border-radius:50%}
+.am am-icons.amd button.ad-last{border-radius:50% 50% 22% 50%}
+.am am-icons.amd .ad-last:after{bottom:-6px}
+.am am-dock.amd .am-chrome{border-radius:999px;border:1px solid var(--am-rim)}
+.am am-dock .ad-avatar{box-shadow:0 0 0 4px color-mix(in srgb,var(--ax-presence) 26%,transparent)}
+.am am-dock .ad-presence button[aria-pressed=true]{background:color-mix(in srgb,var(--presence) 15%,var(--am-paper))}
+.am .amd .ad-steps{width:fit-content;margin-inline:auto;padding:0 5px}
+.am .amd .ad-steps button{position:relative;isolation:isolate}
+.am .amd .ad-steps .ax-glide{inset:calc(50% - 5px) calc(50% - 13px)}
+.am .amd .ad-steps button:has(.ax-glide):before{opacity:0}
+.am am-lens .ad-recenter,.am am-stack dialog .ad-row{background:var(--ax-wash);border-radius:999px}
+.am am-stack dialog .ad-row{padding:5px}
+.am am-studio.amd .ag-modes{background:var(--ax-wash);border-radius:30px;padding:5px}
+.am am-studio.amd .ag-render{border-radius:999px}
+.am .amd .aw-shell{border-radius:32px}
+.am .amd .aw-shell nav{background:var(--ax-wash);border-radius:30px}
+.am .amd .aw-shell button{isolation:isolate;position:relative}
+.am .amd .aw-shell button[aria-current]{overflow:visible;background:var(--am-paper);box-shadow:var(--ax-rim)}
+.am .amd .aw-shell button[aria-current] span:not(.ax-glide){min-width:0;overflow:hidden}
+.am .amd .aw-shell button .ax-glide{background:var(--am-paper);opacity:1}
+.am .amd .aw-panels{border-radius:26px;background:linear-gradient(125deg,var(--am-paper),var(--ax-wash))}
+.am .amd .aw-target{padding:12px 18px}
+.am .amd .aw-target b{border-radius:999px;padding-inline:8px;background:var(--ax-wash)}
+.am .amd .aw-toast{padding:9px 14px;overflow:hidden}
+.am .aw-toast .aw-undo,.am .aw-layer .aw-close,.am .aw-layer footer .ad-soft{background:var(--ax-wash)}
+.am .amd .aw-layer footer{padding:5px;background:var(--ax-wash);border-radius:28px}
+.am .amd .aw-layer footer .ad-soft{background:var(--am-paper)}
+.am .amd .aw-month{border-radius:999px;background:var(--ax-wash)}
+.am .amd .aw-month b{background:transparent}
+.am .amd .aw-week{background:var(--am-paper);padding:5px 0;border-radius:999px}
+.am .amd .aw-days button{isolation:isolate;position:relative}
+.am .amd .aw-days button[aria-pressed=true]{animation:none}
+.am .amd .aw-tile{border-radius:29px 29px 18px 18px}
+.am .amd .aw-tile small{background:linear-gradient(115deg,var(--am-action),color-mix(in srgb,var(--am-action) 87%,var(--ax-hue)))}
+.am .amd .aw-tile+span{border-radius:999px;background:var(--ax-wash);padding:5px 12px}
+.am .amd .aw-scroll{border-radius:27px;box-shadow:var(--ax-rim)}
+.am .amd .aw-scroll th{background:var(--ax-wash)}
+.am .amd .aw-scroll th[aria-sort] button{background:var(--am-paper);padding-inline:12px}
+.am .amd .aw-tools small{box-shadow:var(--ax-rim)}
+.am .amd .aw-pages{background:var(--ad-surface);padding:4px}
+.am .amd .aw-mini{height:10px}
+.am .amd .aw-columns i{border-radius:999px;background:var(--ax-dense)}
+.am .amd .aw-columns [aria-pressed=true] i{background:repeating-linear-gradient(115deg,transparent 0 6px,#ffffff36 6px 8px),var(--am-action)}
+.am .amd .aw-chart{border-radius:32px}
+.am .amd .aw-chart fieldset label{background:var(--am-paper);border-radius:999px}
+.am .amd .aw-chart fieldset label:has(:checked){background:var(--ax-wash);box-shadow:inset 0 0 0 1px var(--am-action);color:var(--am-ink)}
+.am .amd .aw-read output{background:var(--am-paper)}
+.am .ax-glide{position:absolute;inset:0;pointer-events:none;border-radius:999px;z-index:-1;background:var(--am-action);box-shadow:var(--ax-rim)}
+.am .amd :is(.aw-days,.aw-shell nav) button:has(.ax-glide){background:transparent;transition:none;animation:none;box-shadow:none}
+@media(forced-colors:active){
+ .am .amd [aria-pressed=true],.am .amd [aria-selected=true],.am .amd [aria-current]{outline:2px solid Highlight}
+}
+
+
+/* Feedback belongs to the changing part, not a generic bounce on every card. */
+@media(prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) .amd :is(.aw-launch svg,.aw-target svg,.aw-close svg,.aw-undo svg,.ag-compare svg,.ad-recenter svg,.aw-mini,.aw-tile+span,.ad-steps button,.ad-label,.ad-drop bdi,.aw-chart fieldset label,.as-sun,.as-rays,.aw-month svg,.ad-filtered svg,.ad-soft svg,.aw-read svg,.ad-avatar,.aw-pages svg){
+  transition:rotate var(--am-expand) var(--am-spring),translate var(--am-shift) var(--am-settle),scale var(--am-confirm) var(--am-spring)
+ }
+ .am:not([data-still=true]) .amd .aw-mini:before{transform-origin:right;animation:ax-progress var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) .amd .aw-mini:dir(ltr):before{transform-origin:left}
+ .am:not([data-still=true]) .amd .aw-tools input:focus{box-shadow:0 0 0 4px var(--ax-wash)}
+ .am:not([data-still=true]) .aw-shell [aria-current] svg{animation:ax-flip var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) .amd .aw-layer[open] .aw-content{animation:ax-unfold var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) .aw-target[aria-expanded=true] svg{rotate:-9deg;scale:1.12}
+ .am:not([data-still=true]) .aw-launch[aria-expanded=true] .aw-tile+span{translate:0 3px}
+ .am:not([data-still=true]) .amd .aw-read [aria-pressed=true] svg{scale:1 .78}
+ .am:not([data-still=true]) .amd .aw-chart fieldset label:active{scale:.95}
+ .am:not([data-still=true]) .amd .ax-dial{transition:transform var(--am-confirm) var(--am-settle)}
+ .am:not([data-still=true]) am-slider:focus-within .ax-dial{scale:1.14}
+ .am:not([data-still=true]) am-icons.amd button{transition:border-radius var(--am-expand) var(--am-spring),transform var(--am-press) var(--am-settle)}
+ .am:not([data-still=true]) am-icons.amd button.ad-last{border-radius:32px 32px 13px 32px}
+ .am:not([data-still=true]) .amd :is(.ad-options,.aw-context) button:focus-visible svg{translate:-3px 0}
+ .am:not([data-still=true]) .amd .ad-filtered svg{rotate:9deg}
+ .am:not([data-still=true]) .amd[data-state=running] .ad-drop bdi{scale:.95}
+ .am:not([data-still=true]) .amd[data-state=done] .ad-drop bdi{animation:ax-unfold var(--am-expand) var(--am-settle)}
+ .am:not([data-still=true]) .amd .ad-field:focus-within+.ad-notes output{animation:ax-unfold var(--am-shift) var(--am-settle)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .am:not([data-still=true]) .amd .aw-close:hover svg{rotate:90deg}
+ .am:not([data-still=true]) .amd .aw-undo:hover svg{rotate:-24deg}
+ .am:not([data-still=true]) .amd .aw-target:hover svg{translate:0 -2px;rotate:-8deg}
+ .am:not([data-still=true]) .amd :is(.aw-pages,.aw-month) button:enabled:hover svg{translate:0 -2px;scale:1.15}
+ .am:not([data-still=true]) .amd .ad-recenter:hover svg{rotate:-45deg;scale:1.15}
+ .am:not([data-still=true]) am-theme button:hover .as-rays{rotate:24deg}
+ .am:not([data-still=true]) .amd .ad-avatar:hover{rotate:-6deg}
+ .am:not([data-still=true]) .amd .aw-scroll tr:hover .aw-mini{scale:1 1.24}
+ .am:not([data-still=true]) .amd .ad-steps button:hover{scale:1.12}
+ .am:not([data-still=true]) .amd .aw-context button:hover svg{animation:ax-flip var(--am-expand) var(--am-settle)}
+}
+@keyframes ax-progress{from{transform:scaleX(.08);opacity:.25}}
+@keyframes ax-unfold{from{translate:0 7px;opacity:.45}}
+@keyframes ax-flip{from{transform:rotateY(-70deg)}68%{transform:rotateY(12deg)}}

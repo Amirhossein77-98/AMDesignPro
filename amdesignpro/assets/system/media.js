@@ -119,6 +119,7 @@
      i=(i+step+3)%3
      $('span').textContent=titles[i]
      steps.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
+     AMDesignPro.glide($('.ad-steps'),steps[previousIndex],steps[i])
      // On reversal the old scene may still be in flight. Reuse its visible pose.
      const returning=front.dataset.slide===String(i)&&!front.hasAttribute('hidden')
      const entry=returning?getComputedStyle(front).transform:'translateX('+(-sign*95)+'%) scale(.93)'
@@ -252,7 +253,10 @@
      panel.to(Number(open))
    }
    function select(i){
+     const changed=$('span').textContent&&$('span').textContent!==names[i]
      $('span').textContent=names[i]
+     host.style.setProperty('--ax-presence',colors[i])
+     if(changed)cue($('span'),[{translate:'0 5px',opacity:.4},{translate:'0 0',opacity:1}],'shift')
      $('i').style.background=colors[i]
      menu.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
    }

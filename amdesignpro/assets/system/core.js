@@ -189,6 +189,35 @@
       {translate:'0 0',scale:'.4',opacity:0}
     ],'reveal')
   }
+  // Transfer a backing pill without moving labels or replacing the focused control.
+  // A reversal starts at the currently painted bounds, including on wrapped tracks.
+  const handoffs=new WeakMap()
+  function glide(track,from,to){
+    const prior=handoffs.get(track)
+    const start=(prior?.marker||from)?.getBoundingClientRect()
+    prior?.animation.cancel()
+    prior?.marker.remove()
+    handoffs.delete(track)
+    if(!start?.width||!to||from===to||reduced(track)||document.hidden||!to.animate)return
+    const end=to.getBoundingClientRect()
+    if(!end.width||!end.height)return
+    const marker=document.createElement('span')
+    marker.className='ax-glide'
+    marker.setAttribute('aria-hidden','true')
+    to.append(marker)
+    const x=start.left-end.left+(start.width-end.width)/2
+    const y=start.top-end.top+(start.height-end.height)/2
+    const animation=cue(marker,[
+      {translate:x+'px '+y+'px',scale:start.width/end.width+' '+start.height/end.height},
+      {translate:'0 0',scale:'1'}
+    ],'expand')
+    if(!animation){marker.remove();return}
+    handoffs.set(track,{animation,marker})
+    animation.onfinish=animation.oncancel=()=>{
+      marker.remove()
+      if(handoffs.get(track)?.marker===marker)handoffs.delete(track)
+    }
+  }
   let uid = 0
   function define(name, template, init) {
     class Widget extends HTMLElement {
@@ -370,5 +399,5 @@
     ],{duration:hidden?180:320,easing:'cubic-bezier(.2,.85,.22,1)'})
     swaps.set(node,motion)
   }
-  window.AMDesignPro = Object.freeze({cue,carry,flow,revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
+  window.AMDesignPro = Object.freeze({cue,carry,glide,flow,revealValue,disclose,revealTheme,define,reduced,spring,scrub,bind,clamp,number:n=>digits.format(n)})
 })()
