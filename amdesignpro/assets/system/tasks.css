@@ -39,7 +39,7 @@ am-password.amd input:focus-visible{outline-offset:2px}
  --shell:color-mix(in srgb,var(--am-paper) 85%,var(--am-action));
  --edge:color-mix(in srgb,var(--am-action) 58%,var(--am-paper));
  --half:min(76px,27%);
- position:absolute;inset:26px 0 0;display:grid;align-items:center
+ position:absolute;inset:26px 0 0;display:grid;align-items:center;overflow:clip;contain:layout paint
 }
 .ad-bore,.ad-route{grid-area:1/1;position:relative}
 .ad-bore{

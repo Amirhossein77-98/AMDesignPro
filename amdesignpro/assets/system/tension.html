@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کشش و رهاسازی · AMDesignPro</title>
+<link rel="stylesheet" href="system.css">
+<style>
+*{box-sizing:border-box}
+body.am{font:var(--am-type-body);margin:0;background:var(--am-canvas);color:var(--am-ink)}
+main{width:min(94%,1040px);margin:6vh auto}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header{padding:0 8px 18px;border-bottom:1px solid var(--am-line)}
+a{color:var(--am-action);text-underline-offset:6px}
+h1{font-size:clamp(1.7rem,4vw,3rem);line-height:1.5;margin:32px 8px 18px}
+h2{margin:0;font-size:1.3rem}
+p{color:var(--am-muted);margin:8px 0 20px}
+article{flex:1 1 360px;min-width:0;align-self:stretch;background:var(--am-paper);border-radius:36px;padding:clamp(16px,3vw,30px)}
+.stage{min-height:296px;padding:20px 16px;display:grid;align-content:center;text-align:center;background:var(--am-mint);border-radius:26px 26px 60px 26px}
+article+article .stage{background:var(--am-peach);border-radius:26px 26px 26px 60px}
+.stage>*{min-width:0}
+</style>
+<body class="am" data-brand="iris">
+<main>
+<header><a href="index.html">گالری AMDesignPro</a><am-theme reveal></am-theme></header>
+<h1>کشش و رهاسازی</h1>
+<section>
+<article><h2>عبور فایل</h2><p>با «انتخاب فایل» یک انتقال آزمایشی را شروع کنید. داده‌ای ارسال نمی‌شود.</p>
+<div class="stage"><am-upload demo></am-upload></div></article>
+<article><h2>شکستن خط</h2><p>فقط متن ساختگی وارد کنید و Enter بزنید. این نمونه هر تلاش را رد می‌کند.</p>
+<div class="stage"><am-password minlength="12" demo></am-password></div></article>
+</section>
+</main>
+<script src="core.js"></script>
+<script src="controls.js"></script>
+<script src="tasks.js"></script>
+</body>
+</html>
